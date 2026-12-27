@@ -79,7 +79,7 @@
     .safe-toast {
       bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
       right: calc(1.25rem + env(safe-area-inset-right, 0px));
-      max-width: min(20rem, calc(100vw - 2rem));
+      max-width: min(22rem, calc(100vw - 2rem));
     }
     /* Prevent iOS Safari auto-zoom on form input focus */
     @media (hover: none) and (pointer: coarse) {
@@ -162,14 +162,14 @@
           <p class="text-xs sm:text-sm text-slate-500 mt-0.5">毎日の英会話・リスニング・瞬間英作文を一元管理</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="openMaterialStudioModal('prompt')" class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 text-slate-700 text-xs sm:text-sm font-semibold transition-all shadow-sm">
-            <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <button type="button" onclick="openMaterialStudioModal('prompt')" class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 text-slate-700 text-xs sm:text-sm font-semibold transition-all shadow-sm whitespace-nowrap">
+            <svg class="w-4 h-4 text-indigo-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" />
             </svg>
             教材プロンプト・一括登録
           </button>
-          <button type="button" onclick="openAddLogModal('prompt')" class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition-all shadow-sm shadow-indigo-200">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <button type="button" onclick="openAddLogModal('prompt')" class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition-all shadow-sm shadow-indigo-200 whitespace-nowrap">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
             </svg>
             今日の学習ログを追加
@@ -192,7 +192,7 @@
                 <span class="text-sm font-semibold text-slate-500">日連続</span>
               </div>
             </div>
-            <span class="text-[11px] font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full border border-indigo-100">自動計測ON</span>
+            <span class="text-[11px] font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full border border-indigo-100 whitespace-nowrap">自動計測ON</span>
           </div>
 
           <!-- Mon-Sun Calendar -->
@@ -215,14 +215,14 @@
           </div>
 
           <div class="flex items-center justify-between gap-2 text-xs">
-            <button type="button" onclick="openStudyTimeModal()" class="py-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 transition">
+            <button type="button" onclick="openStudyTimeModal()" class="py-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 transition whitespace-nowrap">
               <span>内訳・記録を見る →</span>
             </button>
             <div class="flex items-center gap-1.5">
-              <button type="button" onclick="openMaterialStudioModal('prompt')" class="text-xs font-bold px-2.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition">
+              <button type="button" onclick="openMaterialStudioModal('prompt')" class="text-xs font-bold px-2.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition whitespace-nowrap">
                 教材プロンプト
               </button>
-              <button type="button" onclick="openManualTimeModal()" class="text-xs font-bold px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">
+              <button type="button" onclick="openManualTimeModal()" class="text-xs font-bold px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition whitespace-nowrap">
                 ＋ 手動記録
               </button>
             </div>
@@ -256,7 +256,7 @@
 
           <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-100 text-xs">
             <span class="text-slate-400">各ドットをタップするとその日・週の詳細が開きます</span>
-            <button type="button" onclick="openDetailDashboardModal()" class="shrink-0 font-bold text-indigo-600 hover:text-indigo-800 transition">
+            <button type="button" onclick="openDetailDashboardModal()" class="shrink-0 font-bold text-indigo-600 hover:text-indigo-800 transition whitespace-nowrap">
               詳細ダッシュボード →
             </button>
           </div>
@@ -310,7 +310,7 @@
             <h2 class="font-bold text-slate-900 text-sm sm:text-base">レッスン履歴</h2>
             <p class="text-xs text-slate-500 mt-0.5">各行をクリックするとフィードバック詳細・添削フレーズが開きます</p>
           </div>
-          <span id="home-history-count" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">0件</span>
+          <span id="home-history-count" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold whitespace-nowrap">0件</span>
         </div>
         <div id="home-history-list" class="divide-y divide-slate-100"></div>
       </div>
@@ -325,7 +325,7 @@
             <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">リスニング・シャドーイング</h1>
             <p class="text-xs sm:text-sm text-slate-500 mt-0.5">スクリプトを開いた瞬間から学習時間が自動計測されます</p>
           </div>
-          <button type="button" onclick="openScriptModal(null)" class="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-indigo-200 transition-colors">
+          <button type="button" onclick="openScriptModal(null)" class="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-indigo-200 transition-colors whitespace-nowrap">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
             </svg>
@@ -365,11 +365,11 @@
               </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-              <button type="button" onclick="togglePlayListening()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm shadow-indigo-200 transition">
+              <button type="button" onclick="togglePlayListening()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm shadow-indigo-200 transition whitespace-nowrap">
                 <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                 <span id="label-play-btn">再生</span>
               </button>
-              <button type="button" onclick="stopListeningAudio()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">停止</button>
+              <button type="button" onclick="stopListeningAudio()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition whitespace-nowrap">停止</button>
             </div>
           </div>
 
@@ -392,7 +392,7 @@
                 <input id="chk-blur" type="checkbox" onchange="toggleScriptBlur(this.checked)" class="rounded accent-indigo-600 w-4 h-4" />
                 テキストをぼかす
               </label>
-              <button type="button" id="btn-toggle-ja" onclick="toggleListeningTranslation()" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold border border-indigo-200 transition">
+              <button type="button" id="btn-toggle-ja" onclick="toggleListeningTranslation()" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold border border-indigo-200 transition whitespace-nowrap">
                 日本語訳を表示
               </button>
             </div>
@@ -424,7 +424,7 @@
             <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">瞬間英作文</h1>
             <p class="text-xs sm:text-sm text-slate-500 mt-0.5">新しい週パックが上に積み上がります。全問やり終えた時だけ「＋1周」カウントされます。</p>
           </div>
-          <button type="button" onclick="openAddPackModal()" class="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-indigo-200 transition-colors">
+          <button type="button" onclick="openAddPackModal()" class="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-indigo-200 transition-colors whitespace-nowrap">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
             </svg>
@@ -509,8 +509,8 @@
           <p class="text-xs sm:text-sm text-slate-500 mt-0.5">リスニングでクリック保存した単語を一覧・フラッシュカードで復習</p>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" id="vocab-tab-list" onclick="toggleVocabMode('list')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">一覧</button>
-          <button type="button" id="vocab-tab-flash" onclick="toggleVocabMode('flash')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700">単語帳モード</button>
+          <button type="button" id="vocab-tab-list" onclick="toggleVocabMode('list')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white whitespace-nowrap">一覧</button>
+          <button type="button" id="vocab-tab-flash" onclick="toggleVocabMode('flash')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 whitespace-nowrap">単語帳モード</button>
         </div>
       </div>
 
@@ -699,30 +699,34 @@
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
         <div>
           <h3 class="text-lg font-extrabold text-slate-900">今日の学習ログを追加</h3>
-          <p class="text-xs text-slate-500 mt-0.5">音声はWeb版Geminiで採点＆JSON取込、テキストはアプリ内AI採点または手動メモ</p>
+          <p class="text-xs text-slate-500 mt-0.5">講師の発言が混ざった音声・文字起こしでも、自動であなたの発言だけを判別して採点します</p>
         </div>
         <button type="button" onclick="closeModal('modal-add-log')" class="text-slate-400 hover:text-slate-700 text-lg px-1">✕</button>
       </div>
       <div class="px-6 pt-3 border-b border-slate-100 flex gap-1.5 overflow-x-auto no-scrollbar">
-        <button type="button" data-al-tab="prompt" onclick="switchAddLogTab('prompt')" class="al-tab px-3.5 py-2 rounded-t-xl text-xs font-bold border-b-2">① 音声用プロンプト</button>
-        <button type="button" data-al-tab="json" onclick="switchAddLogTab('json')" class="al-tab px-3.5 py-2 rounded-t-xl text-xs font-bold border-b-2">② JSON取込</button>
-        <button type="button" data-al-tab="text" onclick="switchAddLogTab('text')" class="al-tab px-3.5 py-2 rounded-t-xl text-xs font-bold border-b-2">③ テキスト入力（AI採点／メモ）</button>
+        <button type="button" data-al-tab="prompt" onclick="switchAddLogTab('prompt')" class="al-tab px-3.5 py-2 rounded-t-xl text-xs font-bold border-b-2 whitespace-nowrap">① 音声用プロンプト</button>
+        <button type="button" data-al-tab="json" onclick="switchAddLogTab('json')" class="al-tab px-3.5 py-2 rounded-t-xl text-xs font-bold border-b-2 whitespace-nowrap">② JSON取込</button>
+        <button type="button" data-al-tab="text" onclick="switchAddLogTab('text')" class="al-tab px-3.5 py-2 rounded-t-xl text-xs font-bold border-b-2 whitespace-nowrap">③ テキスト入力（AI採点／メモ）</button>
       </div>
       <div class="p-6 overflow-y-auto space-y-4">
         <!-- Tab 1: Audio Prompt -->
         <div id="al-panel-prompt" class="space-y-3">
+          <div class="bg-indigo-50/70 border border-indigo-100 rounded-xl px-3.5 py-2.5 text-[11px] text-indigo-800 flex flex-wrap items-center justify-between gap-2">
+            <span><strong>話者自動判別ON：</strong>講師の発言を除外し、あなたの発言のみで採点する指示が入っています</span>
+            <span id="al-speaker-hint-badge" class="font-bold text-indigo-700 bg-white px-2 py-0.5 rounded-md border border-indigo-100">自動推測</span>
+          </div>
           <p class="text-xs text-slate-600 leading-relaxed">Web版Geminiに25分などの音声ファイルをアップロードし、下のプロンプトを一緒に送ると、スコア・各指標・添削フレーズがJSONで返ってきます。</p>
           <textarea id="al-prompt-preview" readonly rows="10" class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono text-slate-700"></textarea>
           <div class="flex flex-wrap justify-end gap-2">
-            <button type="button" onclick="copyScoringPrompt()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">採点プロンプトをコピー</button>
-            <button type="button" onclick="switchAddLogTab('json')" class="px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold border border-indigo-200">JSON取込へ進む →</button>
+            <button type="button" onclick="copyScoringPrompt()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold whitespace-nowrap">採点プロンプトをコピー</button>
+            <button type="button" onclick="switchAddLogTab('json')" class="px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold border border-indigo-200 whitespace-nowrap">JSON取込へ進む →</button>
           </div>
         </div>
 
         <!-- Tab 2: JSON Import -->
         <div id="al-panel-json" class="hidden space-y-3">
           <p class="text-xs text-slate-600 leading-relaxed">Web版Geminiから返ってきたJSON（```json ... ```のままでOK）を貼り付けると、スコア・指標・添削・学習時間が自動で登録されます。</p>
-          <textarea id="al-json-input" rows="10" placeholder='{"date":"2026-12-27","title":"オンライン英会話","durationMin":25,"score":74,"cefr":"B1+","wpm":108,...}' class="w-full p-3 rounded-xl border border-slate-200 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          <textarea id="al-json-input" rows="10" placeholder='{"date":"2026-12-27","title":"オンライン英会話","durationMin":25,"speakerDetected":"...","score":74,"cefr":"B1+","wpm":108,...}' class="w-full p-3 rounded-xl border border-slate-200 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
           <div class="flex justify-end">
             <button type="button" onclick="importLogFromJson()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">JSONから取り込む</button>
           </div>
@@ -730,6 +734,9 @@
 
         <!-- Tab 3: Text Input (AI Scoring or Manual Memo) -->
         <div id="al-panel-text" class="hidden space-y-3">
+          <div class="bg-indigo-50/70 border border-indigo-100 rounded-xl px-3.5 py-2.5 text-[11px] text-indigo-800 leading-relaxed">
+            <strong>話者自動判別ON：</strong>講師との会話が混ざった文字起こしをそのまま貼っても、AIが自動であなたの発言だけを判別・採点します（音声がないためWPMは <code>--</code>、発音課題は空で記録されます）。<span class="text-indigo-600">※精度を上げたい時は右上の「設定」→「自分の話者ヒント」を入力できます。</span>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">日付</label>
@@ -746,12 +753,12 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">文字起こし・チャット履歴・英文・振り返りメモ</label>
-            <textarea id="al-text-input" rows="7" placeholder="ここに文字起こしや自分が話した英文、振り返りメモを貼り付けてください..." class="w-full p-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+            <textarea id="al-text-input" rows="7" placeholder="講師の発言が混ざったままの文字起こしでもOKです。ここに貼り付けてください..." class="w-full p-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
           </div>
           <div id="al-ai-status" class="hidden text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-100 rounded-xl p-3"></div>
           <div class="flex flex-wrap justify-end gap-2 pt-1">
-            <button type="button" onclick="saveManualLog()" class="px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold">手動メモとして保存</button>
-            <button type="button" id="al-ai-btn" onclick="scoreTextWithAI()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">✨ AIで採点＆フィードバック生成して保存</button>
+            <button type="button" onclick="saveManualLog()" class="px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold whitespace-nowrap">手動メモとして保存</button>
+            <button type="button" id="al-ai-btn" onclick="scoreTextWithAI()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold whitespace-nowrap">✨ AIで話者判別＆採点して保存</button>
           </div>
         </div>
       </div>
@@ -764,7 +771,7 @@
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
         <div>
           <h3 class="text-lg font-extrabold text-slate-900">教材プロンプト作成・一括登録</h3>
-          <p class="text-xs text-slate-500 mt-0.5">期間内の学習傾向から「リスニング2種＋瞬間英作文パック」を生成</p>
+          <p class="text-xs text-slate-500 mt-0.5">あなた自身の発言・課題だけを集計し「リスニング2種＋瞬間英作文パック」を生成</p>
         </div>
         <button type="button" onclick="closeModal('modal-material-studio')" class="text-slate-400 hover:text-slate-700 text-lg px-1">✕</button>
       </div>
@@ -812,7 +819,7 @@
                 <input id="ms-comp-max" type="number" min="6" max="30" value="15" onchange="updateMaterialPromptPreview()" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white font-bold" />
               </div>
             </div>
-            <p class="text-[11px] text-slate-500">※リスニングは常に2本：①学習内容連動（復習用）＋ ②無関係トピック×ワンランク上（初見力強化用）</p>
+            <p class="text-[11px] text-slate-500">※リスニングは常に2本：①学習内容連動（復習用）＋ ②無関係トピック×ワンランク上（初見力強化用）。保存済みの元テキスト（講師発言込み）は自動除外して集計します。</p>
           </div>
 
           <!-- In-App AI Direct Generate -->
@@ -821,16 +828,16 @@
               <div class="font-extrabold">アプリ内でそのまま生成（おすすめ）</div>
               <div class="text-indigo-700 mt-0.5">Gemini APIを使って傾向分析＋リスニング2本＋瞬間英作文を一括登録します</div>
             </div>
-            <button type="button" id="ms-ai-btn" onclick="generateMaterialsWithAI()" class="shrink-0 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">✨ 傾向分析＆教材を自動生成</button>
+            <button type="button" id="ms-ai-btn" onclick="generateMaterialsWithAI()" class="shrink-0 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm whitespace-nowrap">✨ 傾向分析＆教材を自動生成</button>
           </div>
           <div id="ms-analysis-box" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-xs text-emerald-900 space-y-1"></div>
 
           <div class="space-y-2">
-            <div class="flex items-center justify-between">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <span class="text-xs font-bold text-slate-700">3. 生成されたプロンプト（Web版Gemini用）</span>
-              <div class="flex gap-2">
-                <button type="button" onclick="downloadMaterialPrompt()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700">.txtダウンロード</button>
-                <button type="button" onclick="copyMaterialPrompt()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">プロンプトをコピー</button>
+              <div class="flex flex-wrap gap-2 shrink-0">
+                <button type="button" onclick="downloadMaterialPrompt()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700 whitespace-nowrap">.txtダウンロード</button>
+                <button type="button" onclick="copyMaterialPrompt()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold whitespace-nowrap">プロンプトをコピー</button>
               </div>
             </div>
             <textarea id="ms-prompt-preview" readonly rows="8" class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono text-slate-700"></textarea>
@@ -861,7 +868,7 @@
         <div class="bg-indigo-50/60 border border-indigo-100 rounded-2xl p-3.5 space-y-2">
           <div class="flex items-center justify-between gap-2">
             <label class="text-xs font-bold text-indigo-800">Gemini出力(JSON)から自動入力（任意）</label>
-            <button type="button" onclick="applyQuickScriptJson()" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-bold">自動反映</button>
+            <button type="button" onclick="applyQuickScriptJson()" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-bold whitespace-nowrap">自動反映</button>
           </div>
           <textarea id="sc-json-quick" rows="2" placeholder='{"title":"...","text":"...","translation":"..."}' class="w-full p-2 rounded-lg border border-indigo-200 bg-white text-xs font-mono"></textarea>
         </div>
@@ -920,33 +927,33 @@
     </div>
   </div>
 
-  <!-- 9. Settings Modal (Gemini API + Manual Backup & Restore) -->
+  <!-- 9. Settings Modal (Gemini API + Speaker Hint + Manual Backup & Restore) -->
   <div id="modal-settings" class="hidden fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('modal-settings')">
     <div class="bg-white rounded-3xl w-full max-w-xl max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
         <div>
           <h3 class="text-lg font-extrabold text-slate-900">設定・データバックアップ</h3>
-          <p class="text-xs text-slate-500 mt-0.5">APIキー設定と、iCloud Drive / ファイルアプリ対応の手動保存・復元</p>
+          <p class="text-xs text-slate-500 mt-0.5">APIキー・話者判別ヒントと、iCloud Drive 対応の手動保存・復元</p>
         </div>
         <button type="button" onclick="closeModal('modal-settings')" class="text-slate-400 hover:text-slate-700 text-lg px-1">✕</button>
       </div>
       <div class="p-6 overflow-y-auto space-y-6">
         <!-- Gemini API Settings -->
         <div class="space-y-3">
-          <div class="flex items-center justify-between">
-            <h4 class="text-sm font-extrabold text-slate-900">Gemini API 設定</h4>
-            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-[11px] font-bold text-indigo-600 hover:underline">APIキー取得・上限確認 ↗</a>
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-sm font-extrabold text-slate-900">Gemini API・話者判別設定</h4>
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-[11px] font-bold text-indigo-600 hover:underline whitespace-nowrap">APIキー取得・上限確認 ↗</a>
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Gemini APIキー（端末内のみに保存）</label>
             <div class="flex gap-2">
               <input id="set-api-key" type="password" placeholder="AIza..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-              <button type="button" onclick="toggleApiKeyVisibility()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">表示</button>
+              <button type="button" onclick="toggleApiKeyVisibility()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 whitespace-nowrap">表示</button>
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">音声ボイス（Gemini TTS）</label>
+              <label class="block text-xs font-bold text-slate-600 mb-1">音声ボイス（Gemini 3.8 TTS）</label>
               <select id="set-tts-voice" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white font-semibold">
                 <option value="Kore">Kore（落ち着いた女性）</option>
                 <option value="Aoede">Aoede（明るい女性）</option>
@@ -958,14 +965,20 @@
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">テキスト採点・教材生成モデル</label>
               <select id="set-text-model" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white font-semibold">
-                <option value="gemini-2.5-flash">gemini-2.5-flash（推奨）</option>
-                <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（推奨・高速・無料枠）</option>
+                <option value="gemini-3.8-flash">gemini-3.8-flash（高精度・無料枠）</option>
+                <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite（軽量・無料枠）</option>
               </select>
             </div>
           </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">自分の話者ヒント（任意・自動判別の精度UP）</label>
+            <input id="set-speaker-hint" type="text" placeholder="例：日本人男性・低めの声 / ラベル：Me・Speaker 2 / 質問に答える側" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <p class="text-[11px] text-slate-400 mt-1">※空欄でも会話の役割から自動で講師とあなたを判別します。入力すると音声用プロンプトとテキストAI採点の両方に反映されます。</p>
+          </div>
           <div class="flex items-center justify-between gap-2 pt-1">
             <span id="set-api-status" class="text-[11px] font-semibold text-slate-500">未設定（標準音声で動作します）</span>
-            <button type="button" onclick="saveSettings()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">API設定を保存</button>
+            <button type="button" onclick="saveSettings()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold whitespace-nowrap">設定を保存</button>
           </div>
         </div>
 
@@ -990,11 +1003,11 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <button type="button" onclick="exportBackupJson()" class="flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
               バックアップ保存（JSON）
             </button>
             <button type="button" id="backup-share-btn" onclick="shareBackupJson()" class="flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z"/></svg>
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z"/></svg>
               共有で iCloud Drive に保存
             </button>
           </div>
@@ -1002,7 +1015,7 @@
           <div class="pt-1">
             <input id="backup-file-input" type="file" accept=".json,application/json" onchange="handleBackupFileSelect(event)" class="hidden" />
             <button type="button" onclick="document.getElementById('backup-file-input').click()" class="w-full flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-white hover:bg-slate-50 border-2 border-dashed border-slate-300 text-slate-700 text-xs font-bold transition">
-              <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+              <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
               ファイル（iCloud Drive等）を選んで復元
             </button>
           </div>
@@ -1055,7 +1068,7 @@
         <!-- Danger Zone -->
         <div class="flex items-center justify-between gap-2">
           <span class="text-xs text-slate-500">学習データをすべて消去して初期状態に戻す</span>
-          <button type="button" onclick="resetAllData()" class="px-3 py-1.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold">全データ初期化</button>
+          <button type="button" onclick="resetAllData()" class="px-3 py-1.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold whitespace-nowrap">全データ初期化</button>
         </div>
       </div>
     </div>
@@ -1072,6 +1085,14 @@
     const STORAGE_KEY = 'echoflow_studio_v2';
     const AUDIO_DB_NAME = 'EchoFlowAudioCache';
     const AUDIO_STORE_NAME = 'audioBlobs';
+
+    const DEFAULT_TEXT_MODEL = 'gemini-3.5-flash-lite';
+    const SUPPORTED_TEXT_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.1-flash-lite'];
+    const TTS_MODEL = 'gemini-3.8-flash-lite-tts';
+
+    function normalizeTextModel(model) {
+      return SUPPORTED_TEXT_MODELS.includes(model) ? model : DEFAULT_TEXT_MODEL;
+    }
 
     const BUILTIN_DICT = {
       reschedule: { pos: '動詞', meaning: '予定を変更する、日程を組み直す', example: 'Could we reschedule our call to Friday?' },
@@ -1108,7 +1129,8 @@
         settings: {
           apiKey: '',
           ttsVoice: 'Kore',
-          textModel: 'gemini-2.5-flash'
+          textModel: DEFAULT_TEXT_MODEL,
+          speakerHint: ''
         },
         lastBackupAt: null
       };
@@ -1161,6 +1183,12 @@
 
     function uid(prefix) {
       return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    }
+
+    function toNullableNum(v) {
+      if (v === null || v === undefined || v === '') return null;
+      const n = Number(v);
+      return isNaN(n) ? null : n;
     }
 
     function formatDateKey(dateObj) {
@@ -1238,6 +1266,11 @@
       return JSON.parse(s);
     }
 
+    function stripRawTranscriptFromNote(note) {
+      if (!note) return '';
+      return String(note).replace(/\n*\s*【元テキスト】[\s\S]*$/, '').trim();
+    }
+
     function showToast(msg, type) {
       const wrap = document.getElementById('toast-container');
       const el = document.createElement('div');
@@ -1246,14 +1279,15 @@
         : type === 'warn'
         ? 'bg-amber-600 text-white'
         : 'bg-slate-900 text-white';
-      el.className = cls + ' px-4 py-3 rounded-2xl text-xs font-bold shadow-xl pointer-events-auto animate-fade-in';
+      el.className = cls + ' px-4 py-3 rounded-2xl text-xs font-bold shadow-xl pointer-events-auto animate-fade-in break-words';
       el.textContent = msg;
       wrap.appendChild(el);
+      const duration = type === 'error' ? 5000 : 2800;
       setTimeout(function () {
         el.style.opacity = '0';
         el.style.transition = 'opacity 0.25s ease';
         setTimeout(function () { el.remove(); }, 260);
-      }, 2800);
+      }, duration);
     }
 
     function copyText(text, successMsg) {
@@ -1326,6 +1360,8 @@
       base.studyTimeSecByDay = (obj.studyTimeSecByDay && typeof obj.studyTimeSecByDay === 'object') ? obj.studyTimeSecByDay : {};
       base.manualTimeLogs = Array.isArray(obj.manualTimeLogs) ? obj.manualTimeLogs : [];
       base.settings = Object.assign(base.settings, obj.settings && typeof obj.settings === 'object' ? obj.settings : {});
+      // Auto-migrate legacy / deprecated model names (e.g. gemini-2.5-flash, gemini-2.0-flash)
+      base.settings.textModel = normalizeTextModel(base.settings.textModel);
       base.lastBackupAt = obj.lastBackupAt || null;
       return base;
     }
@@ -1443,7 +1479,7 @@
     });
 
     // ---------------------------------------------------------
-    // 4. IndexedDB Audio Cache + Gemini TTS + Web Speech Fallback
+    // 4. IndexedDB Audio Cache + Gemini 3.8 TTS + Web Speech Fallback
     // ---------------------------------------------------------
     function openAudioDb() {
       if (audioDbPromise) return audioDbPromise;
@@ -1488,10 +1524,7 @@
       } catch (e) { /* ignore */ }
     }
 
-    function pcm16ToWavBlob(base64Pcm, sampleRate) {
-      const bin = atob(base64Pcm);
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    function pcm16BytesToWavBlob(bytes, sampleRate) {
       const buffer = new ArrayBuffer(44 + bytes.length);
       const view = new DataView(buffer);
       function writeStr(offset, s) {
@@ -1514,16 +1547,37 @@
       return new Blob([buffer], { type: 'audio/wav' });
     }
 
+    function audioInlineDataToBlob(base64Data, mimeType) {
+      const bin = atob(base64Data);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const isWavMime = /wav/i.test(mimeType || '');
+      const hasRiffHeader = bytes.length >= 12 &&
+        bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 &&
+        bytes[8] === 0x57 && bytes[9] === 0x41 && bytes[10] === 0x56 && bytes[11] === 0x45;
+      if (isWavMime || hasRiffHeader) {
+        return new Blob([bytes], { type: 'audio/wav' });
+      }
+      const rateMatch = String(mimeType || '').match(/rate=(\d+)/i);
+      const sampleRate = rateMatch ? Number(rateMatch[1]) : 24000;
+      return pcm16BytesToWavBlob(bytes, sampleRate);
+    }
+
     async function fetchGeminiTtsBlob(text) {
       const apiKey = (state.settings.apiKey || '').trim();
       if (!apiKey) throw new Error('NO_API_KEY');
       const voice = state.settings.ttsVoice || 'Kore';
-      const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=' + encodeURIComponent(apiKey);
+      const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(TTS_MODEL) + ':generateContent?key=' + encodeURIComponent(apiKey);
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          contents: [{ parts: [{ text: 'Read clearly at a natural business English pace:\n\n' + text }] }],
+          contents: [{
+            parts: [{
+              text: text,
+              speechMetadata: { style: 'clear, natural business English pace' }
+            }]
+          }],
           generationConfig: {
             responseModalities: ['AUDIO'],
             speechConfig: {
@@ -1534,9 +1588,12 @@
       });
       if (!res.ok) throw new Error('TTS API HTTP ' + res.status);
       const data = await res.json();
-      const part = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0];
-      if (!part || !part.inlineData || !part.inlineData.data) throw new Error('Empty TTS audio');
-      return pcm16ToWavBlob(part.inlineData.data, 24000);
+      const parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && Array.isArray(data.candidates[0].content.parts))
+        ? data.candidates[0].content.parts
+        : [];
+      const part = parts.find(function (p) { return p && p.inlineData && p.inlineData.data; });
+      if (!part) throw new Error('Empty TTS audio');
+      return audioInlineDataToBlob(part.inlineData.data, part.inlineData.mimeType);
     }
 
     function speakWebSpeech(text, rate, onEnd) {
@@ -1595,7 +1652,11 @@
     async function callGeminiTextJson(promptText) {
       const apiKey = (state.settings.apiKey || '').trim();
       if (!apiKey) throw new Error('設定画面から Gemini APIキー を登録してください');
-      const model = state.settings.textModel || 'gemini-2.5-flash';
+      const model = normalizeTextModel(state.settings.textModel);
+      if (state.settings.textModel !== model) {
+        state.settings.textModel = model;
+        saveState();
+      }
       const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
       const res = await fetch(url, {
         method: 'POST',
@@ -1603,17 +1664,27 @@
         body: JSON.stringify({
           contents: [{ parts: [{ text: promptText }] }],
           generationConfig: {
-            responseMimeType: 'application/json',
-            temperature: 0.4
+            responseMimeType: 'application/json'
           }
         })
       });
       if (!res.ok) {
-        const errText = await res.text().catch(function () { return ''; });
-        throw new Error('Gemini APIエラー (' + res.status + '): ' + errText.slice(0, 120));
+        let detail = '';
+        try {
+          const errJson = await res.json();
+          detail = (errJson && errJson.error && errJson.error.message) ? errJson.error.message : JSON.stringify(errJson);
+        } catch (e) {
+          detail = await res.text().catch(function () { return ''; });
+        }
+        throw new Error('Gemini APIエラー (' + res.status + ' / ' + model + '): ' + String(detail).slice(0, 140));
       }
       const data = await res.json();
-      const text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+      const parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && Array.isArray(data.candidates[0].content.parts))
+        ? data.candidates[0].content.parts
+        : [];
+      const textPart = parts.find(function (p) { return p && typeof p.text === 'string' && !p.thought; }) ||
+        parts.find(function (p) { return p && typeof p.text === 'string'; });
+      const text = textPart && textPart.text;
       if (!text) throw new Error('AIから有効な応答がありませんでした');
       return parseJsonLoose(text);
     }
@@ -1760,7 +1831,7 @@
       return Object.keys(map).sort().map(function (wk) {
         const list = map[wk];
         function avg(key) {
-          const vals = list.map(function (x) { return Number(x[key]); }).filter(function (n) { return !isNaN(n) && n > 0; });
+          const vals = list.map(function (x) { return toNullableNum(x[key]); }).filter(function (n) { return n !== null && n >= 0; });
           if (vals.length === 0) return null;
           return Math.round((vals.reduce(function (a, b) { return a + b; }, 0) / vals.length) * 10) / 10;
         }
@@ -1894,6 +1965,7 @@
                 (l.source === 'manual' ? 'メモ' : l.source === 'ai-text' ? 'AI採点' : '音声JSON') +
               '</span>' +
               (l.durationMin ? '<span class="text-[11px] text-slate-500 font-semibold">' + l.durationMin + '分</span>' : '') +
+              (l.speakerDetected ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-100">話者分離済</span>' : '') +
             '</div>' +
             '<div class="font-bold text-sm text-slate-900 mt-1 truncate">' + escapeHtml(l.title || 'レッスン記録') + '</div>' +
           '</div>' +
@@ -2086,8 +2158,8 @@
       }
       const cards = [
         { label: '総合スコア', value: fmt(m.score, '点'), sub: 'CEFR: ' + (m.cefr || '--'), hi: true },
-        { label: 'WPM（発話速度）', value: fmt(m.wpm, ''), sub: '目安: 110–140' },
-        { label: 'Talk Ratio（発話比率）', value: fmt(m.talkRatio, '%'), sub: '目安: 50%+' },
+        { label: 'WPM（発話速度）', value: fmt(m.wpm, ''), sub: '目安: 110–140（テキスト時は--）' },
+        { label: 'Talk Ratio（発話比率）', value: fmt(m.talkRatio, '%'), sub: '全体に対するあなたの割合' },
         { label: 'フィラー率', value: fmt(m.fillerRate, '%'), sub: '低いほど明瞭' },
         { label: 'エラー率', value: fmt(m.errorRate, '%'), sub: '文法・語法ミス' },
         { label: '自己訂正', value: fmt(m.selfCorrection, '回'), sub: 'Self-correction' },
@@ -2116,8 +2188,14 @@
       document.getElementById('ld-meta').textContent = l.date + (l.durationMin ? ' ・ ' + l.durationMin + '分' : '') + (l.cefr ? ' ・ ' + l.cefr : '');
 
       let html = '';
+      if (l.speakerDetected) {
+        html += '<div class="bg-sky-50 border border-sky-200 rounded-2xl px-4 py-3 text-xs text-sky-900 flex items-start gap-2">' +
+          '<span class="font-extrabold shrink-0">話者判別：</span>' +
+          '<span class="leading-relaxed">' + escapeHtml(l.speakerDetected) + '</span>' +
+        '</div>';
+      }
       if (typeof l.score === 'number') {
-        html += buildMetricsGridHtml(l, '定量指標');
+        html += buildMetricsGridHtml(l, '定量指標（あなたの発言のみ）');
       }
       function bulletBox(title, items, cls) {
         if (!Array.isArray(items) || items.length === 0) return '';
@@ -2142,9 +2220,27 @@
           }).join('') + '</div>';
       }
       if (l.note) {
-        html += '<div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-1">' +
-          '<div class="text-xs font-extrabold text-slate-700">振り返りメモ／テキスト</div>' +
-          '<p class="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap">' + escapeHtml(l.note) + '</p></div>';
+        const marker = '【元テキスト】';
+        const mIdx = l.note.indexOf(marker);
+        if (mIdx >= 0) {
+          const cleanNote = l.note.slice(0, mIdx).trim();
+          const rawTranscript = l.note.slice(mIdx + marker.length).trim();
+          if (cleanNote) {
+            html += '<div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-1">' +
+              '<div class="text-xs font-extrabold text-slate-700">振り返りコメント</div>' +
+              '<p class="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap">' + escapeHtml(cleanNote) + '</p></div>';
+          }
+          if (rawTranscript) {
+            html += '<details class="bg-slate-50 rounded-2xl border border-slate-200/80 overflow-hidden">' +
+              '<summary class="px-4 py-3 text-xs font-bold text-slate-600 cursor-pointer hover:bg-slate-100">貼り付けた元テキストを表示（教材生成からは自動除外されます）</summary>' +
+              '<p class="px-4 pb-4 text-xs text-slate-600 leading-relaxed whitespace-pre-wrap border-t border-slate-200/60 pt-3">' + escapeHtml(rawTranscript) + '</p>' +
+            '</details>';
+          }
+        } else {
+          html += '<div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-1">' +
+            '<div class="text-xs font-extrabold text-slate-700">振り返りメモ／コメント</div>' +
+            '<p class="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap">' + escapeHtml(l.note) + '</p></div>';
+        }
       }
 
       document.getElementById('ld-content').innerHTML = html || '<div class="text-sm text-slate-400">詳細内容はありません</div>';
@@ -2164,37 +2260,69 @@
     // ---------------------------------------------------------
     // 10. Add Learning Log Modal (Prompt / JSON / AI Text / Manual)
     // ---------------------------------------------------------
-    function buildScoringPromptText() {
+    function buildScoringPromptText(mode) {
+      const isText = mode === 'text';
       const t = todayKey();
+      const hint = (state.settings.speakerHint || '').trim();
+      const hintLine = hint
+        ? '- 学習者（あなた）の話者ヒント: ' + hint
+        : '- 話者ラベルがない場合でも、会話の役割（質問・進行・教材読み上げ・解説・文法添削をする側＝講師／質問に答える・自分の業務や趣味を話す・言い直しや文法ミスがある側＝学習者）と文脈（' + (isText ? '文体・誤り傾向' : '声質の違い') + '）から自動で判別してください。';
+
+      const wpmRule = isText
+        ? '- wpm: テキスト入力で音声タイムスタンプがないため、必ず null にしてください（推測値を作らない）。'
+        : '- wpm: 学習者の発話速度（語/分）を学習者の発話部分のみから算出してください。';
+
+      const pronRule = isText
+        ? '- pronunciationIssues: 音声がないため必ず空配列 [] にしてください。'
+        : '- pronunciationIssues: 学習者自身の発音・イントネーション課題のみを1〜2点挙げてください。';
+
       return [
-        'あなたはビジネス英語コーチです。添付の英語会話音声（または文字起こし）を分析し、以下のJSON形式のみを出力してください。',
+        'あなたはビジネス英語コーチです。添付の英語会話' + (isText ? '文字起こし（テキスト）' : '音声（または文字起こし）') + 'を分析し、以下のJSON形式のみを出力してください。',
         '',
+        '【最重要：話者分離ルール（必ず厳守）】',
+        '1. 講師（コーチ）と学習者（あなた）を必ず分離し、採点・指標・添削は【学習者自身の発言のみ】を対象にしてください。',
+        hintLine,
+        '2. 以下の項目は【学習者の発言のみ】から算出・作成すること：score, cefr, wpm, fillerRate, errorRate, selfCorrection, mlu, ttr, goodPoints, improvements, pronunciationIssues, corrections の before。',
+        '3. talkRatio のみ「会話全体に対する学習者の発話割合（%）」で算出してください。',
+        '4. 講師の発言は「質問の文脈理解」および「終盤フィードバック・添削の参考（corrections.after）」のみに使用し、講師自身の口癖・雑談・誤りには一切触れないでください。',
+        '5. 音声認識（STT）の明らかな誤変換（固有名詞や聞き違いに見える単語）は文法エラー数に含めないでください。',
+        wpmRule,
+        pronRule,
+        '6. speakerDetected には「どの話者を学習者として判別したか・誰を除外したか」を簡潔な日本語1文で記載してください。',
+        '',
+        '【出力JSON形式（JSONのみ出力）】',
         '{',
         '  "date": "' + t + '",',
         '  "title": "会話のトピックを簡潔な日本語で",',
         '  "durationMin": 25,',
-        '  "score": 75,',
-        '  "cefr": "B1+",',
-        '  "wpm": 115,',
-        '  "talkRatio": 55,',
-        '  "fillerRate": 3.5,',
-        '  "errorRate": 4.2,',
+        '  "speakerDetected": "判別結果メモ（例：回答側・〇〇勤務を学習者として採点、進行/解説側の講師発言を除外）",',
+        '  "score": 72,',
+        '  "cefr": "B1",',
+        '  "wpm": ' + (isText ? 'null' : '115') + ',',
+        '  "talkRatio": 45,',
+        '  "fillerRate": 4.2,',
+        '  "errorRate": 4.0,',
         '  "selfCorrection": 3,',
         '  "mlu": 9.8,',
-        '  "ttr": 0.52,',
-        '  "goodPoints": ["良かった点を日本語で2〜3点"],',
-        '  "improvements": ["具体的な改善ポイントを日本語で2〜3点"],',
-        '  "pronunciationIssues": ["発音・イントネーション課題を日本語で1〜2点"],',
+        '  "ttr": 0.50,',
+        '  "goodPoints": ["学習者の良かった点を日本語で2〜3点"],',
+        '  "improvements": ["学習者の具体的な改善ポイントを日本語で2〜3点"],',
+        '  "pronunciationIssues": ' + (isText ? '[]' : '["学習者の発音・イントネーション課題を日本語で1〜2点"]') + ',',
         '  "corrections": [',
-        '    {"before": "元の表現", "after": "より自然な表現", "reason": "理由"}',
+        '    {"before": "学習者の元の表現", "after": "より自然な表現", "reason": "理由（講師指摘があればその旨記載）"}',
         '  ],',
-        '  "note": "全体の振り返りコメント（日本語）"',
+        '  "note": "全体の振り返りコメント（日本語・テキスト採点時の留意点があれば記載）"',
         '}'
       ].join('\n');
     }
 
     function openAddLogModal(tab) {
-      document.getElementById('al-prompt-preview').value = buildScoringPromptText();
+      document.getElementById('al-prompt-preview').value = buildScoringPromptText('audio');
+      const hintBadge = document.getElementById('al-speaker-hint-badge');
+      if (hintBadge) {
+        const hint = (state.settings.speakerHint || '').trim();
+        hintBadge.textContent = hint ? 'ヒント適用中' : '自動推測モード';
+      }
       document.getElementById('al-date').value = todayKey();
       document.getElementById('al-duration').value = '25';
       document.getElementById('al-ai-status').classList.add('hidden');
@@ -2210,13 +2338,13 @@
       document.querySelectorAll('.al-tab').forEach(function (btn) {
         const active = btn.getAttribute('data-al-tab') === tab;
         btn.className = active
-          ? 'al-tab px-3.5 py-2 rounded-t-xl text-xs font-bold border-b-2 border-indigo-600 text-indigo-700'
-          : 'al-tab px-3.5 py-2 rounded-t-xl text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700';
+          ? 'al-tab px-3.5 py-2 rounded-t-xl text-xs font-bold border-b-2 border-indigo-600 text-indigo-700 whitespace-nowrap'
+          : 'al-tab px-3.5 py-2 rounded-t-xl text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap';
       });
     }
 
     function copyScoringPrompt() {
-      copyText(buildScoringPromptText(), '採点プロンプトをコピーしました');
+      copyText(buildScoringPromptText('audio'), '話者判別ルール入りの採点プロンプトをコピーしました');
     }
 
     function importLogFromJson() {
@@ -2235,15 +2363,16 @@
           title: obj.title || 'オンライン英会話',
           durationMin: durationMin,
           source: 'audio-json',
-          score: obj.score !== undefined ? Number(obj.score) : null,
+          speakerDetected: obj.speakerDetected || '',
+          score: toNullableNum(obj.score),
           cefr: obj.cefr || 'B1',
-          wpm: obj.wpm !== undefined ? Number(obj.wpm) : null,
-          talkRatio: obj.talkRatio !== undefined ? Number(obj.talkRatio) : null,
-          fillerRate: obj.fillerRate !== undefined ? Number(obj.fillerRate) : null,
-          errorRate: obj.errorRate !== undefined ? Number(obj.errorRate) : null,
-          selfCorrection: obj.selfCorrection !== undefined ? Number(obj.selfCorrection) : null,
-          mlu: obj.mlu !== undefined ? Number(obj.mlu) : null,
-          ttr: obj.ttr !== undefined ? Number(obj.ttr) : null,
+          wpm: toNullableNum(obj.wpm),
+          talkRatio: toNullableNum(obj.talkRatio),
+          fillerRate: toNullableNum(obj.fillerRate),
+          errorRate: toNullableNum(obj.errorRate),
+          selfCorrection: toNullableNum(obj.selfCorrection),
+          mlu: toNullableNum(obj.mlu),
+          ttr: toNullableNum(obj.ttr),
           goodPoints: Array.isArray(obj.goodPoints) ? obj.goodPoints : [],
           improvements: Array.isArray(obj.improvements) ? obj.improvements : [],
           pronunciationIssues: Array.isArray(obj.pronunciationIssues) ? obj.pronunciationIssues : [],
@@ -2306,9 +2435,9 @@
       const status = document.getElementById('al-ai-status');
       btn.disabled = true;
       status.classList.remove('hidden');
-      status.textContent = 'AIで採点＆フィードバックを生成しています...';
+      status.textContent = '話者を自動判別して、あなたの発言のみを採点＆添削しています...';
       try {
-        const prompt = buildScoringPromptText() + '\n\n【分析対象テキスト】\n' + text;
+        const prompt = buildScoringPromptText('text') + '\n\n【分析対象テキスト】\n' + text;
         const obj = await callGeminiTextJson(prompt);
         const lesson = {
           id: uid('lsn'),
@@ -2316,18 +2445,19 @@
           title: titleInput || obj.title || 'テキストAI採点',
           durationMin: durationMin,
           source: 'ai-text',
-          score: obj.score !== undefined ? Number(obj.score) : null,
+          speakerDetected: obj.speakerDetected || '自動判別（テキスト）',
+          score: toNullableNum(obj.score),
           cefr: obj.cefr || 'B1',
-          wpm: obj.wpm !== undefined ? Number(obj.wpm) : null,
-          talkRatio: obj.talkRatio !== undefined ? Number(obj.talkRatio) : null,
-          fillerRate: obj.fillerRate !== undefined ? Number(obj.fillerRate) : null,
-          errorRate: obj.errorRate !== undefined ? Number(obj.errorRate) : null,
-          selfCorrection: obj.selfCorrection !== undefined ? Number(obj.selfCorrection) : null,
-          mlu: obj.mlu !== undefined ? Number(obj.mlu) : null,
-          ttr: obj.ttr !== undefined ? Number(obj.ttr) : null,
+          wpm: null, // テキスト入力はタイムスタンプなしのため常に未計測
+          talkRatio: toNullableNum(obj.talkRatio),
+          fillerRate: toNullableNum(obj.fillerRate),
+          errorRate: toNullableNum(obj.errorRate),
+          selfCorrection: toNullableNum(obj.selfCorrection),
+          mlu: toNullableNum(obj.mlu),
+          ttr: toNullableNum(obj.ttr),
           goodPoints: Array.isArray(obj.goodPoints) ? obj.goodPoints : [],
           improvements: Array.isArray(obj.improvements) ? obj.improvements : [],
-          pronunciationIssues: Array.isArray(obj.pronunciationIssues) ? obj.pronunciationIssues : [],
+          pronunciationIssues: [], // 音声なしのため発音課題は作らない
           corrections: Array.isArray(obj.corrections) ? obj.corrections : [],
           note: (obj.note ? obj.note + '\n\n' : '') + '【元テキスト】\n' + text,
           createdAt: new Date().toISOString()
@@ -2339,7 +2469,7 @@
         document.getElementById('al-title').value = '';
         closeModal('modal-add-log');
         renderHome();
-        showToast('AI採点＆フィードバックを保存しました！');
+        showToast('話者判別＆AI採点を保存しました！');
         openLessonDetailModal(lesson.id);
       } catch (e) {
         status.textContent = e.message || 'AI採点に失敗しました';
@@ -2408,19 +2538,20 @@
 
       const lessonSummaries = lessons.map(function (l) {
         const corr = (l.corrections || []).map(function (c) { return (c.before || '') + ' => ' + (c.after || ''); }).join(' / ');
+        const cleanNote = stripRawTranscriptFromNote(l.note);
         return '- ' + l.date + ' [' + (l.title || '') + '] Score:' + (l.score != null ? l.score : '-') + ' CEFR:' + (l.cefr || '-') +
-          ' WPM:' + (l.wpm || '-') + ' Filler:' + (l.fillerRate || '-') + '% Err:' + (l.errorRate || '-') + '% MLU:' + (l.mlu || '-') +
+          ' WPM:' + (l.wpm != null ? l.wpm : '-') + ' Filler:' + (l.fillerRate != null ? l.fillerRate : '-') + '% Err:' + (l.errorRate != null ? l.errorRate : '-') + '% MLU:' + (l.mlu != null ? l.mlu : '-') +
           (l.improvements && l.improvements.length ? '\n  改善点: ' + l.improvements.join('；') : '') +
           (l.pronunciationIssues && l.pronunciationIssues.length ? '\n  発音課題: ' + l.pronunciationIssues.join('；') : '') +
-          (corr ? '\n  添削: ' + corr : '') +
-          (l.note ? '\n  メモ: ' + l.note.slice(0, 120) : '');
+          (corr ? '\n  添削（学習者の表現→改善後）: ' + corr : '') +
+          (cleanNote ? '\n  要約メモ: ' + cleanNote.slice(0, 140) : '');
       }).join('\n');
 
       const vocabList = unmasteredVocab.map(function (v) { return v.word + '（' + v.meaning + '）'; }).join(', ');
 
       const prompt = [
         'あなたはプロフェッショナルなビジネス英語講師です。',
-        '以下の学習期間（' + range.start + ' 〜 ' + range.end + '）のログと課題を分析し、次週の練習用教材を以下のJSON形式のみで出力してください。',
+        '以下の学習期間（' + range.start + ' 〜 ' + range.end + '）の【学習者本人だけの発言・課題・添削データ】（講師発言の元テキストは除外済み）を分析し、次週の練習用教材を以下のJSON形式のみで出力してください。',
         '',
         '【作成ルール】',
         '1. analysis: この期間の傾向・弱点と今回の教材の狙いを日本語で3〜4文にまとめる。',
@@ -2444,7 +2575,7 @@
         '  }',
         '}',
         '',
-        '【対象期間の学習ログ（' + lessons.length + '件）】',
+        '【対象期間の学習ログ（' + lessons.length + '件／学習者データのみ）】',
         lessonSummaries || '（この期間のレッスン履歴はありません。一般的な中級ビジネス英語からレベルアップする内容にしてください）',
         '',
         '【単語帳の未定着単語（' + unmasteredVocab.length + '語）】',
@@ -2631,7 +2762,7 @@
       if (!s) return;
       document.getElementById('active-script-title').textContent = s.title;
       document.getElementById('active-script-meta').textContent = countWords(s.text) + ' words ・ ' + (s.tag || 'リスニング');
-      document.getElementById('listening-engine-pill').textContent = state.settings.apiKey ? 'Gemini TTS' : '標準音声';
+      document.getElementById('listening-engine-pill').textContent = state.settings.apiKey ? 'Gemini 3.8 TTS' : '標準音声';
       const cached = await getCachedAudio('script_' + s.id);
       const badge = document.getElementById('listening-cache-badge');
       badge.textContent = cached ? 'キャッシュ済' : '未生成';
@@ -2910,9 +3041,9 @@
               '<div class="text-xs text-slate-500 mt-0.5">全' + total + '問 ・ 完了 ' + (p.rounds || 0) + '周 ・ 定着 ' + mastered + '/' + total + '</div>' +
             '</div>' +
             '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
-              '<button type="button" onclick="batchDownloadPackAudio(\'' + escapeHtml(p.id) + '\')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">音声一括保存</button>' +
-              '<button type="button" onclick="startCompPack(\'' + escapeHtml(p.id) + '\')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">練習をはじめる</button>' +
-              '<button type="button" onclick="deleteCompPack(\'' + escapeHtml(p.id) + '\')" class="px-2.5 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold">削除</button>' +
+              '<button type="button" onclick="batchDownloadPackAudio(\'' + escapeHtml(p.id) + '\')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold whitespace-nowrap">音声一括保存</button>' +
+              '<button type="button" onclick="startCompPack(\'' + escapeHtml(p.id) + '\')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm whitespace-nowrap">練習をはじめる</button>' +
+              '<button type="button" onclick="deleteCompPack(\'' + escapeHtml(p.id) + '\')" class="px-2.5 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold whitespace-nowrap">削除</button>' +
             '</div>' +
           '</div>' +
           '<div class="h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-indigo-600 rounded-full transition-all" style="width:' + pct + '%"></div></div>' +
@@ -3127,8 +3258,8 @@
     // ---------------------------------------------------------
     function toggleVocabMode(mode) {
       vocabMode = mode === 'flash' ? 'flash' : 'list';
-      document.getElementById('vocab-tab-list').className = vocabMode === 'list' ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white' : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700';
-      document.getElementById('vocab-tab-flash').className = vocabMode === 'flash' ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white' : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700';
+      document.getElementById('vocab-tab-list').className = vocabMode === 'list' ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white whitespace-nowrap' : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 whitespace-nowrap';
+      document.getElementById('vocab-tab-flash').className = vocabMode === 'flash' ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white whitespace-nowrap' : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 whitespace-nowrap';
       renderVocabView();
     }
 
@@ -3394,11 +3525,13 @@
     }
 
     function openSettingsModal() {
+      state.settings.textModel = normalizeTextModel(state.settings.textModel);
       document.getElementById('set-api-key').value = state.settings.apiKey || '';
       document.getElementById('set-tts-voice').value = state.settings.ttsVoice || 'Kore';
-      document.getElementById('set-text-model').value = state.settings.textModel || 'gemini-2.5-flash';
+      document.getElementById('set-text-model').value = state.settings.textModel;
+      document.getElementById('set-speaker-hint').value = state.settings.speakerHint || '';
       document.getElementById('set-api-status').textContent = (state.settings.apiKey || '').trim()
-        ? 'APIキー登録済み（Gemini音声・AI採点・教材生成が有効）'
+        ? 'APIキー登録済み（Gemini 3.5 / 3.8 が有効）'
         : '未設定（標準音声で動作します）';
       document.getElementById('backup-include-key').checked = false;
       document.getElementById('backup-restore-confirm-area').classList.add('hidden');
@@ -3428,20 +3561,22 @@
     function saveSettings() {
       state.settings.apiKey = document.getElementById('set-api-key').value.trim();
       state.settings.ttsVoice = document.getElementById('set-tts-voice').value;
-      state.settings.textModel = document.getElementById('set-text-model').value;
+      state.settings.textModel = normalizeTextModel(document.getElementById('set-text-model').value);
+      state.settings.speakerHint = document.getElementById('set-speaker-hint').value.trim();
       saveState();
       updateHeaderBadges();
       document.getElementById('set-api-status').textContent = state.settings.apiKey
-        ? 'APIキー登録済み（Gemini音声・AI採点・教材生成が有効）'
+        ? 'APIキー登録済み（Gemini 3.5 / 3.8 が有効）'
         : '未設定（標準音声で動作します）';
-      showToast('API設定を保存しました');
+      showToast('設定を保存しました');
     }
 
     function buildBackupPayload() {
       const includeKey = document.getElementById('backup-include-key').checked;
       const clonedSettings = {
         ttsVoice: state.settings.ttsVoice || 'Kore',
-        textModel: state.settings.textModel || 'gemini-2.5-flash'
+        textModel: normalizeTextModel(state.settings.textModel),
+        speakerHint: state.settings.speakerHint || ''
       };
       if (includeKey && state.settings.apiKey) {
         clonedSettings.apiKey = state.settings.apiKey;
@@ -3579,7 +3714,8 @@
       document.getElementById('backup-restore-confirm-area').classList.add('hidden');
       document.getElementById('set-api-key').value = state.settings.apiKey || '';
       document.getElementById('set-tts-voice').value = state.settings.ttsVoice || 'Kore';
-      document.getElementById('set-text-model').value = state.settings.textModel || 'gemini-2.5-flash';
+      document.getElementById('set-text-model').value = normalizeTextModel(state.settings.textModel);
+      document.getElementById('set-speaker-hint').value = state.settings.speakerHint || '';
       renderBackupSummary();
       renderHome();
       if (currentTab === 'listening') renderListeningView();
@@ -3591,8 +3727,10 @@
     function resetAllData() {
       if (!confirm('保存されている学習データ（レッスン・スクリプト・瞬間英作文・単語・学習時間）をすべて削除しますか？')) return;
       const keepKey = state.settings.apiKey || '';
+      const keepHint = state.settings.speakerHint || '';
       state = defaultState();
       state.settings.apiKey = keepKey;
+      state.settings.speakerHint = keepHint;
       activeScriptId = null;
       compSession = null;
       saveState();

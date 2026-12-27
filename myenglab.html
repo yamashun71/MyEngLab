@@ -1,0 +1,3614 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="MyEngLab" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="theme-color" content="#4f46e5" />
+  <link id="pwa-manifest-link" rel="manifest" href="" />
+  <link id="favicon-link" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%234f46e5'/%3E%3Crect x='68' y='34' width='44' height='74' rx='22' fill='none' stroke='white' stroke-width='12'/%3E%3Cpath d='M48 84v6a42 42 0 0084 0v-6M90 132v20M68 152h44' fill='none' stroke='white' stroke-width='12' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%234f46e5'/%3E%3Crect x='68' y='34' width='44' height='74' rx='22' fill='none' stroke='white' stroke-width='12'/%3E%3Cpath d='M48 84v6a42 42 0 0084 0v-6M90 132v20M68 152h44' fill='none' stroke='white' stroke-width='12' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <title>MyEngLab | 自分専用の英語学習ラボ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans JP', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html {
+      background-color: #f8fafc;
+      -webkit-text-size-adjust: 100%;
+    }
+    body {
+      font-family: 'Inter', 'Noto Sans JP', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, a, label, [role="button"], .word-token, #comp-card {
+      touch-action: manipulation;
+    }
+    #comp-card, .word-token {
+      -webkit-touch-callout: none;
+    }
+    /* Safe-area support for iPhone / iPad mini notch, Dynamic Island & Home Indicator */
+    .safe-header {
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+    }
+    .safe-main {
+      padding-left: max(1rem, env(safe-area-inset-left, 0px));
+      padding-right: max(1rem, env(safe-area-inset-right, 0px));
+      padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+    }
+    @media (min-width: 640px) {
+      .safe-main {
+        padding-left: max(1.5rem, env(safe-area-inset-left, 0px));
+        padding-right: max(1.5rem, env(safe-area-inset-right, 0px));
+        padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
+      }
+    }
+    [id^="modal-"] {
+      padding-top: max(1rem, env(safe-area-inset-top, 0px));
+      padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+      padding-left: max(1rem, env(safe-area-inset-left, 0px));
+      padding-right: max(1rem, env(safe-area-inset-right, 0px));
+    }
+    .safe-toast {
+      bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+      right: calc(1.25rem + env(safe-area-inset-right, 0px));
+      max-width: min(20rem, calc(100vw - 2rem));
+    }
+    /* Prevent iOS Safari auto-zoom on form input focus */
+    @media (hover: none) and (pointer: coarse) {
+      input:not([type="checkbox"]):not([type="range"]),
+      select,
+      textarea {
+        font-size: 16px !important;
+      }
+    }
+    .blur-text { filter: blur(6px); user-select: none; transition: filter 0.25s ease; }
+    .word-token { cursor: pointer; border-radius: 0.25rem; padding: 0 1px; transition: background-color 0.15s ease, color 0.15s ease; }
+    .word-token:hover { background-color: #eef2ff; color: #3730a3; }
+    .word-token.saved-word { text-decoration: underline; text-decoration-color: #6366f1; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+    .sentence-block { border-radius: 0.75rem; }
+    .sentence-block.active-sentence { background-color: #eef2ff; box-shadow: inset 0 0 0 1px #c7d2fe; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fadeIn 0.22s ease-out; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- ===================== HEADER ===================== -->
+  <header class="safe-header sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 sm:py-0 sm:h-16 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-4">
+      <!-- Brand -->
+      <button type="button" onclick="switchTab('home')" class="flex items-center gap-2.5 shrink-0 text-left">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-700 text-white flex items-center justify-center shadow-sm shadow-indigo-200 shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <rect x="9" y="3" width="6" height="10" rx="3" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 10v1a7 7 0 0014 0v-1M12 18v3M8 21h8" />
+          </svg>
+        </div>
+        <div>
+          <div class="text-sm sm:text-base font-extrabold text-slate-900 leading-tight tracking-tight">MyEngLab</div>
+          <div class="text-[10px] sm:text-[11px] font-semibold text-slate-400 leading-tight">Personal English Lab</div>
+        </div>
+      </button>
+
+      <!-- Navigation Tabs -->
+      <nav class="order-3 sm:order-none w-full sm:w-auto flex items-center justify-between sm:justify-center gap-0.5 bg-slate-100 p-1 rounded-xl border border-slate-200/70 overflow-x-auto no-scrollbar">
+        <button type="button" data-tab="home" onclick="switchTab('home')" class="nav-tab px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-white text-indigo-700 shadow-sm">ホーム</button>
+        <button type="button" data-tab="listening" onclick="switchTab('listening')" class="nav-tab px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all text-slate-600 hover:text-slate-900">リスニング</button>
+        <button type="button" data-tab="composition" onclick="switchTab('composition')" class="nav-tab px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all text-slate-600 hover:text-slate-900">瞬間英作文</button>
+        <button type="button" data-tab="vocab" onclick="switchTab('vocab')" class="nav-tab px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
+          単語帳
+          <span id="nav-vocab-count" class="px-1.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-extrabold leading-none">0</span>
+        </button>
+      </nav>
+
+      <!-- Settings Button -->
+      <button type="button" onclick="openSettingsModal()" class="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700 transition-colors shadow-sm">
+        <span id="header-api-dot" class="w-2 h-2 rounded-full bg-slate-300"></span>
+        <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span class="hidden md:inline">設定</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===================== MAIN CONTENT ===================== -->
+  <main class="safe-main flex-1 max-w-6xl w-full mx-auto pt-6 sm:pt-8">
+
+    <!-- ==================== VIEW 1: HOME ==================== -->
+    <section id="view-home" class="space-y-6 animate-fade-in">
+      <!-- Action Bar -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">学習ダッシュボード</h1>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">毎日の英会話・リスニング・瞬間英作文を一元管理</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="openMaterialStudioModal('prompt')" class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 text-slate-700 text-xs sm:text-sm font-semibold transition-all shadow-sm">
+            <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" />
+            </svg>
+            教材プロンプト・一括登録
+          </button>
+          <button type="button" onclick="openAddLogModal('prompt')" class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition-all shadow-sm shadow-indigo-200">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            今日の学習ログを追加
+          </button>
+        </div>
+      </div>
+
+      <!-- 2-Column Main Cards -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Left Card: Study Continuity & Time -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-sm font-semibold text-slate-500">学習継続（今週）</h2>
+                <span id="home-week-range" class="text-[11px] font-semibold text-slate-400">--/-- - --/--</span>
+              </div>
+              <div class="flex items-baseline gap-1.5 mt-1">
+                <span id="home-streak" class="text-3xl font-extrabold text-slate-900">0</span>
+                <span class="text-sm font-semibold text-slate-500">日連続</span>
+              </div>
+            </div>
+            <span class="text-[11px] font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full border border-indigo-100">自動計測ON</span>
+          </div>
+
+          <!-- Mon-Sun Calendar -->
+          <div id="home-week-calendar" class="grid grid-cols-7 gap-1.5 py-1.5"></div>
+
+          <!-- Today / Week / Total Breakdown -->
+          <div class="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100 cursor-pointer group" onclick="openStudyTimeModal()" title="タップして学習時間の内訳を見る">
+            <div class="bg-slate-50 group-hover:bg-indigo-50/70 transition rounded-xl p-2.5 text-center border border-slate-100">
+              <div class="text-[11px] font-semibold text-slate-500">今日</div>
+              <div id="home-time-today" class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">0分</div>
+            </div>
+            <div class="bg-slate-50 group-hover:bg-indigo-50/70 transition rounded-xl p-2.5 text-center border border-slate-100">
+              <div class="text-[11px] font-semibold text-slate-500">今週</div>
+              <div id="home-time-week" class="text-base sm:text-lg font-extrabold text-indigo-700 mt-0.5">0分</div>
+            </div>
+            <div class="bg-slate-50 group-hover:bg-indigo-50/70 transition rounded-xl p-2.5 text-center border border-slate-100">
+              <div class="text-[11px] font-semibold text-slate-500">累計</div>
+              <div id="home-time-total" class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">0分</div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <button type="button" onclick="openStudyTimeModal()" class="py-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 transition">
+              <span>内訳・記録を見る →</span>
+            </button>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="openMaterialStudioModal('prompt')" class="text-xs font-bold px-2.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition">
+                教材プロンプト
+              </button>
+              <button type="button" onclick="openManualTimeModal()" class="text-xs font-bold px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">
+                ＋ 手動記録
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Card: Score Trend -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 class="text-sm font-semibold text-slate-500">スコア推移</h2>
+                <div class="inline-flex bg-slate-100 p-0.5 rounded-lg border border-slate-200/70">
+                  <button type="button" id="home-score-mode-daily" onclick="setScoreMode('daily')" class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-white text-indigo-700 shadow-sm transition">日別</button>
+                  <button type="button" id="home-score-mode-weekly" onclick="setScoreMode('weekly')" class="px-2.5 py-0.5 rounded-md text-[11px] font-bold text-slate-500 hover:text-slate-700 transition">週平均</button>
+                </div>
+              </div>
+              <div class="flex items-baseline gap-2 mt-1.5">
+                <span id="home-latest-score" class="text-3xl font-extrabold text-slate-900">--</span>
+                <span class="text-xs font-semibold text-slate-400">/ 100点</span>
+                <span id="home-latest-level" class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-xs font-extrabold border border-indigo-100">--</span>
+              </div>
+            </div>
+            <span id="home-score-diff" class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-100 shrink-0">--</span>
+          </div>
+
+          <!-- Interactive SVG Line Chart -->
+          <div class="w-full overflow-hidden">
+            <svg id="score-chart-svg" viewBox="0 0 400 135" class="w-full h-36 select-none"></svg>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-100 text-xs">
+            <span class="text-slate-400">各ドットをタップするとその日・週の詳細が開きます</span>
+            <button type="button" onclick="openDetailDashboardModal()" class="shrink-0 font-bold text-indigo-600 hover:text-indigo-800 transition">
+              詳細ダッシュボード →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Access Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <button type="button" onclick="switchTab('listening')" class="bg-white rounded-2xl border border-slate-200/80 hover:border-indigo-300 hover:shadow-md p-5 shadow-sm transition-all flex items-center justify-between gap-4 text-left">
+          <div class="flex items-center gap-4 min-w-0">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="font-bold text-slate-900 text-sm sm:text-base">リスニング・シャドーイング</div>
+              <div class="text-xs text-slate-500 mt-0.5">Gemini AI音声＆クリック辞書・日本語訳切替</div>
+              <div id="home-listening-meta" class="text-[11px] font-semibold text-indigo-600 mt-1">スクリプト 0本登録済み</div>
+            </div>
+          </div>
+          <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+
+        <button type="button" onclick="switchTab('composition')" class="bg-white rounded-2xl border border-slate-200/80 hover:border-indigo-300 hover:shadow-md p-5 shadow-sm transition-all flex items-center justify-between gap-4 text-left">
+          <div class="flex items-center gap-4 min-w-0 flex-1">
+            <div class="w-12 h-12 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+              </svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="font-bold text-slate-900 text-sm sm:text-base">瞬間英作文（単語帳モード）</div>
+              <div class="text-xs text-slate-500 mt-0.5">週パック管理・全問完了で+1周・音声一括保存</div>
+              <div class="flex items-center gap-2.5 mt-2">
+                <div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div id="home-comp-bar" class="h-full bg-indigo-600 rounded-full transition-all" style="width: 0%"></div>
+                </div>
+                <span id="home-comp-meta" class="text-[11px] font-bold text-slate-600 shrink-0">定着 0/0</span>
+              </div>
+            </div>
+          </div>
+          <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+
+      <!-- Lesson History Card -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
+          <div>
+            <h2 class="font-bold text-slate-900 text-sm sm:text-base">レッスン履歴</h2>
+            <p class="text-xs text-slate-500 mt-0.5">各行をクリックするとフィードバック詳細・添削フレーズが開きます</p>
+          </div>
+          <span id="home-history-count" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">0件</span>
+        </div>
+        <div id="home-history-list" class="divide-y divide-slate-100"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: LISTENING & SHADOWING ==================== -->
+    <section id="view-listening" class="hidden space-y-5 animate-fade-in">
+      <!-- TIER 1: REGISTERED SCRIPT LIST -->
+      <div id="listening-tier1" class="space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">リスニング・シャドーイング</h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">スクリプトを開いた瞬間から学習時間が自動計測されます</p>
+          </div>
+          <button type="button" onclick="openScriptModal(null)" class="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-indigo-200 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            スクリプトを追加
+          </button>
+        </div>
+
+        <div id="listening-script-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- TIER 2: SCRIPT PLAYER & INTERACTIVE READER -->
+      <div id="listening-tier2" class="hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button type="button" onclick="backToListeningList()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700 shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            スクリプト一覧に戻る
+          </button>
+          <div class="flex items-center gap-2">
+            <div id="listening-live-timer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              計測中 00:00
+            </div>
+            <button type="button" onclick="openEditActiveScript()" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700">編集</button>
+            <button type="button" onclick="deleteActiveScript()" class="px-3 py-1.5 rounded-xl bg-white border border-rose-200 hover:bg-rose-50 text-xs font-bold text-rose-600">削除</button>
+          </div>
+        </div>
+
+        <!-- Player Controls Card -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <div class="min-w-0">
+              <h2 id="active-script-title" class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">--</h2>
+              <div class="flex flex-wrap items-center gap-2 mt-1.5">
+                <span id="active-script-meta" class="text-xs font-semibold text-slate-500">-- words</span>
+                <span id="listening-engine-pill" class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-bold border border-indigo-100">標準音声</span>
+                <span id="listening-cache-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">未生成</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="togglePlayListening()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm shadow-indigo-200 transition">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <span id="label-play-btn">再生</span>
+              </button>
+              <button type="button" onclick="stopListeningAudio()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">停止</button>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span class="text-xs font-bold text-slate-600">速度</span>
+              <input id="listening-speed" type="range" min="0.7" max="1.4" step="0.1" value="1.0" oninput="updateSpeedLabel(this.value)" class="w-28 accent-indigo-600 cursor-pointer" />
+              <span id="listening-speed-label" class="text-xs font-extrabold text-indigo-700 w-9">1.0x</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-700">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input id="chk-loop" type="checkbox" class="rounded accent-indigo-600 w-4 h-4" />
+                全文ループ
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input id="chk-sentence-repeat" type="checkbox" class="rounded accent-indigo-600 w-4 h-4" />
+                1文タップリピート
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input id="chk-blur" type="checkbox" onchange="toggleScriptBlur(this.checked)" class="rounded accent-indigo-600 w-4 h-4" />
+                テキストをぼかす
+              </label>
+              <button type="button" id="btn-toggle-ja" onclick="toggleListeningTranslation()" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold border border-indigo-200 transition">
+                日本語訳を表示
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Japanese Translation Box -->
+        <div id="listening-ja-box" class="hidden bg-amber-50/70 rounded-2xl border border-amber-200/80 p-5 space-y-1.5">
+          <div class="text-xs font-bold text-amber-800">日本語訳</div>
+          <p id="listening-ja-text" class="text-sm text-slate-800 leading-relaxed whitespace-pre-wrap"></p>
+        </div>
+
+        <!-- Interactive Click-Dictionary Reader -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-7 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2 text-xs text-slate-500">
+            <span>わからない英単語をタップすると辞書ポップアップが開きます（下線＝単語帳保存済み）</span>
+          </div>
+          <div id="listening-reader" class="text-base sm:text-lg leading-8 text-slate-800 space-y-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: INSTANT COMPOSITION ==================== -->
+    <section id="view-composition" class="hidden space-y-5 animate-fade-in">
+      <!-- TIER 1: WEEKLY PACK LIST -->
+      <div id="comp-tier1" class="space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">瞬間英作文</h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">新しい週パックが上に積み上がります。全問やり終えた時だけ「＋1周」カウントされます。</p>
+          </div>
+          <button type="button" onclick="openAddPackModal()" class="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-indigo-200 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            新しい週パックを追加
+          </button>
+        </div>
+
+        <div id="comp-pack-list" class="space-y-4"></div>
+      </div>
+
+      <!-- TIER 2: 2-STEP FLASHCARD UI -->
+      <div id="comp-tier2" class="hidden space-y-5 max-w-2xl mx-auto">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button type="button" onclick="exitCompTraining(false)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            一覧に戻る
+          </button>
+          <div id="comp-live-timer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            計測中 00:00
+          </div>
+          <button type="button" onclick="toggleCompDirection()" id="comp-dir-btn" class="px-3 py-2 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-bold border border-indigo-100 shrink-0">
+            日→英（瞬間英作文）
+          </button>
+        </div>
+
+        <!-- Progress Bar & Stats -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm space-y-2.5">
+          <div class="text-xs font-bold text-slate-500 truncate" id="comp-train-title">--</div>
+          <div class="flex items-center justify-between text-xs font-semibold">
+            <span id="comp-train-index" class="text-slate-900 font-bold">1 / 10問目</span>
+            <span id="comp-train-round" class="text-indigo-600">現在 1周目</span>
+            <span id="comp-train-remaining" class="text-amber-600">残り未定着：--問</span>
+          </div>
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+            <div id="comp-train-progress" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 10%"></div>
+          </div>
+        </div>
+
+        <!-- Flashcard -->
+        <div id="comp-card" onclick="advanceCompCardStage()" class="bg-white rounded-3xl border-2 border-slate-200/90 hover:border-indigo-300 shadow-sm hover:shadow-md transition-all min-h-[280px] sm:min-h-[320px] p-6 sm:p-10 flex flex-col items-center justify-center text-center cursor-pointer select-none relative">
+          <span id="comp-stage-badge" class="absolute top-4 left-4 text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">STEP 1 / 2</span>
+          <button type="button" onclick="event.stopPropagation(); playCurrentCompAudio();" class="absolute top-4 right-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold border border-indigo-100 transition-colors">
+            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            音声
+          </button>
+
+          <div id="comp-card-stage1" class="w-full mt-4"></div>
+          <div id="comp-card-stage2" class="hidden w-full mt-5 pt-5 border-t border-indigo-100"></div>
+
+          <p id="comp-tap-hint" class="mt-8 text-xs font-semibold text-slate-400">カードをタップして答えを表示</p>
+        </div>
+
+        <!-- Action Buttons (Shown on STEP 2) -->
+        <div id="comp-action-row" class="hidden grid grid-cols-2 gap-3">
+          <button type="button" onclick="markCompAnswer(false)" class="py-3.5 px-4 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-bold text-sm transition-colors">
+            まだ不安（未定着）
+          </button>
+          <button type="button" onclick="markCompAnswer(true)" class="py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition-colors">
+            OK（定着！）
+          </button>
+        </div>
+
+        <!-- Complete Screen -->
+        <div id="comp-complete-screen" class="hidden bg-white rounded-3xl border border-emerald-200 p-8 text-center space-y-4 shadow-sm">
+          <div class="w-14 h-14 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl">🎉</div>
+          <h3 class="text-xl font-extrabold text-slate-900">1周完了！お疲れさまでした</h3>
+          <p id="comp-complete-desc" class="text-sm text-slate-600"></p>
+          <div class="flex flex-wrap justify-center gap-3 pt-2">
+            <button type="button" onclick="restartCurrentPack()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">もう1周する</button>
+            <button type="button" onclick="exitCompTraining(true)" class="px-5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-bold">一覧に戻る</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: VOCABULARY DECK ==================== -->
+    <section id="view-vocab" class="hidden space-y-5 animate-fade-in">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">単語帳</h1>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">リスニングでクリック保存した単語を一覧・フラッシュカードで復習</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="vocab-tab-list" onclick="toggleVocabMode('list')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">一覧</button>
+          <button type="button" id="vocab-tab-flash" onclick="toggleVocabMode('flash')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700">単語帳モード</button>
+        </div>
+      </div>
+
+      <div id="vocab-list-view">
+        <div id="vocab-empty" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">
+          まだ保存された単語はありません。<br>リスニング画面で英単語をクリックし、「＋ 単語帳に保存」を押すとここに追加されます。
+        </div>
+        <div id="vocab-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <div id="vocab-flash-view" class="hidden max-w-xl mx-auto space-y-4">
+        <div class="flex items-center justify-between text-xs font-bold text-slate-600">
+          <span id="vocab-flash-counter">1 / 1</span>
+          <span id="vocab-flash-mastered" class="text-emerald-600">定着 0</span>
+        </div>
+        <div onclick="flipVocabCard()" class="bg-white rounded-3xl border-2 border-slate-200 hover:border-indigo-300 p-8 min-h-[240px] flex flex-col items-center justify-center text-center cursor-pointer shadow-sm select-none relative">
+          <button type="button" onclick="event.stopPropagation(); speakCurrentVocab();" class="absolute top-4 right-4 px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold">🔊 発音</button>
+          <div id="vocab-flash-word" class="text-2xl sm:text-3xl font-extrabold text-slate-900"></div>
+          <div id="vocab-flash-pos" class="mt-2 text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700"></div>
+          <div id="vocab-flash-back" class="hidden mt-5 pt-5 border-t border-slate-100 w-full space-y-2">
+            <div id="vocab-flash-meaning" class="text-lg font-bold text-indigo-700"></div>
+            <div id="vocab-flash-example" class="text-xs text-slate-500 italic"></div>
+          </div>
+          <p id="vocab-flash-hint" class="mt-6 text-xs text-slate-400">タップして意味を表示</p>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" onclick="markVocabAnswer(false)" class="py-3 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-bold text-sm">まだ不安</button>
+          <button type="button" onclick="markVocabAnswer(true)" class="py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">OK（定着！）</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================== DICTIONARY POPOVER ===================== -->
+  <div id="dict-popover" class="hidden fixed z-50 w-72 bg-white rounded-2xl border border-slate-200 shadow-2xl p-4 space-y-2.5">
+    <div class="flex items-start justify-between gap-2">
+      <div>
+        <div class="flex items-center gap-2">
+          <span id="dict-word" class="font-extrabold text-slate-900 text-base">word</span>
+          <span id="dict-pos" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700">品詞</span>
+        </div>
+        <div id="dict-source" class="text-[10px] text-slate-400 mt-0.5"></div>
+      </div>
+      <button type="button" onclick="closeDictPopover()" class="text-slate-400 hover:text-slate-600 text-sm px-1">✕</button>
+    </div>
+    <div id="dict-meaning" class="text-sm font-bold text-slate-800 leading-snug">意味</div>
+    <div id="dict-example" class="text-xs text-slate-500 italic leading-relaxed"></div>
+    <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+      <button type="button" onclick="speakDictWord()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">🔊 発音</button>
+      <button type="button" id="dict-save-btn" onclick="saveDictWordToVocab()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">＋ 単語帳に保存</button>
+    </div>
+  </div>
+
+  <!-- ===================== MODALS ===================== -->
+
+  <!-- 1. Manual Study Time Modal (予習・復習 / その他) -->
+  <div id="modal-manual-time" class="hidden fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('modal-manual-time')">
+    <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl border border-slate-200 p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-900">学習時間を手動で記録</h3>
+        <button type="button" onclick="closeModal('modal-manual-time')" class="text-slate-400 hover:text-slate-700 text-lg px-1">✕</button>
+      </div>
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">日付</label>
+          <input id="manual-time-date" type="date" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">学習時間（分）</label>
+          <input id="manual-time-minutes" type="number" min="1" max="600" value="15" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">種別</label>
+          <select id="manual-time-category" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+            <option value="review">予習・復習</option>
+            <option value="other">その他</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">メモ（任意）</label>
+          <input id="manual-time-note" type="text" placeholder="例：オンライン英会話前のフレーズ確認" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal('modal-manual-time')" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">キャンセル</button>
+        <button type="button" onclick="saveManualTimeEntry()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">記録を保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Study Time Breakdown Modal -->
+  <div id="modal-study-time" class="hidden fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('modal-study-time')">
+    <div class="bg-white rounded-3xl w-full max-w-2xl max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">学習時間の記録・内訳</h3>
+          <p class="text-xs text-slate-500 mt-0.5">英会話・リスニング・瞬間英作文・手動記録を自動で合算</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-study-time')" class="text-slate-400 hover:text-slate-700 text-lg px-1">✕</button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-5">
+        <div class="grid grid-cols-3 gap-3">
+          <div class="bg-slate-50 rounded-2xl p-3 text-center border border-slate-100">
+            <div class="text-[11px] font-bold text-slate-500">今日</div>
+            <div id="st-sum-today" class="text-xl font-extrabold text-slate-900 mt-0.5">0分</div>
+          </div>
+          <div class="bg-indigo-50 rounded-2xl p-3 text-center border border-indigo-100">
+            <div class="text-[11px] font-bold text-indigo-600">今週</div>
+            <div id="st-sum-week" class="text-xl font-extrabold text-indigo-700 mt-0.5">0分</div>
+          </div>
+          <div class="bg-slate-50 rounded-2xl p-3 text-center border border-slate-100">
+            <div class="text-[11px] font-bold text-slate-500">累計</div>
+            <div id="st-sum-total" class="text-xl font-extrabold text-slate-900 mt-0.5">0分</div>
+          </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="flex flex-wrap gap-3 text-[11px] font-semibold text-slate-600">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-600"></span>英会話</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-sky-500"></span>リスニング</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-violet-500"></span>瞬間英作文</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500"></span>予習・復習</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>その他</span>
+        </div>
+
+        <div id="st-bars-list" class="space-y-2.5"></div>
+
+        <div class="pt-4 border-t border-slate-100 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-bold text-slate-800">最近の手動記録</h4>
+            <button type="button" onclick="closeModal('modal-study-time'); openManualTimeModal();" class="text-xs font-bold text-indigo-600 hover:text-indigo-800">＋ 追加する</button>
+          </div>
+          <div id="st-manual-list" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Detail Dashboard Modal (Daily / Weekly Average Toggle) -->
+  <div id="modal-detail-dashboard" class="hidden fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('modal-detail-dashboard')">
+    <div class="bg-white rounded-3xl w-full max-w-2xl max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">詳細ダッシュボード</h3>
+          <p class="text-xs text-slate-500 mt-0.5">WPM・フィラー率・エラー率・MLU・TTRを日別／週平均で比較</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-detail-dashboard')" class="text-slate-400 hover:text-slate-700 text-lg px-1">✕</button>
+      </div>
+      <div class="px-6 py-3 bg-slate-50 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+        <div class="inline-flex bg-white p-0.5 rounded-xl border border-slate-200">
+          <button type="button" id="dd-mode-daily" onclick="setDetailDashboardMode('daily')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">日別</button>
+          <button type="button" id="dd-mode-weekly" onclick="setDetailDashboardMode('weekly')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">週平均</button>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="dd-period-prev" onclick="stepDetailPeriod(-1)" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-xs font-bold text-slate-700">◀</button>
+          <select id="dd-period-select" onchange="onDetailPeriodSelect(this.value)" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-800 max-w-[200px]"></select>
+          <button type="button" id="dd-period-next" onclick="stepDetailPeriod(1)" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-xs font-bold text-slate-700">▶</button>
+        </div>
+      </div>
+      <div id="dd-content" class="p-6 overflow-y-auto space-y-5"></div>
+    </div>
+  </div>
+
+  <!-- 4. Lesson Feedback Detail Modal -->
+  <div id="modal-lesson-detail" class="hidden fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('modal-lesson-detail')">
+    <div class="bg-white rounded-3xl w-full max-w-2xl max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h3 id="ld-title" class="text-lg font-extrabold text-slate-900 truncate">レッスン詳細</h3>
+          <div id="ld-meta" class="text-xs text-slate-500 mt-0.5"></div>
+        </div>
+        <button type="button" onclick="closeModal('modal-lesson-detail')" class="text-slate-400 hover:text-slate-700 text-lg px-1">✕</button>
+      </div>
+      <div id="ld-content" class="p-6 overflow-y-auto space-y-4"></div>
+      <div class="px-6 py-3.5 border-t border-slate-100 flex items-center justify-between">
+        <button type="button" id="ld-delete-btn" class="px-3.5 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold">この記録を削除</button>
+        <button type="button" onclick="closeModal('modal-lesson-detail')" class="px-5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Add Learning Log Modal -->
+  <div id="modal-add-log" class="hidden fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('modal-add-log')">
+    <div class="bg-white rounded-3xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">今日の学習ログを追加</h3>
+          <p class="text-xs text-slate-500 mt-0.5">音声はWeb版Geminiで採点＆JSON取込、テキストはアプリ内AI採点または手動メモ</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-add-log')" class="text-slate-400 hover:text-slate-700 text-lg px-1">✕</button>
+      </div>
+      <div class="px-6 pt-3 border-b border-slate-100 flex gap-1.5 overflow-x-auto no-scrollbar">
+        <button type="button" data-al-tab="prompt" onclick="switchAddLogTab('prompt')" class="al-tab px-3.5 py-2 rounded-t-xl text-xs font-bold border-b-2">① 音声用プロンプト</button>
+        <button type="button" data-al-tab="json" onclick="switchAddLogTab('json')" class="al-tab px-3.5 py-2 rounded-t-xl text-xs font-bold border-b-2">② JSON取込</button>
+        <button type="button" data-al-tab="text" onclick="switchAddLogTab('text')" class="al-tab px-3.5 py-2 rounded-t-xl text-xs font-bold border-b-2">③ テキスト入力（AI採点／メモ）</button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-4">
+        <!-- Tab 1: Audio Prompt -->
+        <div id="al-panel-prompt" class="space-y-3">
+          <p class="text-xs text-slate-600 leading-relaxed">Web版Geminiに25分などの音声ファイルをアップロードし、下のプロンプトを一緒に送ると、スコア・各指標・添削フレーズがJSONで返ってきます。</p>
+          <textarea id="al-prompt-preview" readonly rows="10" class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono text-slate-700"></textarea>
+          <div class="flex flex-wrap justify-end gap-2">
+            <button type="button" onclick="copyScoringPrompt()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">採点プロンプトをコピー</button>
+            <button type="button" onclick="switchAddLogTab('json')" class="px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold border border-indigo-200">JSON取込へ進む →</button>
+          </div>
+        </div>
+
+        <!-- Tab 2: JSON Import -->
+        <div id="al-panel-json" class="hidden space-y-3">
+          <p class="text-xs text-slate-600 leading-relaxed">Web版Geminiから返ってきたJSON（```json ... ```のままでOK）を貼り付けると、スコア・指標・添削・学習時間が自動で登録されます。</p>
+          <textarea id="al-json-input" rows="10" placeholder='{"date":"2026-12-27","title":"オンライン英会話","durationMin":25,"score":74,"cefr":"B1+","wpm":108,...}' class="w-full p-3 rounded-xl border border-slate-200 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          <div class="flex justify-end">
+            <button type="button" onclick="importLogFromJson()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">JSONから取り込む</button>
+          </div>
+        </div>
+
+        <!-- Tab 3: Text Input (AI Scoring or Manual Memo) -->
+        <div id="al-panel-text" class="hidden space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">日付</label>
+              <input id="al-date" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">学習時間（分）</label>
+              <input id="al-duration" type="number" min="1" max="300" value="25" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">タイトル（任意）</label>
+            <input id="al-title" type="text" placeholder="例：ビジネス英会話（進捗報告ロールプレイ）" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">文字起こし・チャット履歴・英文・振り返りメモ</label>
+            <textarea id="al-text-input" rows="7" placeholder="ここに文字起こしや自分が話した英文、振り返りメモを貼り付けてください..." class="w-full p-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          </div>
+          <div id="al-ai-status" class="hidden text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-100 rounded-xl p-3"></div>
+          <div class="flex flex-wrap justify-end gap-2 pt-1">
+            <button type="button" onclick="saveManualLog()" class="px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold">手動メモとして保存</button>
+            <button type="button" id="al-ai-btn" onclick="scoreTextWithAI()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">✨ AIで採点＆フィードバック生成して保存</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Material Studio Modal (Prompt Builder + In-App AI Generation + Batch Import) -->
+  <div id="modal-material-studio" class="hidden fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('modal-material-studio')">
+    <div class="bg-white rounded-3xl w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">教材プロンプト作成・一括登録</h3>
+          <p class="text-xs text-slate-500 mt-0.5">期間内の学習傾向から「リスニング2種＋瞬間英作文パック」を生成</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-material-studio')" class="text-slate-400 hover:text-slate-700 text-lg px-1">✕</button>
+      </div>
+      <div class="px-6 pt-3 border-b border-slate-100 flex gap-2">
+        <button type="button" id="ms-tab-prompt" onclick="switchMaterialTab('prompt')" class="px-4 py-2 rounded-t-xl text-xs font-bold border-b-2 border-indigo-600 text-indigo-700">① 期間集計・教材生成 / プロンプト</button>
+        <button type="button" id="ms-tab-import" onclick="switchMaterialTab('import')" class="px-4 py-2 rounded-t-xl text-xs font-bold border-b-2 border-transparent text-slate-500">② Gemini出力を一括登録</button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-5">
+        <!-- Panel 1 -->
+        <div id="ms-panel-prompt" class="space-y-4">
+          <div class="bg-slate-50 rounded-2xl border border-slate-200/80 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-700">1. 対象期間を選択</span>
+              <span id="ms-summary-badge" class="text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-100">レッスン0件・未定着単語0語</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button type="button" data-preset="this_week" onclick="setMaterialPreset('this_week')" class="ms-preset py-2 rounded-xl text-xs font-bold border border-indigo-600 bg-indigo-600 text-white">今週</button>
+              <button type="button" data-preset="last_week" onclick="setMaterialPreset('last_week')" class="ms-preset py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700">先週</button>
+              <button type="button" data-preset="last_7" onclick="setMaterialPreset('last_7')" class="ms-preset py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700">直近7日間</button>
+              <button type="button" data-preset="custom" onclick="setMaterialPreset('custom')" class="ms-preset py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700">任意の日付</button>
+            </div>
+            <div id="ms-custom-dates" class="hidden grid grid-cols-2 gap-2 pt-1">
+              <input id="ms-start-date" type="date" onchange="updateMaterialPromptPreview()" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white" />
+              <input id="ms-end-date" type="date" onchange="updateMaterialPromptPreview()" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white" />
+            </div>
+          </div>
+
+          <div class="bg-slate-50 rounded-2xl border border-slate-200/80 p-4 space-y-3">
+            <span class="text-xs font-bold text-slate-700 block">2. 出力フォーマット設定</span>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div>
+                <label class="block text-slate-500 font-semibold mb-1">リスニング語数</label>
+                <input id="ms-listen-words" type="number" min="80" max="500" step="20" value="200" onchange="updateMaterialPromptPreview()" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white font-bold" />
+              </div>
+              <div>
+                <label class="block text-slate-500 font-semibold mb-1">瞬間英作文 数</label>
+                <input id="ms-comp-count" type="number" min="3" max="30" value="10" onchange="updateMaterialPromptPreview()" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white font-bold" />
+              </div>
+              <div>
+                <label class="block text-slate-500 font-semibold mb-1">1文の最小語数</label>
+                <input id="ms-comp-min" type="number" min="5" max="25" value="10" onchange="updateMaterialPromptPreview()" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white font-bold" />
+              </div>
+              <div>
+                <label class="block text-slate-500 font-semibold mb-1">1文の最大語数</label>
+                <input id="ms-comp-max" type="number" min="6" max="30" value="15" onchange="updateMaterialPromptPreview()" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white font-bold" />
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-500">※リスニングは常に2本：①学習内容連動（復習用）＋ ②無関係トピック×ワンランク上（初見力強化用）</p>
+          </div>
+
+          <!-- In-App AI Direct Generate -->
+          <div class="bg-indigo-50/70 rounded-2xl border border-indigo-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="text-xs text-indigo-900">
+              <div class="font-extrabold">アプリ内でそのまま生成（おすすめ）</div>
+              <div class="text-indigo-700 mt-0.5">Gemini APIを使って傾向分析＋リスニング2本＋瞬間英作文を一括登録します</div>
+            </div>
+            <button type="button" id="ms-ai-btn" onclick="generateMaterialsWithAI()" class="shrink-0 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">✨ 傾向分析＆教材を自動生成</button>
+          </div>
+          <div id="ms-analysis-box" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-xs text-emerald-900 space-y-1"></div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-700">3. 生成されたプロンプト（Web版Gemini用）</span>
+              <div class="flex gap-2">
+                <button type="button" onclick="downloadMaterialPrompt()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700">.txtダウンロード</button>
+                <button type="button" onclick="copyMaterialPrompt()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">プロンプトをコピー</button>
+              </div>
+            </div>
+            <textarea id="ms-prompt-preview" readonly rows="8" class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono text-slate-700"></textarea>
+          </div>
+        </div>
+
+        <!-- Panel 2: Import JSON -->
+        <div id="ms-panel-import" class="hidden space-y-3">
+          <p class="text-xs text-slate-600 leading-relaxed">Web版Geminiが出力したJSONをここに1回貼り付けるだけで、<strong>リスニング2本</strong>と<strong>瞬間英作文パック</strong>が同時に登録されます。</p>
+          <textarea id="ms-import-json" rows="12" placeholder='{"analysis":"...","listeningScripts":[{"title":"...","tag":"学習連動","text":"...","translation":"..."}],"compositionPack":{"title":"...","items":[{"ja":"...","en":"...","note":"..."}]}}' class="w-full p-3 rounded-xl border border-slate-200 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          <div id="ms-import-result" class="hidden text-xs font-semibold bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl p-3"></div>
+          <div class="flex justify-end">
+            <button type="button" onclick="importMaterialsFromJson()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">リスニング＆瞬間英作文を一括登録</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. Add / Edit Listening Script Modal -->
+  <div id="modal-script" class="hidden fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('modal-script')">
+    <div class="bg-white rounded-3xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="sc-modal-title" class="text-lg font-extrabold text-slate-900">スクリプトを追加</h3>
+        <button type="button" onclick="closeModal('modal-script')" class="text-slate-400 hover:text-slate-700 text-lg px-1">✕</button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-4 text-sm">
+        <div class="bg-indigo-50/60 border border-indigo-100 rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-xs font-bold text-indigo-800">Gemini出力(JSON)から自動入力（任意）</label>
+            <button type="button" onclick="applyQuickScriptJson()" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-bold">自動反映</button>
+          </div>
+          <textarea id="sc-json-quick" rows="2" placeholder='{"title":"...","text":"...","translation":"..."}' class="w-full p-2 rounded-lg border border-indigo-200 bg-white text-xs font-mono"></textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-slate-600 mb-1">タイトル</label>
+            <input id="sc-title" type="text" placeholder="例：週次ミーティングの進め方" class="w-full px-3 py-2.5 rounded-xl border border-slate-200" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">カテゴリ</label>
+            <select id="sc-tag" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white">
+              <option value="学習連動">学習連動</option>
+              <option value="初見チャレンジ">初見チャレンジ</option>
+              <option value="ビジネス">ビジネス</option>
+              <option value="日常">日常</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">英語本文</label>
+          <textarea id="sc-text" rows="6" placeholder="英語スクリプトを入力してください..." class="w-full p-3 rounded-xl border border-slate-200 leading-relaxed"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">日本語訳（任意）</label>
+          <textarea id="sc-ja" rows="4" placeholder="日本語訳を入力すると、プレイヤー画面で表示／非表示を切り替えられます" class="w-full p-3 rounded-xl border border-slate-200 leading-relaxed"></textarea>
+        </div>
+      </div>
+      <div class="px-6 py-4 border-t border-slate-100 flex justify-end gap-2">
+        <button type="button" onclick="closeModal('modal-script')" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600">キャンセル</button>
+        <button type="button" onclick="saveListeningScript()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">保存する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. Add Composition Pack Modal -->
+  <div id="modal-add-pack" class="hidden fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('modal-add-pack')">
+    <div class="bg-white rounded-3xl w-full max-w-xl max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-900">新しい週パックを追加</h3>
+        <button type="button" onclick="closeModal('modal-add-pack')" class="text-slate-400 hover:text-slate-700 text-lg px-1">✕</button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-4 text-sm">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">パック名（JSON貼付時は省略可）</label>
+          <input id="ap-title" type="text" placeholder="例：2026年12月 第4週パック" class="w-full px-3 py-2.5 rounded-xl border border-slate-200" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">JSON または テキスト（1行1問：日本語 | 英語 | ポイント）</label>
+          <textarea id="ap-input" rows="9" placeholder="例：来週の会議を水曜日に変更できますか？ | Could we reschedule next week's meeting to Wednesday? | reschedule A to B" class="w-full p-3 rounded-xl border border-slate-200 text-xs font-mono"></textarea>
+        </div>
+      </div>
+      <div class="px-6 py-4 border-t border-slate-100 flex justify-end gap-2">
+        <button type="button" onclick="closeModal('modal-add-pack')" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600">キャンセル</button>
+        <button type="button" onclick="saveCompositionPack()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">パックを追加</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. Settings Modal (Gemini API + Manual Backup & Restore) -->
+  <div id="modal-settings" class="hidden fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('modal-settings')">
+    <div class="bg-white rounded-3xl w-full max-w-xl max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">設定・データバックアップ</h3>
+          <p class="text-xs text-slate-500 mt-0.5">APIキー設定と、iCloud Drive / ファイルアプリ対応の手動保存・復元</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-settings')" class="text-slate-400 hover:text-slate-700 text-lg px-1">✕</button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-6">
+        <!-- Gemini API Settings -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-extrabold text-slate-900">Gemini API 設定</h4>
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-[11px] font-bold text-indigo-600 hover:underline">APIキー取得・上限確認 ↗</a>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Gemini APIキー（端末内のみに保存）</label>
+            <div class="flex gap-2">
+              <input id="set-api-key" type="password" placeholder="AIza..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button type="button" onclick="toggleApiKeyVisibility()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">表示</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">音声ボイス（Gemini TTS）</label>
+              <select id="set-tts-voice" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white font-semibold">
+                <option value="Kore">Kore（落ち着いた女性）</option>
+                <option value="Aoede">Aoede（明るい女性）</option>
+                <option value="Puck">Puck（軽やかな男性）</option>
+                <option value="Charon">Charon（落ち着いた男性）</option>
+                <option value="Zephyr">Zephyr（クリア・中性的）</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">テキスト採点・教材生成モデル</label>
+              <select id="set-text-model" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white font-semibold">
+                <option value="gemini-2.5-flash">gemini-2.5-flash（推奨）</option>
+                <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <span id="set-api-status" class="text-[11px] font-semibold text-slate-500">未設定（標準音声で動作します）</span>
+            <button type="button" onclick="saveSettings()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">API設定を保存</button>
+          </div>
+        </div>
+
+        <hr class="border-slate-100" />
+
+        <!-- Manual Data Backup & Restore (iCloud Drive / Files app compatible) -->
+        <div class="space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-extrabold text-slate-900">データバックアップ・復元（手動）</h4>
+              <p class="text-[11px] text-slate-500 mt-0.5">iPhone・iPad mini の「ファイル」アプリから <strong>iCloud Drive</strong> に保存・復元できます</p>
+            </div>
+            <span id="backup-last-at" class="text-[10px] font-bold px-2 py-1 rounded-full bg-slate-100 text-slate-600 shrink-0">最終：未実施</span>
+          </div>
+
+          <div id="backup-summary" class="text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200/80 rounded-2xl p-3"></div>
+
+          <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+            <input id="backup-include-key" type="checkbox" class="rounded accent-indigo-600 w-4 h-4" />
+            <span>バックアップに Gemini APIキーも含める（別端末へ移す時のみ推奨）</span>
+          </label>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button type="button" onclick="exportBackupJson()" class="flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+              バックアップ保存（JSON）
+            </button>
+            <button type="button" id="backup-share-btn" onclick="shareBackupJson()" class="flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z"/></svg>
+              共有で iCloud Drive に保存
+            </button>
+          </div>
+
+          <div class="pt-1">
+            <input id="backup-file-input" type="file" accept=".json,application/json" onchange="handleBackupFileSelect(event)" class="hidden" />
+            <button type="button" onclick="document.getElementById('backup-file-input').click()" class="w-full flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-white hover:bg-slate-50 border-2 border-dashed border-slate-300 text-slate-700 text-xs font-bold transition">
+              <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+              ファイル（iCloud Drive等）を選んで復元
+            </button>
+          </div>
+
+          <!-- Restore Preview & Confirmation -->
+          <div id="backup-restore-confirm-area" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-3">
+            <div class="text-xs font-extrabold text-amber-900">このバックアップで復元しますか？</div>
+            <div id="backup-restore-preview" class="text-xs text-amber-800 space-y-1"></div>
+            <div class="text-[11px] text-amber-700">※現在の学習データは上記の内容に置き換わります（バックアップにAPIキーが含まれない場合、この端末のAPIキーはそのまま保持されます）。</div>
+            <div class="flex justify-end gap-2">
+              <button type="button" onclick="cancelBackupRestore()" class="px-3.5 py-2 rounded-xl bg-white border border-amber-200 text-xs font-bold text-amber-800">キャンセル</button>
+              <button type="button" onclick="confirmBackupRestore()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">この内容で復元する</button>
+            </div>
+          </div>
+
+          <p class="text-[11px] text-slate-400 leading-relaxed">※音声キャッシュデータはファイルサイズを軽く保つためバックアップ対象外です（必要時に再生成できます）。バックアップファイルは通常数KB〜数十KBと超軽量です。</p>
+        </div>
+
+        <hr class="border-slate-100" />
+
+        <!-- iPhone / iPad Full-Screen App Mode Status & Guide -->
+        <div class="space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-extrabold text-slate-900">iPhone / iPad 全画面アプリ化</h4>
+              <p class="text-[11px] text-slate-500 mt-0.5">専用PNGアイコン・セーフエリア・全画面起動（アドレスバー非表示）に対応済み</p>
+            </div>
+            <span id="pwa-mode-badge" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 shrink-0">確認中...</span>
+          </div>
+
+          <div class="flex items-center gap-3.5 bg-indigo-50/60 border border-indigo-100 rounded-2xl p-3.5">
+            <img id="pwa-icon-preview" alt="MyEngLab アプリアイコン" class="w-12 h-12 rounded-xl shadow-sm shrink-0 bg-indigo-600" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%234f46e5'/%3E%3Crect x='68' y='34' width='44' height='74' rx='22' fill='none' stroke='white' stroke-width='12'/%3E%3Cpath d='M48 84v6a42 42 0 0084 0v-6M90 132v20M68 152h44' fill='none' stroke='white' stroke-width='12' stroke-linecap='round'/%3E%3C/svg%3E" />
+            <div class="min-w-0 text-xs space-y-0.5">
+              <div class="font-extrabold text-slate-900">MyEngLab（ホーム画面名：MyEngLab）</div>
+              <div id="pwa-mode-desc" class="text-[11px] text-slate-600 leading-relaxed">Safariの共有ボタンから「ホーム画面に追加」すると全画面で起動できます。</div>
+            </div>
+          </div>
+
+          <div id="pwa-guide-steps" class="text-[11px] text-slate-600 bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 space-y-1.5 leading-relaxed">
+            <div class="font-bold text-slate-800">ホーム画面に追加する手順</div>
+            <div>1. GitHub Pages 等のURLを <strong>Safari</strong> で開く</div>
+            <div id="pwa-share-hint">2. 共有ボタン（四角から上矢印）→ <strong>「ホーム画面に追加」</strong> → <strong>「追加」</strong></div>
+            <div>3. 追加された <strong>MyEngLab</strong> アイコンから起動するとアドレスバーが消え、全画面アプリとして使えます</div>
+            <div class="text-amber-700 font-semibold pt-1">※iOSではSafariタブとホーム画面アプリで保存領域が分かれることがあるため、移行時は上の「バックアップ保存 → 復元」を使うと確実です。</div>
+          </div>
+        </div>
+
+        <hr class="border-slate-100" />
+
+        <!-- Danger Zone -->
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs text-slate-500">学習データをすべて消去して初期状態に戻す</span>
+          <button type="button" onclick="resetAllData()" class="px-3 py-1.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold">全データ初期化</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="safe-toast fixed bottom-5 right-5 z-[70] space-y-2 w-full pointer-events-none"></div>
+
+  <!-- ===================== SCRIPT ===================== -->
+  <script>
+    // ---------------------------------------------------------
+    // 1. Constants & Storage (internal keys preserved for data continuity)
+    // ---------------------------------------------------------
+    const STORAGE_KEY = 'echoflow_studio_v2';
+    const AUDIO_DB_NAME = 'EchoFlowAudioCache';
+    const AUDIO_STORE_NAME = 'audioBlobs';
+
+    const BUILTIN_DICT = {
+      reschedule: { pos: '動詞', meaning: '予定を変更する、日程を組み直す', example: 'Could we reschedule our call to Friday?' },
+      clarify: { pos: '動詞', meaning: '明確にする、分かりやすく説明する', example: 'Let me clarify my main point.' },
+      deadline: { pos: '名詞', meaning: '締め切り、期限', example: 'We are trying to meet the deadline.' },
+      feedback: { pos: '名詞', meaning: 'フィードバック、意見・感想', example: 'Thank you for your honest feedback.' },
+      priority: { pos: '名詞', meaning: '優先事項、優先度', example: 'Security is our top priority.' },
+      approach: { pos: '名詞/動詞', meaning: '取り組み方、アプローチする', example: 'We should take a practical approach.' },
+      schedule: { pos: '名詞/動詞', meaning: '予定、日程を組む', example: 'Let us schedule a brief follow-up.' },
+      deliverable: { pos: '名詞', meaning: '成果物、納品物', example: 'Please confirm the key deliverables.' },
+      stakeholder: { pos: '名詞', meaning: '利害関係者、ステークホルダー', example: 'All stakeholders agreed on the plan.' },
+      issue: { pos: '名詞', meaning: '課題、問題点', example: 'We need to resolve this issue quickly.' },
+      update: { pos: '名詞/動詞', meaning: '最新情報、更新する', example: 'I will give you a quick update.' },
+      efficient: { pos: '形容詞', meaning: '効率的な', example: 'This workflow is much more efficient.' }
+    };
+
+    const STUDY_CATS = [
+      { key: 'conversation', label: '英会話', color: 'bg-indigo-600' },
+      { key: 'listening', label: 'リスニング', color: 'bg-sky-500' },
+      { key: 'composition', label: '瞬間英作文', color: 'bg-violet-500' },
+      { key: 'review', label: '予習・復習', color: 'bg-amber-500' },
+      { key: 'other', label: 'その他', color: 'bg-emerald-500' }
+    ];
+
+    function defaultState() {
+      return {
+        lessons: [],
+        scripts: [],
+        lastOpenedScriptId: null,
+        compPacks: [],
+        vocab: [],
+        studyTimeSecByDay: {},
+        manualTimeLogs: [],
+        settings: {
+          apiKey: '',
+          ttsVoice: 'Kore',
+          textModel: 'gemini-2.5-flash'
+        },
+        lastBackupAt: null
+      };
+    }
+
+    let state = loadState();
+    let currentTab = 'home';
+    let scoreMode = 'daily';
+    let detailMode = 'daily';
+    let detailSelectedPeriod = null;
+    let activeScriptId = null;
+    let editingScriptId = null;
+    let showTranslation = false;
+    let dictActiveWord = null;
+    let dictActiveData = null;
+
+    // Composition training session
+    let compSession = null;
+    let compDirection = 'ja-en'; // default 日本語 -> 英語
+    let vocabMode = 'list';
+    let vocabFlashIdx = 0;
+    let vocabFlashFlipped = false;
+
+    // Material studio
+    let materialPreset = 'this_week';
+
+    // Restore pending state
+    let pendingRestorePayload = null;
+
+    // Live timers (auto-pause when document is hidden)
+    let activeTimer = null;
+
+    // Audio playback
+    let currentAudioObj = null;
+    let currentAudioUrl = null;
+    let isListeningPlaying = false;
+    let audioDbPromise = null;
+
+    // ---------------------------------------------------------
+    // 2. Utilities
+    // ---------------------------------------------------------
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function uid(prefix) {
+      return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    }
+
+    function formatDateKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return y + '-' + m + '-' + d;
+    }
+
+    function todayKey() {
+      return formatDateKey(new Date());
+    }
+
+    function parseDateKey(str) {
+      const parts = String(str || '').split('-').map(Number);
+      if (parts.length !== 3 || parts.some(isNaN)) return new Date();
+      return new Date(parts[0], parts[1] - 1, parts[2]);
+    }
+
+    function getMondayKey(dateKey) {
+      const dt = parseDateKey(dateKey);
+      const day = dt.getDay();
+      const diff = day === 0 ? -6 : 1 - day;
+      dt.setDate(dt.getDate() + diff);
+      return formatDateKey(dt);
+    }
+
+    function addDaysKey(dateKey, days) {
+      const dt = parseDateKey(dateKey);
+      dt.setDate(dt.getDate() + days);
+      return formatDateKey(dt);
+    }
+
+    function shortMd(dateKey) {
+      const dt = parseDateKey(dateKey);
+      return (dt.getMonth() + 1) + '/' + dt.getDate();
+    }
+
+    function formatMMSS(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+    }
+
+    function formatMinutes(sec) {
+      const mins = Math.round(sec / 60);
+      if (mins < 60) return mins + '分';
+      const h = Math.floor(mins / 60);
+      const rem = mins % 60;
+      return rem === 0 ? h + '時間' : h + '時間' + rem + '分';
+    }
+
+    function formatTimestamp(isoStr) {
+      if (!isoStr) return '未実施';
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return '未実施';
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + ' ' +
+        String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
+
+    function countWords(text) {
+      const m = String(text || '').trim().match(/[A-Za-z0-9'-]+/g);
+      return m ? m.length : 0;
+    }
+
+    function parseJsonLoose(raw) {
+      let s = String(raw || '').trim();
+      s = s.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+      const firstBrace = s.indexOf('{');
+      const lastBrace = s.lastIndexOf('}');
+      if (firstBrace >= 0 && lastBrace > firstBrace) {
+        s = s.slice(firstBrace, lastBrace + 1);
+      }
+      return JSON.parse(s);
+    }
+
+    function showToast(msg, type) {
+      const wrap = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const cls = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : type === 'warn'
+        ? 'bg-amber-600 text-white'
+        : 'bg-slate-900 text-white';
+      el.className = cls + ' px-4 py-3 rounded-2xl text-xs font-bold shadow-xl pointer-events-auto animate-fade-in';
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(function () {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(function () { el.remove(); }, 260);
+      }, 2800);
+    }
+
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          showToast(successMsg || 'コピーしました');
+        }).catch(function () {
+          fallbackCopy(text, successMsg);
+        });
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg || 'コピーしました');
+      } catch (e) {
+        showToast('コピーに失敗しました', 'error');
+      }
+      ta.remove();
+    }
+
+    function loadState() {
+      const base = defaultState();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return mergeWithDefault(parsed);
+        }
+        // Soft migrate older study time key if present
+        const legacyTimeRaw = localStorage.getItem('echoflow_study_time_by_day');
+        if (legacyTimeRaw) {
+          const legacy = JSON.parse(legacyTimeRaw);
+          Object.keys(legacy || {}).forEach(function (dateKey) {
+            const d = legacy[dateKey];
+            if (d && typeof d === 'object') {
+              base.studyTimeSecByDay[dateKey] = {
+                conversation: Math.round((Number(d.conversation) || 0) * 60),
+                listening: Math.round((Number(d.listening) || 0) * 60),
+                composition: Math.round((Number(d.composition) || 0) * 60),
+                review: Math.round((Number(d.review) || 0) * 60),
+                other: Math.round((Number(d.other) || 0) * 60)
+              };
+            }
+          });
+        }
+      } catch (e) {
+        console.warn('loadState error', e);
+      }
+      return base;
+    }
+
+    function mergeWithDefault(obj) {
+      const base = defaultState();
+      if (!obj || typeof obj !== 'object') return base;
+      base.lessons = Array.isArray(obj.lessons) ? obj.lessons : [];
+      base.scripts = Array.isArray(obj.scripts) ? obj.scripts : [];
+      base.lastOpenedScriptId = obj.lastOpenedScriptId || null;
+      base.compPacks = Array.isArray(obj.compPacks) ? obj.compPacks : [];
+      base.vocab = Array.isArray(obj.vocab) ? obj.vocab : [];
+      base.studyTimeSecByDay = (obj.studyTimeSecByDay && typeof obj.studyTimeSecByDay === 'object') ? obj.studyTimeSecByDay : {};
+      base.manualTimeLogs = Array.isArray(obj.manualTimeLogs) ? obj.manualTimeLogs : [];
+      base.settings = Object.assign(base.settings, obj.settings && typeof obj.settings === 'object' ? obj.settings : {});
+      base.lastBackupAt = obj.lastBackupAt || null;
+      return base;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('保存容量の上限に達した可能性があります', 'error');
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 3. Unified Study Time & Live Timer
+    // ---------------------------------------------------------
+    function addStudySeconds(dateKey, category, seconds) {
+      if (!seconds || seconds <= 0) return;
+      if (!state.studyTimeSecByDay[dateKey]) {
+        state.studyTimeSecByDay[dateKey] = { conversation: 0, listening: 0, composition: 0, review: 0, other: 0 };
+      }
+      const cat = STUDY_CATS.some(function (c) { return c.key === category; }) ? category : 'other';
+      state.studyTimeSecByDay[dateKey][cat] = (Number(state.studyTimeSecByDay[dateKey][cat]) || 0) + seconds;
+      saveState();
+    }
+
+    function getDayTotalSec(dateKey) {
+      const row = state.studyTimeSecByDay[dateKey];
+      if (!row) return 0;
+      return STUDY_CATS.reduce(function (sum, c) { return sum + (Number(row[c.key]) || 0); }, 0);
+    }
+
+    function getWeekTotalSec(mondayKey) {
+      let total = 0;
+      for (let i = 0; i < 7; i++) {
+        total += getDayTotalSec(addDaysKey(mondayKey, i));
+      }
+      return total;
+    }
+
+    function getAllTotalSec() {
+      return Object.keys(state.studyTimeSecByDay).reduce(function (sum, k) { return sum + getDayTotalSec(k); }, 0);
+    }
+
+    function getStreakDays() {
+      const t = todayKey();
+      let cursor = getDayTotalSec(t) > 0 ? t : addDaysKey(t, -1);
+      let streak = 0;
+      while (getDayTotalSec(cursor) > 0) {
+        streak++;
+        cursor = addDaysKey(cursor, -1);
+      }
+      return streak;
+    }
+
+    function startLiveTimer(category, badgeId) {
+      stopLiveTimer(true);
+      const badgeEl = document.getElementById(badgeId);
+      activeTimer = {
+        category: category,
+        elapsedSec: 0,
+        lastTickMs: Date.now(),
+        badgeEl: badgeEl,
+        paused: document.hidden,
+        timerId: setInterval(tickLiveTimer, 1000)
+      };
+      renderLiveTimerBadge();
+    }
+
+    function tickLiveTimer() {
+      if (!activeTimer) return;
+      const now = Date.now();
+      if (!document.hidden && !activeTimer.paused) {
+        const delta = Math.min(5, (now - activeTimer.lastTickMs) / 1000);
+        if (delta > 0) activeTimer.elapsedSec += delta;
+      }
+      activeTimer.lastTickMs = now;
+      renderLiveTimerBadge();
+    }
+
+    function renderLiveTimerBadge() {
+      if (!activeTimer || !activeTimer.badgeEl) return;
+      const paused = document.hidden || activeTimer.paused;
+      if (paused) {
+        activeTimer.badgeEl.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-slate-500 text-xs font-bold';
+        activeTimer.badgeEl.innerHTML = '<span class="w-2 h-2 rounded-full bg-slate-400"></span>一時停止 ' + formatMMSS(activeTimer.elapsedSec);
+      } else {
+        activeTimer.badgeEl.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold';
+        activeTimer.badgeEl.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>計測中 ' + formatMMSS(activeTimer.elapsedSec);
+      }
+    }
+
+    function stopLiveTimer(silent) {
+      if (!activeTimer) return;
+      tickLiveTimer();
+      clearInterval(activeTimer.timerId);
+      const sec = Math.floor(activeTimer.elapsedSec);
+      const cat = activeTimer.category;
+      activeTimer = null;
+      if (sec >= 3) {
+        addStudySeconds(todayKey(), cat, sec);
+        if (!silent) showToast('学習時間 +' + formatMMSS(sec) + ' を記録しました');
+        renderHome();
+      }
+    }
+
+    document.addEventListener('visibilitychange', function () {
+      if (!activeTimer) return;
+      activeTimer.lastTickMs = Date.now();
+      activeTimer.paused = document.hidden;
+      renderLiveTimerBadge();
+    });
+
+    window.addEventListener('beforeunload', function () {
+      if (activeTimer) stopLiveTimer(true);
+    });
+
+    // ---------------------------------------------------------
+    // 4. IndexedDB Audio Cache + Gemini TTS + Web Speech Fallback
+    // ---------------------------------------------------------
+    function openAudioDb() {
+      if (audioDbPromise) return audioDbPromise;
+      audioDbPromise = new Promise(function (resolve, reject) {
+        if (!window.indexedDB) return reject(new Error('IndexedDB unavailable'));
+        const req = indexedDB.open(AUDIO_DB_NAME, 1);
+        req.onupgradeneeded = function (e) {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(AUDIO_STORE_NAME)) {
+            db.createObjectStore(AUDIO_STORE_NAME);
+          }
+        };
+        req.onsuccess = function (e) { resolve(e.target.result); };
+        req.onerror = function (e) { reject(e.target.error); };
+      });
+      return audioDbPromise;
+    }
+
+    async function getCachedAudio(key) {
+      try {
+        const db = await openAudioDb();
+        return await new Promise(function (resolve) {
+          const tx = db.transaction(AUDIO_STORE_NAME, 'readonly');
+          const req = tx.objectStore(AUDIO_STORE_NAME).get(key);
+          req.onsuccess = function () { resolve(req.result || null); };
+          req.onerror = function () { resolve(null); };
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function setCachedAudio(key, blob) {
+      try {
+        const db = await openAudioDb();
+        await new Promise(function (resolve) {
+          const tx = db.transaction(AUDIO_STORE_NAME, 'readwrite');
+          tx.objectStore(AUDIO_STORE_NAME).put(blob, key);
+          tx.oncomplete = function () { resolve(true); };
+          tx.onerror = function () { resolve(false); };
+        });
+      } catch (e) { /* ignore */ }
+    }
+
+    function pcm16ToWavBlob(base64Pcm, sampleRate) {
+      const bin = atob(base64Pcm);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const buffer = new ArrayBuffer(44 + bytes.length);
+      const view = new DataView(buffer);
+      function writeStr(offset, s) {
+        for (let i = 0; i < s.length; i++) view.setUint8(offset + i, s.charCodeAt(i));
+      }
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + bytes.length, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, bytes.length, true);
+      new Uint8Array(buffer, 44).set(bytes);
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    async function fetchGeminiTtsBlob(text) {
+      const apiKey = (state.settings.apiKey || '').trim();
+      if (!apiKey) throw new Error('NO_API_KEY');
+      const voice = state.settings.ttsVoice || 'Kore';
+      const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=' + encodeURIComponent(apiKey);
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: 'Read clearly at a natural business English pace:\n\n' + text }] }],
+          generationConfig: {
+            responseModalities: ['AUDIO'],
+            speechConfig: {
+              voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } }
+            }
+          }
+        })
+      });
+      if (!res.ok) throw new Error('TTS API HTTP ' + res.status);
+      const data = await res.json();
+      const part = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0];
+      if (!part || !part.inlineData || !part.inlineData.data) throw new Error('Empty TTS audio');
+      return pcm16ToWavBlob(part.inlineData.data, 24000);
+    }
+
+    function speakWebSpeech(text, rate, onEnd) {
+      if (!window.speechSynthesis) {
+        if (onEnd) onEnd();
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US';
+      u.rate = rate || 1.0;
+      u.onend = function () { if (onEnd) onEnd(); };
+      u.onerror = function () { if (onEnd) onEnd(); };
+      window.speechSynthesis.speak(u);
+    }
+
+    async function playTextWithCache(cacheKey, text, rate, onEnded) {
+      stopAllAudio();
+      if (state.settings.apiKey) {
+        let blob = await getCachedAudio(cacheKey);
+        if (!blob) {
+          try {
+            showToast('Gemini音声を生成中...');
+            blob = await fetchGeminiTtsBlob(text);
+            await setCachedAudio(cacheKey, blob);
+          } catch (e) {
+            console.warn('TTS fallback to Web Speech', e);
+            speakWebSpeech(text, rate, onEnded);
+            return false;
+          }
+        }
+        currentAudioUrl = URL.createObjectURL(blob);
+        currentAudioObj = new Audio(currentAudioUrl);
+        currentAudioObj.playbackRate = rate || 1.0;
+        currentAudioObj.onended = function () { if (onEnded) onEnded(); };
+        currentAudioObj.play().catch(function () { speakWebSpeech(text, rate, onEnded); });
+        return true;
+      } else {
+        speakWebSpeech(text, rate, onEnded);
+        return false;
+      }
+    }
+
+    function stopAllAudio() {
+      if (currentAudioObj) {
+        currentAudioObj.pause();
+        currentAudioObj = null;
+      }
+      if (currentAudioUrl) {
+        URL.revokeObjectURL(currentAudioUrl);
+        currentAudioUrl = null;
+      }
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+    }
+
+    async function callGeminiTextJson(promptText) {
+      const apiKey = (state.settings.apiKey || '').trim();
+      if (!apiKey) throw new Error('設定画面から Gemini APIキー を登録してください');
+      const model = state.settings.textModel || 'gemini-2.5-flash';
+      const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: promptText }] }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            temperature: 0.4
+          }
+        })
+      });
+      if (!res.ok) {
+        const errText = await res.text().catch(function () { return ''; });
+        throw new Error('Gemini APIエラー (' + res.status + '): ' + errText.slice(0, 120));
+      }
+      const data = await res.json();
+      const text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+      if (!text) throw new Error('AIから有効な応答がありませんでした');
+      return parseJsonLoose(text);
+    }
+
+    // ---------------------------------------------------------
+    // 5. Navigation & Modals
+    // ---------------------------------------------------------
+    function switchTab(tab) {
+      if (currentTab === 'listening' && tab !== 'listening' && activeScriptId) {
+        stopListeningAudio();
+        stopLiveTimer(false);
+      }
+      if (currentTab === 'composition' && tab !== 'composition' && compSession) {
+        stopAllAudio();
+        stopLiveTimer(false);
+      }
+      currentTab = tab;
+      ['home', 'listening', 'composition', 'vocab'].forEach(function (t) {
+        const sec = document.getElementById('view-' + t);
+        if (sec) sec.classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-tab').forEach(function (btn) {
+        const active = btn.getAttribute('data-tab') === tab;
+        const base = 'nav-tab px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all flex items-center justify-center gap-1.5 ';
+        btn.className = active
+          ? base + 'bg-white text-indigo-700 shadow-sm'
+          : base + 'text-slate-600 hover:text-slate-900';
+      });
+      closeDictPopover();
+      if (tab === 'home') renderHome();
+      if (tab === 'listening') renderListeningView();
+      if (tab === 'composition') renderCompositionView();
+      if (tab === 'vocab') renderVocabView();
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
+
+    function updateHeaderBadges() {
+      const vc = document.getElementById('nav-vocab-count');
+      if (vc) vc.textContent = String(state.vocab.length);
+      const dot = document.getElementById('header-api-dot');
+      if (dot) {
+        dot.className = (state.settings.apiKey || '').trim()
+          ? 'w-2 h-2 rounded-full bg-emerald-500'
+          : 'w-2 h-2 rounded-full bg-slate-300';
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 6. Home Dashboard & Score Chart
+    // ---------------------------------------------------------
+    function setScoreMode(mode) {
+      scoreMode = mode === 'weekly' ? 'weekly' : 'daily';
+      const dBtn = document.getElementById('home-score-mode-daily');
+      const wBtn = document.getElementById('home-score-mode-weekly');
+      if (scoreMode === 'daily') {
+        dBtn.className = 'px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-white text-indigo-700 shadow-sm transition';
+        wBtn.className = 'px-2.5 py-0.5 rounded-md text-[11px] font-bold text-slate-500 hover:text-slate-700 transition';
+      } else {
+        wBtn.className = 'px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-white text-indigo-700 shadow-sm transition';
+        dBtn.className = 'px-2.5 py-0.5 rounded-md text-[11px] font-bold text-slate-500 hover:text-slate-700 transition';
+      }
+      renderScoreChart();
+    }
+
+    function renderHome() {
+      updateHeaderBadges();
+      const t = todayKey();
+      const mon = getMondayKey(t);
+      const sun = addDaysKey(mon, 6);
+      document.getElementById('home-week-range').textContent = shortMd(mon) + ' - ' + shortMd(sun);
+      document.getElementById('home-streak').textContent = String(getStreakDays());
+
+      // Mon-Sun Calendar
+      const labels = ['月', '火', '水', '木', '金', '土', '日'];
+      const cal = document.getElementById('home-week-calendar');
+      cal.innerHTML = '';
+      for (let i = 0; i < 7; i++) {
+        const dk = addDaysKey(mon, i);
+        const sec = getDayTotalSec(dk);
+        const isToday = dk === t;
+        const mins = Math.round(sec / 60);
+        const cell = document.createElement('div');
+        cell.className = 'rounded-xl p-1.5 text-center border transition ' + (
+          sec > 0
+            ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+            : isToday
+            ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+            : 'bg-slate-50 text-slate-400 border-slate-100'
+        );
+        cell.innerHTML = '<div class="text-[10px] font-bold opacity-85">' + labels[i] + '</div>' +
+          '<div class="text-xs font-extrabold mt-0.5">' + (sec > 0 ? (mins > 0 ? mins + 'm' : '✓') : '-') + '</div>';
+        cal.appendChild(cell);
+      }
+
+      // Study time summary
+      document.getElementById('home-time-today').textContent = formatMinutes(getDayTotalSec(t));
+      document.getElementById('home-time-week').textContent = formatMinutes(getWeekTotalSec(mon));
+      document.getElementById('home-time-total').textContent = formatMinutes(getAllTotalSec());
+
+      // Quick access counts
+      document.getElementById('home-listening-meta').textContent = 'スクリプト ' + state.scripts.length + '本登録済み';
+      let totalCompItems = 0;
+      let masteredCompItems = 0;
+      state.compPacks.forEach(function (p) {
+        (p.items || []).forEach(function (it) {
+          totalCompItems++;
+          if (it.mastered) masteredCompItems++;
+        });
+      });
+      const pct = totalCompItems > 0 ? Math.round((masteredCompItems / totalCompItems) * 100) : 0;
+      document.getElementById('home-comp-bar').style.width = pct + '%';
+      document.getElementById('home-comp-meta').textContent = '定着 ' + masteredCompItems + '/' + totalCompItems;
+
+      renderScoreChart();
+      renderHistoryList();
+    }
+
+    function getScoredLessonsSorted() {
+      return state.lessons
+        .filter(function (l) { return typeof l.score === 'number' && !isNaN(l.score); })
+        .slice()
+        .sort(function (a, b) {
+          if (a.date !== b.date) return a.date.localeCompare(b.date);
+          return (a.createdAt || '').localeCompare(b.createdAt || '');
+        });
+    }
+
+    function getWeeklyAggregates() {
+      const map = {};
+      getScoredLessonsSorted().forEach(function (l) {
+        const wk = getMondayKey(l.date);
+        if (!map[wk]) map[wk] = [];
+        map[wk].push(l);
+      });
+      return Object.keys(map).sort().map(function (wk) {
+        const list = map[wk];
+        function avg(key) {
+          const vals = list.map(function (x) { return Number(x[key]); }).filter(function (n) { return !isNaN(n) && n > 0; });
+          if (vals.length === 0) return null;
+          return Math.round((vals.reduce(function (a, b) { return a + b; }, 0) / vals.length) * 10) / 10;
+        }
+        return {
+          key: wk,
+          label: shortMd(wk) + '〜',
+          endLabel: shortMd(addDaysKey(wk, 6)),
+          count: list.length,
+          score: avg('score'),
+          cefr: list[list.length - 1].cefr || '--',
+          wpm: avg('wpm'),
+          talkRatio: avg('talkRatio'),
+          fillerRate: avg('fillerRate'),
+          errorRate: avg('errorRate'),
+          selfCorrection: avg('selfCorrection'),
+          mlu: avg('mlu'),
+          ttr: avg('ttr')
+        };
+      });
+    }
+
+    function renderScoreChart() {
+      const svg = document.getElementById('score-chart-svg');
+      let points = [];
+      if (scoreMode === 'daily') {
+        points = getScoredLessonsSorted().slice(-10).map(function (l) {
+          return { key: l.id, label: shortMd(l.date), value: l.score, cefr: l.cefr || '--' };
+        });
+      } else {
+        points = getWeeklyAggregates().slice(-8).map(function (w) {
+          return { key: w.key, label: w.label, value: Math.round(w.score || 0), cefr: w.cefr || '--' };
+        });
+      }
+
+      const latestScoreEl = document.getElementById('home-latest-score');
+      const latestLevelEl = document.getElementById('home-latest-level');
+      const diffEl = document.getElementById('home-score-diff');
+
+      if (points.length === 0) {
+        latestScoreEl.textContent = '--';
+        latestLevelEl.textContent = '--';
+        diffEl.textContent = 'データなし';
+        diffEl.className = 'text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg shrink-0';
+        svg.innerHTML = '<rect x="10" y="10" width="380" height="115" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-dasharray="4 4" />' +
+          '<text x="200" y="72" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="600">採点ログを追加すると推移グラフが表示されます</text>';
+        return;
+      }
+
+      const last = points[points.length - 1];
+      latestScoreEl.textContent = String(last.value);
+      latestLevelEl.textContent = last.cefr;
+      if (points.length >= 2) {
+        const diff = Math.round((last.value - points[points.length - 2].value) * 10) / 10;
+        diffEl.textContent = (diff >= 0 ? '+' : '') + diff + '点';
+        diffEl.className = diff >= 0
+          ? 'text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg shrink-0'
+          : 'text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-lg shrink-0';
+      } else {
+        diffEl.textContent = '初回';
+        diffEl.className = 'text-xs font-bold text-indigo-600 bg-indigo-50 border border-indigo-100 px-2.5 py-1 rounded-lg shrink-0';
+      }
+
+      const vals = points.map(function (p) { return p.value; });
+      const minV = Math.max(0, Math.min.apply(null, vals) - 8);
+      const maxV = Math.min(100, Math.max.apply(null, vals) + 8);
+      const span = Math.max(10, maxV - minV);
+      const padL = 32, padR = 24, padT = 22, padB = 26;
+      const w = 400 - padL - padR;
+      const h = 135 - padT - padB;
+
+      const coords = points.map(function (p, i) {
+        const x = points.length === 1 ? padL + w / 2 : padL + (w * i) / (points.length - 1);
+        const y = padT + h - ((p.value - minV) / span) * h;
+        return { x: x, y: y, p: p };
+      });
+
+      let grid = '';
+      [minV, Math.round((minV + maxV) / 2), maxV].forEach(function (gv) {
+        const gy = padT + h - ((gv - minV) / span) * h;
+        grid += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (400 - padR) + '" y2="' + gy + '" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3 3"/>' +
+          '<text x="' + (padL - 6) + '" y="' + (gy + 4) + '" text-anchor="end" fill="#94a3b8" font-size="10">' + Math.round(gv) + '</text>';
+      });
+
+      const linePath = coords.map(function (c, i) { return (i === 0 ? 'M' : 'L') + c.x.toFixed(1) + ',' + c.y.toFixed(1); }).join(' ');
+      const areaPath = coords.length > 1
+        ? linePath + ' L' + coords[coords.length - 1].x.toFixed(1) + ',' + (padT + h) + ' L' + coords[0].x.toFixed(1) + ',' + (padT + h) + ' Z'
+        : '';
+
+      let dots = '';
+      coords.forEach(function (c) {
+        dots += '<g class="cursor-pointer" data-chart-mode="' + scoreMode + '" data-chart-key="' + escapeHtml(c.p.key) + '">' +
+          '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="14" fill="transparent"/>' +
+          '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="5" fill="#4f46e5" stroke="#fff" stroke-width="2"/>' +
+          '<text x="' + c.x.toFixed(1) + '" y="' + (c.y - 10).toFixed(1) + '" text-anchor="middle" fill="#312e81" font-size="10" font-weight="700">' + c.p.value + '</text>' +
+          '<text x="' + c.x.toFixed(1) + '" y="' + (padT + h + 16) + '" text-anchor="middle" fill="#64748b" font-size="10">' + escapeHtml(c.p.label) + '</text>' +
+          '</g>';
+      });
+
+      svg.innerHTML = grid +
+        (areaPath ? '<path d="' + areaPath + '" fill="rgba(99,102,241,0.10)"/>' : '') +
+        (coords.length > 1 ? '<path d="' + linePath + '" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>' : '') +
+        dots;
+    }
+
+    document.getElementById('score-chart-svg').addEventListener('click', function (e) {
+      const g = e.target.closest('g[data-chart-key]');
+      if (!g) return;
+      const mode = g.getAttribute('data-chart-mode');
+      const key = g.getAttribute('data-chart-key');
+      openDetailDashboardModal(mode, key);
+    });
+
+    function renderHistoryList() {
+      const list = document.getElementById('home-history-list');
+      const sorted = state.lessons.slice().sort(function (a, b) {
+        if (a.date !== b.date) return b.date.localeCompare(a.date);
+        return (b.createdAt || '').localeCompare(a.createdAt || '');
+      });
+      document.getElementById('home-history-count').textContent = sorted.length + '件';
+      if (sorted.length === 0) {
+        list.innerHTML = '<div class="p-8 text-center text-sm text-slate-400">まだレッスン記録がありません。「今日の学習ログを追加」から記録を始めましょう。</div>';
+        return;
+      }
+      list.innerHTML = sorted.map(function (l) {
+        const hasScore = typeof l.score === 'number' && !isNaN(l.score);
+        return '<button type="button" data-lesson-id="' + escapeHtml(l.id) + '" class="lesson-row w-full px-5 sm:px-6 py-4 hover:bg-slate-50 transition flex items-center justify-between gap-3 text-left">' +
+          '<div class="min-w-0">' +
+            '<div class="flex items-center gap-2 flex-wrap">' +
+              '<span class="text-xs font-bold text-slate-400">' + escapeHtml(l.date) + '</span>' +
+              '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full ' + (l.source === 'manual' ? 'bg-slate-100 text-slate-600' : 'bg-indigo-50 text-indigo-700') + '">' +
+                (l.source === 'manual' ? 'メモ' : l.source === 'ai-text' ? 'AI採点' : '音声JSON') +
+              '</span>' +
+              (l.durationMin ? '<span class="text-[11px] text-slate-500 font-semibold">' + l.durationMin + '分</span>' : '') +
+            '</div>' +
+            '<div class="font-bold text-sm text-slate-900 mt-1 truncate">' + escapeHtml(l.title || 'レッスン記録') + '</div>' +
+          '</div>' +
+          '<div class="flex items-center gap-3 shrink-0">' +
+            (hasScore
+              ? '<div class="text-right"><div class="text-base font-extrabold text-indigo-700">' + l.score + '<span class="text-[10px] font-semibold text-slate-400">点</span></div><div class="text-[10px] font-bold text-slate-500">' + escapeHtml(l.cefr || '--') + '</div></div>'
+              : '<span class="text-xs font-semibold text-slate-400">詳細 →</span>') +
+          '</div>' +
+        '</button>';
+      }).join('');
+    }
+
+    document.getElementById('home-history-list').addEventListener('click', function (e) {
+      const btn = e.target.closest('button[data-lesson-id]');
+      if (!btn) return;
+      openLessonDetailModal(btn.getAttribute('data-lesson-id'));
+    });
+
+    // ---------------------------------------------------------
+    // 7. Manual Time & Study Time Breakdown Modals
+    // ---------------------------------------------------------
+    function openManualTimeModal() {
+      document.getElementById('manual-time-date').value = todayKey();
+      document.getElementById('manual-time-minutes').value = '15';
+      document.getElementById('manual-time-category').value = 'review';
+      document.getElementById('manual-time-note').value = '';
+      openModal('modal-manual-time');
+    }
+
+    function saveManualTimeEntry() {
+      const date = document.getElementById('manual-time-date').value || todayKey();
+      const minutes = Math.max(1, Number(document.getElementById('manual-time-minutes').value) || 0);
+      const category = document.getElementById('manual-time-category').value === 'other' ? 'other' : 'review';
+      const note = document.getElementById('manual-time-note').value.trim();
+      const entry = { id: uid('mt'), date: date, minutes: minutes, category: category, note: note, createdAt: new Date().toISOString() };
+      state.manualTimeLogs.unshift(entry);
+      addStudySeconds(date, category, minutes * 60);
+      closeModal('modal-manual-time');
+      renderHome();
+      showToast('学習時間 +' + minutes + '分を記録しました');
+    }
+
+    function deleteManualTimeEntry(id) {
+      const idx = state.manualTimeLogs.findIndex(function (x) { return x.id === id; });
+      if (idx < 0) return;
+      const entry = state.manualTimeLogs[idx];
+      if (!confirm('この手動記録（' + entry.date + ' / ' + entry.minutes + '分）を削除しますか？')) return;
+      state.manualTimeLogs.splice(idx, 1);
+      if (state.studyTimeSecByDay[entry.date]) {
+        const cur = Number(state.studyTimeSecByDay[entry.date][entry.category]) || 0;
+        state.studyTimeSecByDay[entry.date][entry.category] = Math.max(0, cur - entry.minutes * 60);
+      }
+      saveState();
+      renderStudyTimeModalContent();
+      renderHome();
+      showToast('手動記録を削除しました');
+    }
+
+    function openStudyTimeModal() {
+      renderStudyTimeModalContent();
+      openModal('modal-study-time');
+    }
+
+    function renderStudyTimeModalContent() {
+      const t = todayKey();
+      const mon = getMondayKey(t);
+      document.getElementById('st-sum-today').textContent = formatMinutes(getDayTotalSec(t));
+      document.getElementById('st-sum-week').textContent = formatMinutes(getWeekTotalSec(mon));
+      document.getElementById('st-sum-total').textContent = formatMinutes(getAllTotalSec());
+
+      const dayKeys = [];
+      for (let i = 0; i < 14; i++) dayKeys.push(addDaysKey(t, -i));
+      const maxSec = Math.max(1800, Math.max.apply(null, dayKeys.map(getDayTotalSec)));
+
+      document.getElementById('st-bars-list').innerHTML = dayKeys.map(function (dk) {
+        const row = state.studyTimeSecByDay[dk] || {};
+        const tot = getDayTotalSec(dk);
+        const segs = STUDY_CATS.map(function (c) {
+          const val = Number(row[c.key]) || 0;
+          if (val <= 0) return '';
+          const w = (val / maxSec) * 100;
+          return '<div class="' + c.color + ' h-full" style="width:' + w.toFixed(2) + '%" title="' + c.label + ' ' + formatMinutes(val) + '"></div>';
+        }).join('');
+        return '<div class="flex items-center gap-3 text-xs">' +
+          '<span class="w-14 shrink-0 font-bold ' + (dk === t ? 'text-indigo-700' : 'text-slate-500') + '">' + shortMd(dk) + (dk === t ? ' 今日' : '') + '</span>' +
+          '<div class="flex-1 h-4 bg-slate-100 rounded-full overflow-hidden flex">' + segs + '</div>' +
+          '<span class="w-14 text-right font-bold text-slate-700 shrink-0">' + (tot > 0 ? formatMinutes(tot) : '0分') + '</span>' +
+        '</div>';
+      }).join('');
+
+      const mList = document.getElementById('st-manual-list');
+      if (state.manualTimeLogs.length === 0) {
+        mList.innerHTML = '<div class="text-xs text-slate-400">手動記録はまだありません</div>';
+      } else {
+        mList.innerHTML = state.manualTimeLogs.slice(0, 15).map(function (e) {
+          const catLabel = e.category === 'other' ? 'その他' : '予習・復習';
+          return '<div class="flex items-center justify-between gap-2 bg-slate-50 rounded-xl px-3 py-2 border border-slate-100 text-xs">' +
+            '<div class="min-w-0">' +
+              '<span class="font-bold text-slate-500">' + escapeHtml(e.date) + '</span> ' +
+              '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">' + catLabel + '</span> ' +
+              '<span class="font-extrabold text-slate-800">' + e.minutes + '分</span>' +
+              (e.note ? '<div class="text-slate-500 truncate mt-0.5">' + escapeHtml(e.note) + '</div>' : '') +
+            '</div>' +
+            '<button type="button" onclick="deleteManualTimeEntry(\'' + escapeHtml(e.id) + '\')" class="text-rose-500 hover:text-rose-700 font-bold shrink-0 px-2">削除</button>' +
+          '</div>';
+        }).join('');
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 8. Detail Dashboard Modal (Daily / Weekly Toggle)
+    // ---------------------------------------------------------
+    function openDetailDashboardModal(mode, selectedKey) {
+      detailMode = mode || scoreMode || 'daily';
+      detailSelectedPeriod = selectedKey || null;
+      renderDetailDashboard();
+      openModal('modal-detail-dashboard');
+    }
+
+    function setDetailDashboardMode(mode) {
+      detailMode = mode === 'weekly' ? 'weekly' : 'daily';
+      detailSelectedPeriod = null;
+      renderDetailDashboard();
+    }
+
+    function onDetailPeriodSelect(val) {
+      detailSelectedPeriod = val;
+      renderDetailDashboard();
+    }
+
+    function stepDetailPeriod(delta) {
+      const sel = document.getElementById('dd-period-select');
+      const idx = sel.selectedIndex + delta;
+      if (idx >= 0 && idx < sel.options.length) {
+        detailSelectedPeriod = sel.options[idx].value;
+        renderDetailDashboard();
+      }
+    }
+
+    function renderDetailDashboard() {
+      const dBtn = document.getElementById('dd-mode-daily');
+      const wBtn = document.getElementById('dd-mode-weekly');
+      dBtn.className = detailMode === 'daily'
+        ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition'
+        : 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+      wBtn.className = detailMode === 'weekly'
+        ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition'
+        : 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+
+      const sel = document.getElementById('dd-period-select');
+      const content = document.getElementById('dd-content');
+
+      if (detailMode === 'daily') {
+        const list = getScoredLessonsSorted();
+        if (list.length === 0) {
+          sel.innerHTML = '<option value="">データなし</option>';
+          content.innerHTML = '<div class="py-10 text-center text-sm text-slate-400">採点データのあるレッスンがまだありません。</div>';
+          return;
+        }
+        if (!detailSelectedPeriod || !list.some(function (l) { return l.id === detailSelectedPeriod; })) {
+          detailSelectedPeriod = list[list.length - 1].id;
+        }
+        sel.innerHTML = list.map(function (l) {
+          return '<option value="' + escapeHtml(l.id) + '"' + (l.id === detailSelectedPeriod ? ' selected' : '') + '>' + escapeHtml(l.date + ' / ' + (l.title || 'レッスン')) + '</option>';
+        }).join('');
+        const target = list.find(function (l) { return l.id === detailSelectedPeriod; });
+        content.innerHTML = buildMetricsGridHtml(target, '日次データ（' + target.date + '）') +
+          '<div class="flex justify-end"><button type="button" onclick="closeModal(\'modal-detail-dashboard\'); openLessonDetailModal(\'' + escapeHtml(target.id) + '\');" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">この回のフィードバック・添削を開く →</button></div>';
+      } else {
+        const weeks = getWeeklyAggregates();
+        if (weeks.length === 0) {
+          sel.innerHTML = '<option value="">データなし</option>';
+          content.innerHTML = '<div class="py-10 text-center text-sm text-slate-400">週平均を算出できる採点データがまだありません。</div>';
+          return;
+        }
+        if (!detailSelectedPeriod || !weeks.some(function (w) { return w.key === detailSelectedPeriod; })) {
+          detailSelectedPeriod = weeks[weeks.length - 1].key;
+        }
+        sel.innerHTML = weeks.map(function (w) {
+          return '<option value="' + escapeHtml(w.key) + '"' + (w.key === detailSelectedPeriod ? ' selected' : '') + '>' + escapeHtml(w.label + w.endLabel + '（' + w.count + '件平均）') + '</option>';
+        }).join('');
+        const wk = weeks.find(function (w) { return w.key === detailSelectedPeriod; });
+        content.innerHTML = buildMetricsGridHtml(wk, '週平均（' + wk.label + wk.endLabel + ' / ' + wk.count + '回）');
+      }
+    }
+
+    function buildMetricsGridHtml(m, heading) {
+      function fmt(val, suffix) {
+        return (val === null || val === undefined || val === '' || isNaN(Number(val))) ? '--' : (val + (suffix || ''));
+      }
+      const cards = [
+        { label: '総合スコア', value: fmt(m.score, '点'), sub: 'CEFR: ' + (m.cefr || '--'), hi: true },
+        { label: 'WPM（発話速度）', value: fmt(m.wpm, ''), sub: '目安: 110–140' },
+        { label: 'Talk Ratio（発話比率）', value: fmt(m.talkRatio, '%'), sub: '目安: 50%+' },
+        { label: 'フィラー率', value: fmt(m.fillerRate, '%'), sub: '低いほど明瞭' },
+        { label: 'エラー率', value: fmt(m.errorRate, '%'), sub: '文法・語法ミス' },
+        { label: '自己訂正', value: fmt(m.selfCorrection, '回'), sub: 'Self-correction' },
+        { label: 'MLU（平均文長）', value: fmt(m.mlu, '語'), sub: '1発話あたり' },
+        { label: 'TTR（語彙多様性）', value: fmt(m.ttr, ''), sub: 'Type-Token Ratio' }
+      ];
+      return '<div class="text-xs font-bold text-slate-500">' + escapeHtml(heading) + '</div>' +
+        '<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">' +
+        cards.map(function (c) {
+          return '<div class="rounded-2xl p-3.5 border ' + (c.hi ? 'bg-indigo-50 border-indigo-200' : 'bg-slate-50 border-slate-100') + '">' +
+            '<div class="text-[11px] font-bold ' + (c.hi ? 'text-indigo-700' : 'text-slate-500') + '">' + c.label + '</div>' +
+            '<div class="text-xl font-extrabold ' + (c.hi ? 'text-indigo-900' : 'text-slate-900') + ' mt-1">' + escapeHtml(c.value) + '</div>' +
+            '<div class="text-[10px] text-slate-400 mt-0.5">' + escapeHtml(c.sub) + '</div>' +
+          '</div>';
+        }).join('') +
+        '</div>';
+    }
+
+    // ---------------------------------------------------------
+    // 9. Lesson Feedback Detail Modal
+    // ---------------------------------------------------------
+    function openLessonDetailModal(lessonId) {
+      const l = state.lessons.find(function (x) { return x.id === lessonId; });
+      if (!l) return;
+      document.getElementById('ld-title').textContent = l.title || 'レッスン詳細';
+      document.getElementById('ld-meta').textContent = l.date + (l.durationMin ? ' ・ ' + l.durationMin + '分' : '') + (l.cefr ? ' ・ ' + l.cefr : '');
+
+      let html = '';
+      if (typeof l.score === 'number') {
+        html += buildMetricsGridHtml(l, '定量指標');
+      }
+      function bulletBox(title, items, cls) {
+        if (!Array.isArray(items) || items.length === 0) return '';
+        return '<div class="rounded-2xl p-4 border ' + cls + ' space-y-1.5">' +
+          '<div class="text-xs font-extrabold">' + title + '</div>' +
+          '<ul class="list-disc pl-4 space-y-1 text-xs leading-relaxed">' +
+          items.map(function (it) { return '<li>' + escapeHtml(it) + '</li>'; }).join('') +
+          '</ul></div>';
+      }
+      html += bulletBox('良かった点', l.goodPoints, 'bg-emerald-50/70 border-emerald-200 text-emerald-900');
+      html += bulletBox('改善ポイント', l.improvements, 'bg-amber-50/70 border-amber-200 text-amber-900');
+      html += bulletBox('発音課題', l.pronunciationIssues, 'bg-sky-50/70 border-sky-200 text-sky-900');
+
+      if (Array.isArray(l.corrections) && l.corrections.length > 0) {
+        html += '<div class="space-y-2"><div class="text-xs font-extrabold text-slate-700">添削フレーズ（Before → After）</div>' +
+          l.corrections.map(function (c) {
+            return '<div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 text-xs space-y-1">' +
+              '<div class="text-rose-600 line-through">' + escapeHtml(c.before || '') + '</div>' +
+              '<div class="text-emerald-700 font-bold">→ ' + escapeHtml(c.after || '') + '</div>' +
+              (c.reason ? '<div class="text-slate-500">' + escapeHtml(c.reason) + '</div>' : '') +
+            '</div>';
+          }).join('') + '</div>';
+      }
+      if (l.note) {
+        html += '<div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-1">' +
+          '<div class="text-xs font-extrabold text-slate-700">振り返りメモ／テキスト</div>' +
+          '<p class="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap">' + escapeHtml(l.note) + '</p></div>';
+      }
+
+      document.getElementById('ld-content').innerHTML = html || '<div class="text-sm text-slate-400">詳細内容はありません</div>';
+      document.getElementById('ld-delete-btn').onclick = function () { deleteLesson(l.id); };
+      openModal('modal-lesson-detail');
+    }
+
+    function deleteLesson(id) {
+      if (!confirm('このレッスン記録を削除しますか？')) return;
+      state.lessons = state.lessons.filter(function (l) { return l.id !== id; });
+      saveState();
+      closeModal('modal-lesson-detail');
+      renderHome();
+      showToast('レッスン記録を削除しました');
+    }
+
+    // ---------------------------------------------------------
+    // 10. Add Learning Log Modal (Prompt / JSON / AI Text / Manual)
+    // ---------------------------------------------------------
+    function buildScoringPromptText() {
+      const t = todayKey();
+      return [
+        'あなたはビジネス英語コーチです。添付の英語会話音声（または文字起こし）を分析し、以下のJSON形式のみを出力してください。',
+        '',
+        '{',
+        '  "date": "' + t + '",',
+        '  "title": "会話のトピックを簡潔な日本語で",',
+        '  "durationMin": 25,',
+        '  "score": 75,',
+        '  "cefr": "B1+",',
+        '  "wpm": 115,',
+        '  "talkRatio": 55,',
+        '  "fillerRate": 3.5,',
+        '  "errorRate": 4.2,',
+        '  "selfCorrection": 3,',
+        '  "mlu": 9.8,',
+        '  "ttr": 0.52,',
+        '  "goodPoints": ["良かった点を日本語で2〜3点"],',
+        '  "improvements": ["具体的な改善ポイントを日本語で2〜3点"],',
+        '  "pronunciationIssues": ["発音・イントネーション課題を日本語で1〜2点"],',
+        '  "corrections": [',
+        '    {"before": "元の表現", "after": "より自然な表現", "reason": "理由"}',
+        '  ],',
+        '  "note": "全体の振り返りコメント（日本語）"',
+        '}'
+      ].join('\n');
+    }
+
+    function openAddLogModal(tab) {
+      document.getElementById('al-prompt-preview').value = buildScoringPromptText();
+      document.getElementById('al-date').value = todayKey();
+      document.getElementById('al-duration').value = '25';
+      document.getElementById('al-ai-status').classList.add('hidden');
+      switchAddLogTab(tab || 'prompt');
+      openModal('modal-add-log');
+    }
+
+    function switchAddLogTab(tab) {
+      ['prompt', 'json', 'text'].forEach(function (t) {
+        const panel = document.getElementById('al-panel-' + t);
+        if (panel) panel.classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.al-tab').forEach(function (btn) {
+        const active = btn.getAttribute('data-al-tab') === tab;
+        btn.className = active
+          ? 'al-tab px-3.5 py-2 rounded-t-xl text-xs font-bold border-b-2 border-indigo-600 text-indigo-700'
+          : 'al-tab px-3.5 py-2 rounded-t-xl text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700';
+      });
+    }
+
+    function copyScoringPrompt() {
+      copyText(buildScoringPromptText(), '採点プロンプトをコピーしました');
+    }
+
+    function importLogFromJson() {
+      const raw = document.getElementById('al-json-input').value.trim();
+      if (!raw) {
+        showToast('JSONを貼り付けてください', 'warn');
+        return;
+      }
+      try {
+        const obj = parseJsonLoose(raw);
+        const date = obj.date || todayKey();
+        const durationMin = Math.max(0, Number(obj.durationMin) || 0);
+        const lesson = {
+          id: uid('lsn'),
+          date: date,
+          title: obj.title || 'オンライン英会話',
+          durationMin: durationMin,
+          source: 'audio-json',
+          score: obj.score !== undefined ? Number(obj.score) : null,
+          cefr: obj.cefr || 'B1',
+          wpm: obj.wpm !== undefined ? Number(obj.wpm) : null,
+          talkRatio: obj.talkRatio !== undefined ? Number(obj.talkRatio) : null,
+          fillerRate: obj.fillerRate !== undefined ? Number(obj.fillerRate) : null,
+          errorRate: obj.errorRate !== undefined ? Number(obj.errorRate) : null,
+          selfCorrection: obj.selfCorrection !== undefined ? Number(obj.selfCorrection) : null,
+          mlu: obj.mlu !== undefined ? Number(obj.mlu) : null,
+          ttr: obj.ttr !== undefined ? Number(obj.ttr) : null,
+          goodPoints: Array.isArray(obj.goodPoints) ? obj.goodPoints : [],
+          improvements: Array.isArray(obj.improvements) ? obj.improvements : [],
+          pronunciationIssues: Array.isArray(obj.pronunciationIssues) ? obj.pronunciationIssues : [],
+          corrections: Array.isArray(obj.corrections) ? obj.corrections : [],
+          note: obj.note || '',
+          createdAt: new Date().toISOString()
+        };
+        state.lessons.push(lesson);
+        if (durationMin > 0) addStudySeconds(date, 'conversation', durationMin * 60);
+        else saveState();
+        document.getElementById('al-json-input').value = '';
+        closeModal('modal-add-log');
+        renderHome();
+        showToast('レッスンログを取り込みました！');
+        openLessonDetailModal(lesson.id);
+      } catch (e) {
+        showToast('JSONの形式が正しくありません', 'error');
+      }
+    }
+
+    function saveManualLog() {
+      const date = document.getElementById('al-date').value || todayKey();
+      const durationMin = Math.max(0, Number(document.getElementById('al-duration').value) || 0);
+      const title = document.getElementById('al-title').value.trim() || '学習メモ';
+      const note = document.getElementById('al-text-input').value.trim();
+      if (!note) {
+        showToast('メモを入力してください', 'warn');
+        return;
+      }
+      const lesson = {
+        id: uid('lsn'),
+        date: date,
+        title: title,
+        durationMin: durationMin,
+        source: 'manual',
+        score: null,
+        note: note,
+        createdAt: new Date().toISOString()
+      };
+      state.lessons.push(lesson);
+      if (durationMin > 0) addStudySeconds(date, 'conversation', durationMin * 60);
+      else saveState();
+      document.getElementById('al-text-input').value = '';
+      document.getElementById('al-title').value = '';
+      closeModal('modal-add-log');
+      renderHome();
+      showToast('手動メモを保存しました');
+    }
+
+    async function scoreTextWithAI() {
+      const date = document.getElementById('al-date').value || todayKey();
+      const durationMin = Math.max(0, Number(document.getElementById('al-duration').value) || 0);
+      const titleInput = document.getElementById('al-title').value.trim();
+      const text = document.getElementById('al-text-input').value.trim();
+      if (!text) {
+        showToast('採点するテキストを入力してください', 'warn');
+        return;
+      }
+      const btn = document.getElementById('al-ai-btn');
+      const status = document.getElementById('al-ai-status');
+      btn.disabled = true;
+      status.classList.remove('hidden');
+      status.textContent = 'AIで採点＆フィードバックを生成しています...';
+      try {
+        const prompt = buildScoringPromptText() + '\n\n【分析対象テキスト】\n' + text;
+        const obj = await callGeminiTextJson(prompt);
+        const lesson = {
+          id: uid('lsn'),
+          date: date,
+          title: titleInput || obj.title || 'テキストAI採点',
+          durationMin: durationMin,
+          source: 'ai-text',
+          score: obj.score !== undefined ? Number(obj.score) : null,
+          cefr: obj.cefr || 'B1',
+          wpm: obj.wpm !== undefined ? Number(obj.wpm) : null,
+          talkRatio: obj.talkRatio !== undefined ? Number(obj.talkRatio) : null,
+          fillerRate: obj.fillerRate !== undefined ? Number(obj.fillerRate) : null,
+          errorRate: obj.errorRate !== undefined ? Number(obj.errorRate) : null,
+          selfCorrection: obj.selfCorrection !== undefined ? Number(obj.selfCorrection) : null,
+          mlu: obj.mlu !== undefined ? Number(obj.mlu) : null,
+          ttr: obj.ttr !== undefined ? Number(obj.ttr) : null,
+          goodPoints: Array.isArray(obj.goodPoints) ? obj.goodPoints : [],
+          improvements: Array.isArray(obj.improvements) ? obj.improvements : [],
+          pronunciationIssues: Array.isArray(obj.pronunciationIssues) ? obj.pronunciationIssues : [],
+          corrections: Array.isArray(obj.corrections) ? obj.corrections : [],
+          note: (obj.note ? obj.note + '\n\n' : '') + '【元テキスト】\n' + text,
+          createdAt: new Date().toISOString()
+        };
+        state.lessons.push(lesson);
+        if (durationMin > 0) addStudySeconds(date, 'conversation', durationMin * 60);
+        else saveState();
+        document.getElementById('al-text-input').value = '';
+        document.getElementById('al-title').value = '';
+        closeModal('modal-add-log');
+        renderHome();
+        showToast('AI採点＆フィードバックを保存しました！');
+        openLessonDetailModal(lesson.id);
+      } catch (e) {
+        status.textContent = e.message || 'AI採点に失敗しました';
+        showToast(e.message || 'AI採点に失敗しました', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 11. Material Studio Modal (Prompt Builder + AI + Batch Import)
+    // ---------------------------------------------------------
+    function openMaterialStudioModal(tab) {
+      document.getElementById('ms-start-date').value = addDaysKey(todayKey(), -6);
+      document.getElementById('ms-end-date').value = todayKey();
+      document.getElementById('ms-analysis-box').classList.add('hidden');
+      document.getElementById('ms-import-result').classList.add('hidden');
+      switchMaterialTab(tab || 'prompt');
+      updateMaterialPromptPreview();
+      openModal('modal-material-studio');
+    }
+
+    function switchMaterialTab(tab) {
+      document.getElementById('ms-panel-prompt').classList.toggle('hidden', tab !== 'prompt');
+      document.getElementById('ms-panel-import').classList.toggle('hidden', tab !== 'import');
+      document.getElementById('ms-tab-prompt').className = tab === 'prompt'
+        ? 'px-4 py-2 rounded-t-xl text-xs font-bold border-b-2 border-indigo-600 text-indigo-700'
+        : 'px-4 py-2 rounded-t-xl text-xs font-bold border-b-2 border-transparent text-slate-500';
+      document.getElementById('ms-tab-import').className = tab === 'import'
+        ? 'px-4 py-2 rounded-t-xl text-xs font-bold border-b-2 border-indigo-600 text-indigo-700'
+        : 'px-4 py-2 rounded-t-xl text-xs font-bold border-b-2 border-transparent text-slate-500';
+    }
+
+    function setMaterialPreset(preset) {
+      materialPreset = preset;
+      document.querySelectorAll('.ms-preset').forEach(function (btn) {
+        const active = btn.getAttribute('data-preset') === preset;
+        btn.className = active
+          ? 'ms-preset py-2 rounded-xl text-xs font-bold border border-indigo-600 bg-indigo-600 text-white'
+          : 'ms-preset py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700';
+      });
+      document.getElementById('ms-custom-dates').classList.toggle('hidden', preset !== 'custom');
+      updateMaterialPromptPreview();
+    }
+
+    function getMaterialDateRange() {
+      const t = todayKey();
+      const mon = getMondayKey(t);
+      if (materialPreset === 'this_week') return { start: mon, end: addDaysKey(mon, 6) };
+      if (materialPreset === 'last_week') return { start: addDaysKey(mon, -7), end: addDaysKey(mon, -1) };
+      if (materialPreset === 'last_7') return { start: addDaysKey(t, -6), end: t };
+      return {
+        start: document.getElementById('ms-start-date').value || addDaysKey(t, -6),
+        end: document.getElementById('ms-end-date').value || t
+      };
+    }
+
+    function buildMaterialPromptData() {
+      const range = getMaterialDateRange();
+      const lessons = state.lessons.filter(function (l) { return l.date >= range.start && l.date <= range.end; });
+      const unmasteredVocab = state.vocab.filter(function (v) { return !v.mastered; });
+      const listenWords = Math.max(80, Number(document.getElementById('ms-listen-words').value) || 200);
+      const compCount = Math.max(3, Number(document.getElementById('ms-comp-count').value) || 10);
+      const compMin = Math.max(5, Number(document.getElementById('ms-comp-min').value) || 10);
+      const compMax = Math.max(compMin + 1, Number(document.getElementById('ms-comp-max').value) || 15);
+
+      const lessonSummaries = lessons.map(function (l) {
+        const corr = (l.corrections || []).map(function (c) { return (c.before || '') + ' => ' + (c.after || ''); }).join(' / ');
+        return '- ' + l.date + ' [' + (l.title || '') + '] Score:' + (l.score != null ? l.score : '-') + ' CEFR:' + (l.cefr || '-') +
+          ' WPM:' + (l.wpm || '-') + ' Filler:' + (l.fillerRate || '-') + '% Err:' + (l.errorRate || '-') + '% MLU:' + (l.mlu || '-') +
+          (l.improvements && l.improvements.length ? '\n  改善点: ' + l.improvements.join('；') : '') +
+          (l.pronunciationIssues && l.pronunciationIssues.length ? '\n  発音課題: ' + l.pronunciationIssues.join('；') : '') +
+          (corr ? '\n  添削: ' + corr : '') +
+          (l.note ? '\n  メモ: ' + l.note.slice(0, 120) : '');
+      }).join('\n');
+
+      const vocabList = unmasteredVocab.map(function (v) { return v.word + '（' + v.meaning + '）'; }).join(', ');
+
+      const prompt = [
+        'あなたはプロフェッショナルなビジネス英語講師です。',
+        '以下の学習期間（' + range.start + ' 〜 ' + range.end + '）のログと課題を分析し、次週の練習用教材を以下のJSON形式のみで出力してください。',
+        '',
+        '【作成ルール】',
+        '1. analysis: この期間の傾向・弱点と今回の教材の狙いを日本語で3〜4文にまとめる。',
+        '2. listeningScripts: 必ず以下の2種類（各 約' + listenWords + '語 / 読み上げ約1分）を作成すること。',
+        '   - 1本目（tag: "学習連動"）: 今週の学習内容・話していたトピック・添削フレーズ・未定着単語を自然に盛り込んだ復習用スクリプト。',
+        '   - 2本目（tag: "初見チャレンジ"）: 学習内容とは全く関係のない別トピックだが、今の弱点克服とワンランク上への引き上げに必要な構文・語彙・リズムを含んだ初見力強化スクリプト。',
+        '3. compositionPack: 瞬間英作文を ' + compCount + ' 問作成すること。英文は必ず1文あたり ' + compMin + '〜' + compMax + ' 語の長さに揃えること。',
+        '',
+        '【出力JSON形式】',
+        '{',
+        '  "analysis": "学習傾向と狙い...",',
+        '  "listeningScripts": [',
+        '    {"title": "タイトル1", "tag": "学習連動", "text": "英語本文...", "translation": "自然な日本語訳..."},',
+        '    {"title": "タイトル2", "tag": "初見チャレンジ", "text": "英語本文...", "translation": "自然な日本語訳..."}',
+        '  ],',
+        '  "compositionPack": {',
+        '    "title": "' + range.end + ' 傾向反映パック",',
+        '    "items": [',
+        '      {"ja": "日本語文", "en": "English sentence (' + compMin + '-' + compMax + ' words)", "note": "文法・表現ポイント"}',
+        '    ]',
+        '  }',
+        '}',
+        '',
+        '【対象期間の学習ログ（' + lessons.length + '件）】',
+        lessonSummaries || '（この期間のレッスン履歴はありません。一般的な中級ビジネス英語からレベルアップする内容にしてください）',
+        '',
+        '【単語帳の未定着単語（' + unmasteredVocab.length + '語）】',
+        vocabList || '（なし）'
+      ].join('\n');
+
+      return { prompt: prompt, range: range, lessonCount: lessons.length, vocabCount: unmasteredVocab.length };
+    }
+
+    function updateMaterialPromptPreview() {
+      const info = buildMaterialPromptData();
+      document.getElementById('ms-summary-badge').textContent = 'レッスン' + info.lessonCount + '件・未定着単語' + info.vocabCount + '語';
+      document.getElementById('ms-prompt-preview').value = info.prompt;
+    }
+
+    function copyMaterialPrompt() {
+      copyText(buildMaterialPromptData().prompt, '教材作成プロンプトをコピーしました');
+    }
+
+    function downloadMaterialPrompt() {
+      const info = buildMaterialPromptData();
+      const blob = new Blob([info.prompt], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'myenglab-prompt-' + info.range.start + '_to_' + info.range.end + '.txt';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      showToast('.txtファイルをダウンロードしました');
+    }
+
+    function applyImportedMaterials(obj) {
+      let addedScripts = 0;
+      let addedPackTitle = null;
+      if (Array.isArray(obj.listeningScripts)) {
+        obj.listeningScripts.forEach(function (s) {
+          if (s && s.text) {
+            state.scripts.unshift({
+              id: uid('scr'),
+              title: s.title || 'AI生成スクリプト',
+              tag: s.tag || '学習連動',
+              text: s.text.trim(),
+              translation: (s.translation || '').trim(),
+              createdAt: new Date().toISOString()
+            });
+            addedScripts++;
+          }
+        });
+      }
+      if (obj.compositionPack && Array.isArray(obj.compositionPack.items) && obj.compositionPack.items.length > 0) {
+        const items = obj.compositionPack.items.filter(function (it) { return it && it.ja && it.en; }).map(function (it) {
+          return { id: uid('ci'), ja: it.ja.trim(), en: it.en.trim(), note: (it.note || '').trim(), mastered: false };
+        });
+        if (items.length > 0) {
+          addedPackTitle = obj.compositionPack.title || (todayKey() + ' 週パック');
+          state.compPacks.unshift({
+            id: uid('pk'),
+            title: addedPackTitle,
+            items: items,
+            rounds: 0,
+            createdAt: new Date().toISOString()
+          });
+        }
+      }
+      saveState();
+      renderHome();
+      if (currentTab === 'listening') renderListeningView();
+      if (currentTab === 'composition') renderCompositionView();
+      return { addedScripts: addedScripts, addedPackTitle: addedPackTitle };
+    }
+
+    function importMaterialsFromJson() {
+      const raw = document.getElementById('ms-import-json').value.trim();
+      if (!raw) {
+        showToast('JSONを貼り付けてください', 'warn');
+        return;
+      }
+      try {
+        const obj = parseJsonLoose(raw);
+        const res = applyImportedMaterials(obj);
+        const box = document.getElementById('ms-import-result');
+        box.classList.remove('hidden');
+        box.innerHTML = '登録完了：リスニング <strong>' + res.addedScripts + '本</strong>' +
+          (res.addedPackTitle ? ' ＋ 瞬間英作文パック「<strong>' + escapeHtml(res.addedPackTitle) + '</strong>」' : '') +
+          (obj.analysis ? '<div class="mt-1.5 text-emerald-900">傾向メモ：' + escapeHtml(obj.analysis) + '</div>' : '');
+        document.getElementById('ms-import-json').value = '';
+        showToast('教材を一括登録しました！');
+      } catch (e) {
+        showToast('JSONの形式が正しくありません', 'error');
+      }
+    }
+
+    async function generateMaterialsWithAI() {
+      const btn = document.getElementById('ms-ai-btn');
+      const box = document.getElementById('ms-analysis-box');
+      btn.disabled = true;
+      const oldText = btn.textContent;
+      btn.textContent = '生成中...';
+      try {
+        const info = buildMaterialPromptData();
+        const obj = await callGeminiTextJson(info.prompt);
+        const res = applyImportedMaterials(obj);
+        box.classList.remove('hidden');
+        box.innerHTML = '<div class="font-extrabold">生成＆一括登録が完了しました！</div>' +
+          '<div>リスニング ' + res.addedScripts + '本' + (res.addedPackTitle ? ' ／ 瞬間英作文「' + escapeHtml(res.addedPackTitle) + '」' : '') + '</div>' +
+          (obj.analysis ? '<div class="pt-1 border-t border-emerald-200 mt-1.5 leading-relaxed">' + escapeHtml(obj.analysis) + '</div>' : '');
+        showToast('教材を自動生成＆一括登録しました！');
+      } catch (e) {
+        showToast(e.message || '教材生成に失敗しました', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = oldText;
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 12. Listening & Shadowing (2-Tier UI + Click Dictionary)
+    // ---------------------------------------------------------
+    function renderListeningView() {
+      const t1 = document.getElementById('listening-tier1');
+      const t2 = document.getElementById('listening-tier2');
+      if (activeScriptId && state.scripts.some(function (s) { return s.id === activeScriptId; })) {
+        t1.classList.add('hidden');
+        t2.classList.remove('hidden');
+        renderActiveListeningScript();
+      } else {
+        activeScriptId = null;
+        t1.classList.remove('hidden');
+        t2.classList.add('hidden');
+        renderListeningList();
+      }
+    }
+
+    function renderListeningList() {
+      const list = document.getElementById('listening-script-list');
+      if (state.scripts.length === 0) {
+        list.innerHTML = '<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">まだスクリプトが登録されていません。<br>「スクリプトを追加」またはホームの「教材プロンプト・一括登録」から追加できます。</div>';
+        return;
+      }
+      list.innerHTML = state.scripts.map(function (s) {
+        const isLast = s.id === state.lastOpenedScriptId;
+        const wc = countWords(s.text);
+        return '<button type="button" data-script-id="' + escapeHtml(s.id) + '" class="bg-white rounded-2xl border ' + (isLast ? 'border-indigo-300 ring-1 ring-indigo-100' : 'border-slate-200/80') + ' hover:border-indigo-300 hover:shadow-md p-5 text-left shadow-sm transition-all flex flex-col gap-2">' +
+          '<div class="flex items-center justify-between gap-2">' +
+            '<div class="flex items-center gap-1.5 flex-wrap">' +
+              '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">' + escapeHtml(s.tag || 'リスニング') + '</span>' +
+              (isLast ? '<span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>学習中</span>' : '') +
+            '</div>' +
+            '<span class="text-[11px] font-semibold text-slate-400">' + wc + ' words</span>' +
+          '</div>' +
+          '<div class="font-bold text-slate-900 text-sm sm:text-base leading-snug">' + escapeHtml(s.title) + '</div>' +
+          '<div class="text-xs text-slate-500 line-clamp-2">' + escapeHtml((s.text || '').slice(0, 120)) + '</div>' +
+        '</button>';
+      }).join('');
+    }
+
+    document.getElementById('listening-script-list').addEventListener('click', function (e) {
+      const btn = e.target.closest('button[data-script-id]');
+      if (!btn) return;
+      openListeningScript(btn.getAttribute('data-script-id'));
+    });
+
+    function openListeningScript(id) {
+      activeScriptId = id;
+      state.lastOpenedScriptId = id;
+      showTranslation = false;
+      saveState();
+      renderListeningView();
+      startLiveTimer('listening', 'listening-live-timer');
+    }
+
+    function backToListeningList() {
+      stopListeningAudio();
+      stopLiveTimer(false);
+      activeScriptId = null;
+      closeDictPopover();
+      renderListeningView();
+    }
+
+    async function renderActiveListeningScript() {
+      const s = state.scripts.find(function (x) { return x.id === activeScriptId; });
+      if (!s) return;
+      document.getElementById('active-script-title').textContent = s.title;
+      document.getElementById('active-script-meta').textContent = countWords(s.text) + ' words ・ ' + (s.tag || 'リスニング');
+      document.getElementById('listening-engine-pill').textContent = state.settings.apiKey ? 'Gemini TTS' : '標準音声';
+      const cached = await getCachedAudio('script_' + s.id);
+      const badge = document.getElementById('listening-cache-badge');
+      badge.textContent = cached ? 'キャッシュ済' : '未生成';
+      badge.className = cached
+        ? 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200'
+        : 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600';
+
+      // Translation box
+      const jaBox = document.getElementById('listening-ja-box');
+      const jaBtn = document.getElementById('btn-toggle-ja');
+      document.getElementById('listening-ja-text').textContent = s.translation || '（日本語訳が未登録です。「編集」から追加できます）';
+      jaBox.classList.toggle('hidden', !showTranslation);
+      jaBtn.textContent = showTranslation ? '日本語訳を隠す' : '日本語訳を表示';
+
+      // Interactive reader tokens
+      const savedSet = new Set(state.vocab.map(function (v) { return String(v.word || '').toLowerCase(); }));
+      const blurred = document.getElementById('chk-blur').checked;
+      const sentences = String(s.text || '').split(/(?<=[.!?])\s+/);
+      const reader = document.getElementById('listening-reader');
+      reader.className = 'text-base sm:text-lg leading-8 text-slate-800 space-y-3 ' + (blurred ? 'blur-text' : '');
+      reader.innerHTML = sentences.map(function (sent, sIdx) {
+        const tokens = sent.split(/(\s+)/).map(function (tok) {
+          if (/^\s+$/.test(tok)) return tok;
+          const clean = tok.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9']+$/g, '');
+          if (!clean || !/[A-Za-z]/.test(clean)) return escapeHtml(tok);
+          const isSaved = savedSet.has(clean.toLowerCase());
+          return '<span class="word-token' + (isSaved ? ' saved-word' : '') + '" data-word="' + escapeHtml(clean) + '" data-sent-idx="' + sIdx + '">' + escapeHtml(tok) + '</span>';
+        }).join('');
+        return '<p class="sentence-block px-2 py-1 transition" data-sent-idx="' + sIdx + '" data-sent-text="' + escapeHtml(sent) + '">' + tokens + '</p>';
+      }).join('');
+    }
+
+    document.getElementById('listening-reader').addEventListener('click', function (e) {
+      const sentP = e.target.closest('p[data-sent-text]');
+      const repeatMode = document.getElementById('chk-sentence-repeat').checked;
+      if (repeatMode && sentP) {
+        document.querySelectorAll('.sentence-block').forEach(function (el) { el.classList.remove('active-sentence'); });
+        sentP.classList.add('active-sentence');
+        const speed = Number(document.getElementById('listening-speed').value) || 1.0;
+        speakWebSpeech(sentP.getAttribute('data-sent-text'), speed);
+        return;
+      }
+      const wEl = e.target.closest('span.word-token');
+      if (wEl) {
+        openDictPopover(wEl.getAttribute('data-word'), wEl);
+      }
+    });
+
+    function toggleScriptBlur(checked) {
+      const reader = document.getElementById('listening-reader');
+      reader.classList.toggle('blur-text', !!checked);
+    }
+
+    function toggleListeningTranslation() {
+      showTranslation = !showTranslation;
+      document.getElementById('listening-ja-box').classList.toggle('hidden', !showTranslation);
+      document.getElementById('btn-toggle-ja').textContent = showTranslation ? '日本語訳を隠す' : '日本語訳を表示';
+    }
+
+    function updateSpeedLabel(val) {
+      document.getElementById('listening-speed-label').textContent = Number(val).toFixed(1) + 'x';
+      if (currentAudioObj) currentAudioObj.playbackRate = Number(val);
+    }
+
+    async function togglePlayListening() {
+      const s = state.scripts.find(function (x) { return x.id === activeScriptId; });
+      if (!s) return;
+      if (isListeningPlaying) {
+        stopListeningAudio();
+        return;
+      }
+      isListeningPlaying = true;
+      document.getElementById('label-play-btn').textContent = '再生中...';
+      const speed = Number(document.getElementById('listening-speed').value) || 1.0;
+      const playOnce = async function () {
+        await playTextWithCache('script_' + s.id, s.text, speed, function () {
+          if (isListeningPlaying && document.getElementById('chk-loop').checked) {
+            playOnce();
+          } else {
+            isListeningPlaying = false;
+            document.getElementById('label-play-btn').textContent = '再生';
+          }
+        });
+        renderActiveListeningScript();
+      };
+      playOnce();
+    }
+
+    function stopListeningAudio() {
+      isListeningPlaying = false;
+      stopAllAudio();
+      const lbl = document.getElementById('label-play-btn');
+      if (lbl) lbl.textContent = '再生';
+    }
+
+    function openScriptModal(scriptObj) {
+      editingScriptId = scriptObj ? scriptObj.id : null;
+      document.getElementById('sc-modal-title').textContent = scriptObj ? 'スクリプトを編集' : 'スクリプトを追加';
+      document.getElementById('sc-json-quick').value = '';
+      document.getElementById('sc-title').value = scriptObj ? (scriptObj.title || '') : '';
+      document.getElementById('sc-tag').value = scriptObj ? (scriptObj.tag || '学習連動') : '学習連動';
+      document.getElementById('sc-text').value = scriptObj ? (scriptObj.text || '') : '';
+      document.getElementById('sc-ja').value = scriptObj ? (scriptObj.translation || '') : '';
+      openModal('modal-script');
+    }
+
+    function openEditActiveScript() {
+      const s = state.scripts.find(function (x) { return x.id === activeScriptId; });
+      if (s) openScriptModal(s);
+    }
+
+    function applyQuickScriptJson() {
+      const raw = document.getElementById('sc-json-quick').value.trim();
+      if (!raw) return;
+      try {
+        const obj = parseJsonLoose(raw);
+        if (obj.title) document.getElementById('sc-title').value = obj.title;
+        if (obj.tag) document.getElementById('sc-tag').value = obj.tag;
+        if (obj.text) document.getElementById('sc-text').value = obj.text;
+        if (obj.translation || obj.ja) document.getElementById('sc-ja').value = obj.translation || obj.ja;
+        showToast('JSONの内容を反映しました');
+      } catch (e) {
+        showToast('JSONの形式が正しくありません', 'error');
+      }
+    }
+
+    function saveListeningScript() {
+      const title = document.getElementById('sc-title').value.trim();
+      const tag = document.getElementById('sc-tag').value;
+      const text = document.getElementById('sc-text').value.trim();
+      const translation = document.getElementById('sc-ja').value.trim();
+      if (!title || !text) {
+        showToast('タイトルと英語本文を入力してください', 'warn');
+        return;
+      }
+      if (editingScriptId) {
+        const idx = state.scripts.findIndex(function (x) { return x.id === editingScriptId; });
+        if (idx >= 0) {
+          state.scripts[idx] = Object.assign(state.scripts[idx], { title: title, tag: tag, text: text, translation: translation });
+        }
+        showToast('スクリプトを更新しました');
+      } else {
+        state.scripts.unshift({ id: uid('scr'), title: title, tag: tag, text: text, translation: translation, createdAt: new Date().toISOString() });
+        showToast('スクリプトを追加しました');
+      }
+      saveState();
+      closeModal('modal-script');
+      renderListeningView();
+      renderHome();
+    }
+
+    function deleteActiveScript() {
+      if (!activeScriptId) return;
+      if (!confirm('このスクリプトを削除しますか？')) return;
+      stopListeningAudio();
+      stopLiveTimer(false);
+      state.scripts = state.scripts.filter(function (s) { return s.id !== activeScriptId; });
+      if (state.lastOpenedScriptId === activeScriptId) state.lastOpenedScriptId = null;
+      activeScriptId = null;
+      saveState();
+      renderListeningView();
+      renderHome();
+      showToast('スクリプトを削除しました');
+    }
+
+    // Dictionary Popover
+    async function openDictPopover(word, anchorEl) {
+      const pop = document.getElementById('dict-popover');
+      const rect = anchorEl.getBoundingClientRect();
+      const left = Math.min(window.innerWidth - 300, Math.max(12, rect.left));
+      const top = rect.bottom + 180 > window.innerHeight ? Math.max(12, rect.top - 170) : rect.bottom + 8;
+      pop.style.left = left + 'px';
+      pop.style.top = top + 'px';
+      pop.classList.remove('hidden');
+
+      dictActiveWord = word;
+      document.getElementById('dict-word').textContent = word;
+      document.getElementById('dict-pos').textContent = '...';
+      document.getElementById('dict-source').textContent = '';
+      document.getElementById('dict-meaning').textContent = '調べています...';
+      document.getElementById('dict-example').textContent = '';
+
+      const existing = state.vocab.find(function (v) { return v.word.toLowerCase() === word.toLowerCase(); });
+      const saveBtn = document.getElementById('dict-save-btn');
+      saveBtn.textContent = existing ? '保存済み ✓' : '＋ 単語帳に保存';
+      saveBtn.disabled = !!existing;
+
+      const key = word.toLowerCase();
+      if (BUILTIN_DICT[key]) {
+        dictActiveData = Object.assign({ word: word }, BUILTIN_DICT[key]);
+        fillDictPopover(dictActiveData, '内蔵辞書');
+        return;
+      }
+      if (state.settings.apiKey) {
+        try {
+          const obj = await callGeminiTextJson('英単語「' + word + '」について、ビジネス英語文脈の意味を次のJSON形式のみで返してください: {"pos":"品詞","meaning":"簡潔な日本語訳","example":"短い英語例文"}');
+          dictActiveData = { word: word, pos: obj.pos || '語句', meaning: obj.meaning || '意味取得なし', example: obj.example || '' };
+          fillDictPopover(dictActiveData, 'Gemini AI辞書');
+        } catch (e) {
+          dictActiveData = { word: word, pos: '語句', meaning: '辞書取得に失敗しました', example: '' };
+          fillDictPopover(dictActiveData, 'エラー');
+        }
+      } else {
+        dictActiveData = { word: word, pos: '語句', meaning: '設定からAPIキーを登録するとAI辞書が使えます', example: '' };
+        fillDictPopover(dictActiveData, '未接続');
+      }
+    }
+
+    function fillDictPopover(d, src) {
+      document.getElementById('dict-pos').textContent = d.pos || '語句';
+      document.getElementById('dict-source').textContent = src || '';
+      document.getElementById('dict-meaning').textContent = d.meaning || '';
+      document.getElementById('dict-example').textContent = d.example || '';
+    }
+
+    function closeDictPopover() {
+      document.getElementById('dict-popover').classList.add('hidden');
+    }
+
+    function speakDictWord() {
+      if (dictActiveWord) speakWebSpeech(dictActiveWord, 0.95);
+    }
+
+    function saveDictWordToVocab() {
+      if (!dictActiveData) return;
+      const exists = state.vocab.some(function (v) { return v.word.toLowerCase() === dictActiveData.word.toLowerCase(); });
+      if (exists) return;
+      state.vocab.unshift({
+        id: uid('vb'),
+        word: dictActiveData.word,
+        pos: dictActiveData.pos || '語句',
+        meaning: dictActiveData.meaning || '',
+        example: dictActiveData.example || '',
+        mastered: false,
+        createdAt: new Date().toISOString()
+      });
+      saveState();
+      updateHeaderBadges();
+      document.getElementById('dict-save-btn').textContent = '保存済み ✓';
+      document.getElementById('dict-save-btn').disabled = true;
+      renderActiveListeningScript();
+      showToast('「' + dictActiveData.word + '」を単語帳に保存しました');
+    }
+
+    // ---------------------------------------------------------
+    // 13. Instant Composition (2-Tier UI, 2-Step Flashcard, Default 日→英)
+    // ---------------------------------------------------------
+    function renderCompositionView() {
+      const t1 = document.getElementById('comp-tier1');
+      const t2 = document.getElementById('comp-tier2');
+      if (compSession) {
+        t1.classList.add('hidden');
+        t2.classList.remove('hidden');
+        renderCompFlashcard();
+      } else {
+        t1.classList.remove('hidden');
+        t2.classList.add('hidden');
+        renderCompPackList();
+      }
+    }
+
+    function renderCompPackList() {
+      const list = document.getElementById('comp-pack-list');
+      if (state.compPacks.length === 0) {
+        list.innerHTML = '<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">まだ週パックがありません。<br>「新しい週パックを追加」または「教材プロンプト・一括登録」から追加できます。</div>';
+        return;
+      }
+      list.innerHTML = state.compPacks.map(function (p) {
+        const total = (p.items || []).length;
+        const mastered = (p.items || []).filter(function (i) { return i.mastered; }).length;
+        const pct = total > 0 ? Math.round((mastered / total) * 100) : 0;
+        return '<div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-3">' +
+          '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">' +
+            '<div class="min-w-0">' +
+              '<div class="font-extrabold text-slate-900 text-base truncate">' + escapeHtml(p.title) + '</div>' +
+              '<div class="text-xs text-slate-500 mt-0.5">全' + total + '問 ・ 完了 ' + (p.rounds || 0) + '周 ・ 定着 ' + mastered + '/' + total + '</div>' +
+            '</div>' +
+            '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
+              '<button type="button" onclick="batchDownloadPackAudio(\'' + escapeHtml(p.id) + '\')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">音声一括保存</button>' +
+              '<button type="button" onclick="startCompPack(\'' + escapeHtml(p.id) + '\')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">練習をはじめる</button>' +
+              '<button type="button" onclick="deleteCompPack(\'' + escapeHtml(p.id) + '\')" class="px-2.5 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold">削除</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-indigo-600 rounded-full transition-all" style="width:' + pct + '%"></div></div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function openAddPackModal() {
+      document.getElementById('ap-title').value = '';
+      document.getElementById('ap-input').value = '';
+      openModal('modal-add-pack');
+    }
+
+    function saveCompositionPack() {
+      const titleInput = document.getElementById('ap-title').value.trim();
+      const raw = document.getElementById('ap-input').value.trim();
+      if (!raw) {
+        showToast('問題データを入力してください', 'warn');
+        return;
+      }
+      let title = titleInput || (todayKey() + ' 週パック');
+      let items = [];
+      try {
+        const obj = parseJsonLoose(raw);
+        if (obj.title && !titleInput) title = obj.title;
+        const arr = Array.isArray(obj) ? obj : (obj.items || []);
+        items = arr.filter(function (x) { return x && x.ja && x.en; }).map(function (x) {
+          return { id: uid('ci'), ja: x.ja.trim(), en: x.en.trim(), note: (x.note || '').trim(), mastered: false };
+        });
+      } catch (e) {
+        raw.split(/\r?\n/).forEach(function (line) {
+          const parts = line.split('|').map(function (s) { return s.trim(); });
+          if (parts.length >= 2 && parts[0] && parts[1]) {
+            items.push({ id: uid('ci'), ja: parts[0], en: parts[1], note: parts[2] || '', mastered: false });
+          }
+        });
+      }
+      if (items.length === 0) {
+        showToast('有効な問題が見つかりませんでした', 'error');
+        return;
+      }
+      state.compPacks.unshift({ id: uid('pk'), title: title, items: items, rounds: 0, createdAt: new Date().toISOString() });
+      saveState();
+      closeModal('modal-add-pack');
+      renderCompositionView();
+      renderHome();
+      showToast('「' + title + '」を追加しました（' + items.length + '問）');
+    }
+
+    function deleteCompPack(id) {
+      if (!confirm('この週パックを削除しますか？')) return;
+      state.compPacks = state.compPacks.filter(function (p) { return p.id !== id; });
+      saveState();
+      renderCompositionView();
+      renderHome();
+      showToast('パックを削除しました');
+    }
+
+    async function batchDownloadPackAudio(packId) {
+      if (!state.settings.apiKey) {
+        showToast('Gemini APIキーを「設定」で登録してください', 'warn');
+        return;
+      }
+      const p = state.compPacks.find(function (x) { return x.id === packId; });
+      if (!p) return;
+      showToast('音声を一括生成中（0/' + p.items.length + '）...');
+      let done = 0;
+      for (const it of p.items) {
+        const key = 'comp_' + it.id;
+        const exists = await getCachedAudio(key);
+        if (!exists) {
+          try {
+            const blob = await fetchGeminiTtsBlob(it.en);
+            await setCachedAudio(key, blob);
+          } catch (e) {
+            console.warn('batch audio error', e);
+          }
+        }
+        done++;
+      }
+      showToast('音声一括保存が完了しました（' + done + '問）');
+    }
+
+    function startCompPack(packId) {
+      const p = state.compPacks.find(function (x) { return x.id === packId; });
+      if (!p || !p.items || p.items.length === 0) return;
+      compSession = {
+        packId: packId,
+        pos: 0,
+        stage: 1,
+        completed: false
+      };
+      document.getElementById('comp-complete-screen').classList.add('hidden');
+      document.getElementById('comp-card').classList.remove('hidden');
+      renderCompositionView();
+      startLiveTimer('composition', 'comp-live-timer');
+    }
+
+    function restartCurrentPack() {
+      if (!compSession) return;
+      compSession.pos = 0;
+      compSession.stage = 1;
+      compSession.completed = false;
+      document.getElementById('comp-complete-screen').classList.add('hidden');
+      document.getElementById('comp-card').classList.remove('hidden');
+      renderCompFlashcard();
+    }
+
+    function exitCompTraining(alreadyDone) {
+      stopAllAudio();
+      stopLiveTimer(false);
+      compSession = null;
+      renderCompositionView();
+      renderHome();
+    }
+
+    function toggleCompDirection() {
+      compDirection = compDirection === 'ja-en' ? 'en-ja' : 'ja-en';
+      document.getElementById('comp-dir-btn').textContent = compDirection === 'ja-en' ? '日→英（瞬間英作文）' : '英→日（確認モード）';
+      if (compSession && !compSession.completed) {
+        compSession.stage = 1;
+        renderCompFlashcard();
+      }
+    }
+
+    function renderCompFlashcard() {
+      if (!compSession) return;
+      const p = state.compPacks.find(function (x) { return x.id === compSession.packId; });
+      if (!p) return;
+      const total = p.items.length;
+      const remaining = p.items.filter(function (i) { return !i.mastered; }).length;
+      document.getElementById('comp-train-title').textContent = p.title;
+      document.getElementById('comp-train-round').textContent = '現在 ' + ((p.rounds || 0) + 1) + '周目';
+      document.getElementById('comp-train-remaining').textContent = '残り未定着：' + remaining + '問';
+      document.getElementById('comp-dir-btn').textContent = compDirection === 'ja-en' ? '日→英（瞬間英作文）' : '英→日（確認モード）';
+
+      if (compSession.completed) {
+        document.getElementById('comp-card').classList.add('hidden');
+        document.getElementById('comp-action-row').classList.add('hidden');
+        document.getElementById('comp-complete-screen').classList.remove('hidden');
+        document.getElementById('comp-train-index').textContent = total + ' / ' + total + '問目';
+        document.getElementById('comp-train-progress').style.width = '100%';
+        document.getElementById('comp-complete-desc').textContent = '累計 ' + p.rounds + '周完了！現在、定着 ' + (total - remaining) + ' / ' + total + ' 問です。';
+        return;
+      }
+
+      const item = p.items[compSession.pos];
+      document.getElementById('comp-train-index').textContent = (compSession.pos + 1) + ' / ' + total + '問目';
+      document.getElementById('comp-train-progress').style.width = Math.round(((compSession.pos + 1) / total) * 100) + '%';
+      document.getElementById('comp-stage-badge').textContent = 'STEP ' + compSession.stage + ' / 2';
+
+      const s1 = document.getElementById('comp-card-stage1');
+      const s2 = document.getElementById('comp-card-stage2');
+      const hint = document.getElementById('comp-tap-hint');
+      const actRow = document.getElementById('comp-action-row');
+
+      if (compDirection === 'ja-en') {
+        s1.innerHTML = '<div class="text-xs font-bold text-slate-400 mb-2">日本語</div><div class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug">' + escapeHtml(item.ja) + '</div>';
+        s2.innerHTML = '<div class="text-xs font-bold text-indigo-500 mb-2">英語（模範解答）</div><div class="text-xl sm:text-2xl font-extrabold text-indigo-700 leading-snug">' + escapeHtml(item.en) + '</div>' +
+          (item.note ? '<div class="mt-3 text-xs font-semibold text-slate-500 bg-slate-50 inline-block px-3 py-1.5 rounded-xl border border-slate-100">ポイント：' + escapeHtml(item.note) + '</div>' : '');
+      } else {
+        s1.innerHTML = '<div class="text-xs font-bold text-slate-400 mb-2">英語</div><div class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug">' + escapeHtml(item.en) + '</div>';
+        s2.innerHTML = '<div class="text-xs font-bold text-indigo-500 mb-2">日本語訳</div><div class="text-xl sm:text-2xl font-extrabold text-indigo-700 leading-snug">' + escapeHtml(item.ja) + '</div>' +
+          (item.note ? '<div class="mt-3 text-xs font-semibold text-slate-500 bg-slate-50 inline-block px-3 py-1.5 rounded-xl border border-slate-100">ポイント：' + escapeHtml(item.note) + '</div>' : '');
+      }
+
+      if (compSession.stage === 1) {
+        s2.classList.add('hidden');
+        hint.classList.remove('hidden');
+        actRow.classList.add('hidden');
+      } else {
+        s2.classList.remove('hidden');
+        hint.classList.add('hidden');
+        actRow.classList.remove('hidden');
+      }
+    }
+
+    function advanceCompCardStage() {
+      if (!compSession || compSession.completed) return;
+      if (compSession.stage === 1) {
+        compSession.stage = 2;
+        renderCompFlashcard();
+      }
+    }
+
+    function markCompAnswer(isMastered) {
+      if (!compSession || compSession.completed) return;
+      const p = state.compPacks.find(function (x) { return x.id === compSession.packId; });
+      if (!p) return;
+      p.items[compSession.pos].mastered = !!isMastered;
+      if (compSession.pos + 1 >= p.items.length) {
+        p.rounds = (p.rounds || 0) + 1;
+        compSession.completed = true;
+      } else {
+        compSession.pos++;
+        compSession.stage = 1;
+      }
+      saveState();
+      renderCompFlashcard();
+    }
+
+    function playCurrentCompAudio() {
+      if (!compSession || compSession.completed) return;
+      const p = state.compPacks.find(function (x) { return x.id === compSession.packId; });
+      if (!p) return;
+      const item = p.items[compSession.pos];
+      playTextWithCache('comp_' + item.id, item.en, 1.0);
+    }
+
+    // ---------------------------------------------------------
+    // 14. Vocabulary Deck
+    // ---------------------------------------------------------
+    function toggleVocabMode(mode) {
+      vocabMode = mode === 'flash' ? 'flash' : 'list';
+      document.getElementById('vocab-tab-list').className = vocabMode === 'list' ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white' : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700';
+      document.getElementById('vocab-tab-flash').className = vocabMode === 'flash' ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white' : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700';
+      renderVocabView();
+    }
+
+    function renderVocabView() {
+      updateHeaderBadges();
+      document.getElementById('vocab-list-view').classList.toggle('hidden', vocabMode !== 'list');
+      document.getElementById('vocab-flash-view').classList.toggle('hidden', vocabMode !== 'flash');
+
+      if (vocabMode === 'list') {
+        const empty = document.getElementById('vocab-empty');
+        const grid = document.getElementById('vocab-grid');
+        if (state.vocab.length === 0) {
+          empty.classList.remove('hidden');
+          grid.innerHTML = '';
+          return;
+        }
+        empty.classList.add('hidden');
+        grid.innerHTML = state.vocab.map(function (v) {
+          return '<div class="bg-white rounded-2xl border ' + (v.mastered ? 'border-emerald-200' : 'border-slate-200/80') + ' p-4 shadow-sm space-y-2">' +
+            '<div class="flex items-start justify-between gap-2">' +
+              '<div><div class="font-extrabold text-slate-900 text-base">' + escapeHtml(v.word) + '</div>' +
+              '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700">' + escapeHtml(v.pos || '語句') + '</span></div>' +
+              '<div class="flex gap-1">' +
+                '<button type="button" onclick="speakVocabById(\'' + escapeHtml(v.id) + '\')" class="px-2 py-1 rounded-lg bg-slate-100 text-xs">🔊</button>' +
+                '<button type="button" onclick="deleteVocabItem(\'' + escapeHtml(v.id) + '\')" class="px-2 py-1 rounded-lg text-rose-500 hover:bg-rose-50 text-xs font-bold">✕</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="text-sm font-bold text-slate-800">' + escapeHtml(v.meaning) + '</div>' +
+            (v.example ? '<div class="text-xs text-slate-500 italic">' + escapeHtml(v.example) + '</div>' : '') +
+            '<div class="pt-1"><button type="button" onclick="toggleVocabMastered(\'' + escapeHtml(v.id) + '\')" class="text-[11px] font-bold px-2.5 py-1 rounded-full ' + (v.mastered ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-50 text-amber-700 border border-amber-200') + '">' + (v.mastered ? '定着済み ✓' : '未定着') + '</button></div>' +
+          '</div>';
+        }).join('');
+      } else {
+        if (state.vocab.length === 0) {
+          document.getElementById('vocab-flash-word').textContent = '単語がありません';
+          document.getElementById('vocab-flash-pos').textContent = '';
+          document.getElementById('vocab-flash-counter').textContent = '0 / 0';
+          return;
+        }
+        if (vocabFlashIdx >= state.vocab.length) vocabFlashIdx = 0;
+        const v = state.vocab[vocabFlashIdx];
+        document.getElementById('vocab-flash-counter').textContent = (vocabFlashIdx + 1) + ' / ' + state.vocab.length;
+        document.getElementById('vocab-flash-mastered').textContent = '定着 ' + state.vocab.filter(function (x) { return x.mastered; }).length;
+        document.getElementById('vocab-flash-word').textContent = v.word;
+        document.getElementById('vocab-flash-pos').textContent = v.pos || '語句';
+        document.getElementById('vocab-flash-meaning').textContent = v.meaning;
+        document.getElementById('vocab-flash-example').textContent = v.example || '';
+        document.getElementById('vocab-flash-back').classList.toggle('hidden', !vocabFlashFlipped);
+        document.getElementById('vocab-flash-hint').classList.toggle('hidden', vocabFlashFlipped);
+      }
+    }
+
+    function speakVocabById(id) {
+      const v = state.vocab.find(function (x) { return x.id === id; });
+      if (v) speakWebSpeech(v.word, 0.95);
+    }
+    function speakCurrentVocab() {
+      if (state.vocab[vocabFlashIdx]) speakWebSpeech(state.vocab[vocabFlashIdx].word, 0.95);
+    }
+    function flipVocabCard() {
+      vocabFlashFlipped = !vocabFlashFlipped;
+      renderVocabView();
+    }
+    function markVocabAnswer(isMastered) {
+      if (!state.vocab[vocabFlashIdx]) return;
+      state.vocab[vocabFlashIdx].mastered = !!isMastered;
+      vocabFlashIdx = (vocabFlashIdx + 1) % state.vocab.length;
+      vocabFlashFlipped = false;
+      saveState();
+      renderVocabView();
+    }
+    function toggleVocabMastered(id) {
+      const v = state.vocab.find(function (x) { return x.id === id; });
+      if (!v) return;
+      v.mastered = !v.mastered;
+      saveState();
+      renderVocabView();
+    }
+    function deleteVocabItem(id) {
+      state.vocab = state.vocab.filter(function (x) { return x.id !== id; });
+      saveState();
+      renderVocabView();
+    }
+
+    // ---------------------------------------------------------
+    // 15. Settings & Manual Backup / Restore (iCloud Drive / Files)
+    // ---------------------------------------------------------
+    let pwaIconPreviewDataUrl = null;
+
+    function traceRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function generateAppIconDataUrl(size, rounded) {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return null;
+
+        const s = size / 180;
+        ctx.save();
+        if (rounded) {
+          traceRoundRect(ctx, 0, 0, size, size, 40 * s);
+          ctx.clip();
+        }
+
+        const grad = ctx.createLinearGradient(0, 0, size, size);
+        grad.addColorStop(0, '#6366f1');
+        grad.addColorStop(1, '#4338ca');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, size, size);
+
+        ctx.beginPath();
+        ctx.arc(90 * s, 84 * s, 56 * s, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.lineWidth = 6.5 * s;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(90 * s, 74 * s, 53 * s, -0.36, 0.36);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(90 * s, 74 * s, 53 * s, Math.PI - 0.36, Math.PI + 0.36);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#ffffff';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+        ctx.lineWidth = 10.5 * s;
+        traceRoundRect(ctx, 70 * s, 38 * s, 40 * s, 66 * s, 20 * s);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(90 * s, 84 * s, 37 * s, 0, Math.PI, false);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(90 * s, 121 * s);
+        ctx.lineTo(90 * s, 144 * s);
+        ctx.moveTo(68 * s, 144 * s);
+        ctx.lineTo(112 * s, 144 * s);
+        ctx.stroke();
+
+        ctx.restore();
+        return canvas.toDataURL('image/png');
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function isStandaloneMode() {
+      try {
+        return (window.navigator && window.navigator.standalone === true) ||
+          (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function updatePwaStatusUI() {
+      const badge = document.getElementById('pwa-mode-badge');
+      const desc = document.getElementById('pwa-mode-desc');
+      const preview = document.getElementById('pwa-icon-preview');
+      const shareHint = document.getElementById('pwa-share-hint');
+      const guideSteps = document.getElementById('pwa-guide-steps');
+      if (!badge || !desc) return;
+
+      if (preview && pwaIconPreviewDataUrl) {
+        preview.src = pwaIconPreviewDataUrl;
+      }
+
+      const standalone = isStandaloneMode();
+      if (standalone) {
+        badge.textContent = '全画面アプリ起動中 ✓';
+        badge.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0';
+        desc.textContent = 'アドレスバーのない全画面アプリとして起動中です。';
+        if (guideSteps) guideSteps.classList.add('hidden');
+      } else {
+        badge.textContent = 'ブラウザ表示中';
+        badge.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200 shrink-0';
+        desc.textContent = 'Safariの共有ボタンから「ホーム画面に追加」すると、全画面アプリ＆専用アイコンで起動できます。';
+        if (guideSteps) guideSteps.classList.remove('hidden');
+      }
+
+      if (shareHint) {
+        const ua = navigator.userAgent || '';
+        const isIpad = /iPad/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+        const posText = isIpad ? 'Safari右上' : 'Safari下部（iPadは右上）';
+        shareHint.innerHTML = '2. ' + posText + ' の <strong>共有ボタン（四角から上矢印）</strong> → <strong>「ホーム画面に追加」</strong> → <strong>「追加」</strong>';
+      }
+    }
+
+    function initPwaAppMode() {
+      try {
+        const icon180Opaque = generateAppIconDataUrl(180, false);
+        const icon64Rounded = generateAppIconDataUrl(64, true);
+        const icon192Rounded = generateAppIconDataUrl(192, true);
+        const icon512Rounded = generateAppIconDataUrl(512, true);
+        const icon512Maskable = generateAppIconDataUrl(512, false);
+
+        if (icon180Opaque) {
+          const touchLink = document.getElementById('apple-touch-icon-link');
+          if (touchLink) touchLink.setAttribute('href', icon180Opaque);
+          pwaIconPreviewDataUrl = icon192Rounded || icon180Opaque;
+        }
+        if (icon64Rounded) {
+          const favLink = document.getElementById('favicon-link');
+          if (favLink) {
+            favLink.setAttribute('type', 'image/png');
+            favLink.setAttribute('href', icon64Rounded);
+          }
+        }
+
+        if (/^https?:/i.test(window.location.protocol) && icon192Rounded && icon512Rounded) {
+          const baseUrl = window.location.href.split('#')[0];
+          const scopeUrl = baseUrl.split('?')[0].replace(/[^/]*$/, '');
+          const manifest = {
+            name: 'MyEngLab',
+            short_name: 'MyEngLab',
+            description: '自分専用のビジネス英語学習ラボ',
+            start_url: baseUrl,
+            scope: scopeUrl,
+            display: 'standalone',
+            orientation: 'any',
+            background_color: '#f8fafc',
+            theme_color: '#4f46e5',
+            icons: [
+              { src: icon192Rounded, sizes: '192x192', type: 'image/png', purpose: 'any' },
+              { src: icon512Rounded, sizes: '512x512', type: 'image/png', purpose: 'any' },
+              { src: icon512Maskable || icon512Rounded, sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+            ]
+          };
+          const manifestLink = document.getElementById('pwa-manifest-link');
+          if (manifestLink) {
+            manifestLink.setAttribute('href', 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest)));
+          }
+        }
+
+        if (window.matchMedia) {
+          const mq = window.matchMedia('(display-mode: standalone)');
+          if (mq && typeof mq.addEventListener === 'function') {
+            mq.addEventListener('change', updatePwaStatusUI);
+          }
+        }
+        updatePwaStatusUI();
+      } catch (e) {
+        console.warn('initPwaAppMode warning', e);
+      }
+    }
+
+    function openSettingsModal() {
+      document.getElementById('set-api-key').value = state.settings.apiKey || '';
+      document.getElementById('set-tts-voice').value = state.settings.ttsVoice || 'Kore';
+      document.getElementById('set-text-model').value = state.settings.textModel || 'gemini-2.5-flash';
+      document.getElementById('set-api-status').textContent = (state.settings.apiKey || '').trim()
+        ? 'APIキー登録済み（Gemini音声・AI採点・教材生成が有効）'
+        : '未設定（標準音声で動作します）';
+      document.getElementById('backup-include-key').checked = false;
+      document.getElementById('backup-restore-confirm-area').classList.add('hidden');
+      pendingRestorePayload = null;
+      renderBackupSummary();
+      updatePwaStatusUI();
+      openModal('modal-settings');
+    }
+
+    function renderBackupSummary() {
+      const days = Object.keys(state.studyTimeSecByDay).length;
+      const summary = document.getElementById('backup-summary');
+      summary.textContent = '現在のデータ：レッスン ' + state.lessons.length + '件 ／ リスニング ' + state.scripts.length +
+        '本 ／ 瞬間英作文 ' + state.compPacks.length + 'パック ／ 単語 ' + state.vocab.length + '語 ／ 学習時間 ' + days + '日分';
+      document.getElementById('backup-last-at').textContent = '最終：' + formatTimestamp(state.lastBackupAt);
+
+      const shareBtn = document.getElementById('backup-share-btn');
+      const canFileShare = typeof navigator.share === 'function' && typeof File === 'function';
+      shareBtn.classList.toggle('opacity-60', !canFileShare);
+    }
+
+    function toggleApiKeyVisibility() {
+      const inp = document.getElementById('set-api-key');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    function saveSettings() {
+      state.settings.apiKey = document.getElementById('set-api-key').value.trim();
+      state.settings.ttsVoice = document.getElementById('set-tts-voice').value;
+      state.settings.textModel = document.getElementById('set-text-model').value;
+      saveState();
+      updateHeaderBadges();
+      document.getElementById('set-api-status').textContent = state.settings.apiKey
+        ? 'APIキー登録済み（Gemini音声・AI採点・教材生成が有効）'
+        : '未設定（標準音声で動作します）';
+      showToast('API設定を保存しました');
+    }
+
+    function buildBackupPayload() {
+      const includeKey = document.getElementById('backup-include-key').checked;
+      const clonedSettings = {
+        ttsVoice: state.settings.ttsVoice || 'Kore',
+        textModel: state.settings.textModel || 'gemini-2.5-flash'
+      };
+      if (includeKey && state.settings.apiKey) {
+        clonedSettings.apiKey = state.settings.apiKey;
+      }
+      return {
+        app: 'MyEngLab',
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        includesApiKey: !!(includeKey && state.settings.apiKey),
+        data: {
+          lessons: state.lessons,
+          scripts: state.scripts,
+          lastOpenedScriptId: state.lastOpenedScriptId,
+          compPacks: state.compPacks,
+          vocab: state.vocab,
+          studyTimeSecByDay: state.studyTimeSecByDay,
+          manualTimeLogs: state.manualTimeLogs,
+          settings: clonedSettings
+        }
+      };
+    }
+
+    function makeBackupFilename() {
+      return 'myenglab-backup-' + todayKey() + '.json';
+    }
+
+    function markBackupDone() {
+      state.lastBackupAt = new Date().toISOString();
+      saveState();
+      renderBackupSummary();
+    }
+
+    function exportBackupJson() {
+      const payload = buildBackupPayload();
+      const jsonStr = JSON.stringify(payload, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = makeBackupFilename();
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+      markBackupDone();
+      showToast('バックアップJSONを保存しました（iCloud Drive等で保管できます）');
+    }
+
+    async function shareBackupJson() {
+      const payload = buildBackupPayload();
+      const jsonStr = JSON.stringify(payload, null, 2);
+      const filename = makeBackupFilename();
+      try {
+        if (typeof File === 'function' && typeof navigator.share === 'function') {
+          const file = new File([jsonStr], filename, { type: 'application/json' });
+          if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              files: [file],
+              title: 'MyEngLab バックアップ',
+              text: '「ファイルに保存」から iCloud Drive に保存できます'
+            });
+            markBackupDone();
+            showToast('バックアップを共有しました！');
+            return;
+          }
+        }
+        exportBackupJson();
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+        exportBackupJson();
+      }
+    }
+
+    function handleBackupFileSelect(event) {
+      const input = event.target;
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function () {
+        try {
+          const raw = JSON.parse(String(reader.result || ''));
+          const dataObj = (raw && raw.data && typeof raw.data === 'object') ? raw.data : raw;
+          const valid = dataObj && (
+            Array.isArray(dataObj.lessons) ||
+            Array.isArray(dataObj.scripts) ||
+            Array.isArray(dataObj.compPacks) ||
+            Array.isArray(dataObj.vocab)
+          );
+          if (!valid) {
+            showToast('MyEngLab のバックアップファイルではないようです', 'error');
+            return;
+          }
+          pendingRestorePayload = {
+            exportedAt: raw.exportedAt || null,
+            includesApiKey: !!(raw.includesApiKey && dataObj.settings && dataObj.settings.apiKey),
+            data: dataObj
+          };
+          const days = dataObj.studyTimeSecByDay ? Object.keys(dataObj.studyTimeSecByDay).length : 0;
+          document.getElementById('backup-restore-preview').innerHTML =
+            '<div>ファイル：<strong>' + escapeHtml(file.name) + '</strong></div>' +
+            '<div>作成日時：' + escapeHtml(formatTimestamp(pendingRestorePayload.exportedAt)) + '</div>' +
+            '<div>内容：レッスン ' + ((dataObj.lessons || []).length) + '件 ／ リスニング ' + ((dataObj.scripts || []).length) +
+              '本 ／ 瞬間英作文 ' + ((dataObj.compPacks || []).length) + 'パック ／ 単語 ' + ((dataObj.vocab || []).length) +
+              '語 ／ 学習時間 ' + days + '日分</div>' +
+            '<div>APIキー：' + (pendingRestorePayload.includesApiKey ? '含まれている（上書き）' : '含まれていない（現在のキーを保持）') + '</div>';
+          document.getElementById('backup-restore-confirm-area').classList.remove('hidden');
+        } catch (e) {
+          showToast('JSONファイルの読み込みに失敗しました', 'error');
+        } finally {
+          input.value = '';
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    function cancelBackupRestore() {
+      pendingRestorePayload = null;
+      document.getElementById('backup-restore-confirm-area').classList.add('hidden');
+    }
+
+    function confirmBackupRestore() {
+      if (!pendingRestorePayload) return;
+      const existingApiKey = state.settings.apiKey || '';
+      const imported = mergeWithDefault(pendingRestorePayload.data);
+      if (!pendingRestorePayload.includesApiKey && existingApiKey) {
+        imported.settings.apiKey = existingApiKey;
+      }
+      imported.lastBackupAt = state.lastBackupAt;
+      state = imported;
+      saveState();
+
+      pendingRestorePayload = null;
+      activeScriptId = null;
+      compSession = null;
+      document.getElementById('backup-restore-confirm-area').classList.add('hidden');
+      document.getElementById('set-api-key').value = state.settings.apiKey || '';
+      document.getElementById('set-tts-voice').value = state.settings.ttsVoice || 'Kore';
+      document.getElementById('set-text-model').value = state.settings.textModel || 'gemini-2.5-flash';
+      renderBackupSummary();
+      renderHome();
+      if (currentTab === 'listening') renderListeningView();
+      if (currentTab === 'composition') renderCompositionView();
+      if (currentTab === 'vocab') renderVocabView();
+      showToast('バックアップからデータを復元しました！');
+    }
+
+    function resetAllData() {
+      if (!confirm('保存されている学習データ（レッスン・スクリプト・瞬間英作文・単語・学習時間）をすべて削除しますか？')) return;
+      const keepKey = state.settings.apiKey || '';
+      state = defaultState();
+      state.settings.apiKey = keepKey;
+      activeScriptId = null;
+      compSession = null;
+      saveState();
+      renderBackupSummary();
+      renderHome();
+      if (currentTab === 'listening') renderListeningView();
+      if (currentTab === 'composition') renderCompositionView();
+      if (currentTab === 'vocab') renderVocabView();
+      showToast('全データを初期化しました');
+    }
+
+    // ---------------------------------------------------------
+    // 16. Initialization
+    // ---------------------------------------------------------
+    initPwaAppMode();
+    switchTab('home');
+  </script>
+</body>
+</html>

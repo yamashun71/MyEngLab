@@ -93,6 +93,7 @@
     .word-token { cursor: pointer; border-radius: 0.3rem; padding: 1px 2px; transition: background-color 0.15s ease, color 0.15s ease; }
     .word-token:hover, .word-token:active { background-color: #eef2ff; color: #3730a3; }
     .word-token.saved-word { text-decoration: underline; text-decoration-color: #6366f1; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+    .pos-word-chip.saved-word { text-decoration: underline; text-decoration-color: #6366f1; text-decoration-thickness: 2px; text-underline-offset: 2px; color: #3730a3; background-color: #eef2ff; border-color: #c7d2fe; }
     .sentence-block { border-radius: 0.75rem; }
     .sentence-block.active-sentence { background-color: #eef2ff; box-shadow: inset 0 0 0 1px #c7d2fe; }
     @keyframes fadeIn {
@@ -230,6 +231,7 @@
             </div>
           </div>
         </div>
+
         <!-- Right Card: Score Trend (Bar Chart synced with Study Continuity) + Latest vs Previous Comparison -->
         <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-4">
           <div class="flex items-start justify-between gap-3">
@@ -281,7 +283,7 @@
             </div>
             <div class="min-w-0">
               <div class="font-bold text-slate-900 text-sm sm:text-base">リスニング・シャドーイング</div>
-              <div class="text-xs text-slate-500 mt-0.5">Gemini AI音声・単語辞書・熟語＆表現解説</div>
+              <div class="text-xs text-slate-500 mt-0.5">AI/標準音声・キャッシュ辞書・熟語＆表現解説</div>
               <div id="home-listening-meta" class="text-[11px] font-semibold text-indigo-600 mt-1">スクリプト 0本登録済み</div>
             </div>
           </div>
@@ -408,13 +410,13 @@
         <!-- Interactive Click-Dictionary Reader Card -->
         <div id="listening-reader-card" class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-7 shadow-sm space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-            <span>わからない英単語をタップすると辞書ポップアップが開きます（下線＝単語帳保存済み）</span>
+            <span>わからない英単語をタップすると辞書ポップアップが開きます（下線＝単語帳保存済み・一度調べた語はAPI消費ゼロ）</span>
             <button type="button" onclick="openListeningExpressionsPanel()" class="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 whitespace-nowrap">熟語・表現をまとめて見る →</button>
           </div>
           <div id="listening-reader" class="text-base sm:text-lg leading-8 text-slate-800 space-y-4"></div>
         </div>
 
-        <!-- Word / Idiom / Expression Explanation Panel (Dedicated Sub-view keeping player controls visible) -->
+        <!-- Word / Idiom / Expression Explanation Panel -->
         <div id="listening-expressions-panel" class="hidden bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm space-y-4 animate-fade-in">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
             <div class="min-w-0">
@@ -554,13 +556,13 @@
         </div>
       </div>
 
-      <!-- Recover / Enrich Banner (Shown when entries lack meaning or 2 examples) -->
+      <!-- Recover / Enrich Banner -->
       <div id="vocab-enrich-banner" class="hidden bg-indigo-50/80 border border-indigo-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="text-xs text-indigo-900 leading-relaxed">
           <strong id="vocab-enrich-banner-title">意味や例文が不足している単語があります</strong>
-          <div class="text-indigo-700 mt-0.5">iPad等で取得に失敗した項目や、例文が1つ以下の単語をGemini AIでまとめて補完できます。</div>
+          <div class="text-indigo-700 mt-0.5">最大10語を<strong>1回のAPI呼び出しにまとめて</strong>補完する省エネ方式なので、無料枠を節約できます。</div>
         </div>
-        <button type="button" id="vocab-batch-enrich-btn" onclick="batchEnrichIncompleteVocab()" class="shrink-0 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm whitespace-nowrap transition disabled:opacity-50">✨ まとめてAI補完</button>
+        <button type="button" id="vocab-batch-enrich-btn" onclick="batchEnrichIncompleteVocab()" class="shrink-0 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm whitespace-nowrap transition disabled:opacity-50">✨ まとめてAI補完（省エネ）</button>
       </div>
 
       <div id="vocab-list-view">
@@ -621,7 +623,7 @@
 
   <!-- ===================== MODALS ===================== -->
 
-  <!-- 1. Manual Study Time Modal (予習・復習 / その他) -->
+  <!-- 1. Manual Study Time Modal -->
   <div id="modal-manual-time" class="hidden fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('modal-manual-time')">
     <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl border border-slate-200 p-6 space-y-4">
       <div class="flex items-center justify-between">
@@ -767,7 +769,7 @@
     </div>
   </div>
 
-  <!-- 4. Lesson Feedback Detail Modal (AI Lesson Report UI, layered above Detail Dashboard) -->
+  <!-- 4. Lesson Feedback Detail Modal (AI Lesson Report UI) -->
   <div id="modal-lesson-detail" class="hidden fixed inset-0 z-[45] bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('modal-lesson-detail')">
     <div class="bg-white rounded-3xl w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-start justify-between gap-3">
@@ -908,7 +910,7 @@
         <button type="button" onclick="closeModal('modal-add-log')" class="text-slate-400 hover:text-slate-700 text-lg px-1">✕</button>
       </div>
       <div class="px-6 pt-3 border-b border-slate-100 flex gap-1.5 overflow-x-auto no-scrollbar">
-        <button type="button" data-al-tab="prompt" onclick="switchAddLogTab('prompt')" class="al-tab px-3.5 py-2 rounded-t-xl text-xs font-bold border-b-2 whitespace-nowrap">① 採点プロンプト（Web版）</button>
+        <button type="button" data-al-tab="prompt" onclick="switchAddLogTab('prompt')" class="al-tab px-3.5 py-2 rounded-t-xl text-xs font-bold border-b-2 whitespace-nowrap">① 採点プロンプト（Web版・無料）</button>
         <button type="button" data-al-tab="json" onclick="switchAddLogTab('json')" class="al-tab px-3.5 py-2 rounded-t-xl text-xs font-bold border-b-2 whitespace-nowrap">② JSON取込</button>
         <button type="button" data-al-tab="text" onclick="switchAddLogTab('text')" class="al-tab px-3.5 py-2 rounded-t-xl text-xs font-bold border-b-2 whitespace-nowrap">③ テキスト入力（AI採点／メモ）</button>
       </div>
@@ -935,7 +937,7 @@
             <span id="al-prompt-mode-desc"><strong>話者自動判別＆語彙集計ON：</strong>ユニーク単語数・総単語数・品詞別リストもJSONに出力されます</span>
             <span id="al-speaker-hint-badge" class="font-bold text-indigo-700 bg-white px-2 py-0.5 rounded-md border border-indigo-100">自動推測</span>
           </div>
-          <p id="al-prompt-help-text" class="text-xs text-slate-600 leading-relaxed">Web版Geminiに25分などの音声ファイルをアップロードし、下のプロンプトを一緒に送ると、スコア・各指標・語彙力・添削フレーズがJSONで返ってきます。</p>
+          <p id="al-prompt-help-text" class="text-xs text-slate-600 leading-relaxed">Web版Geminiに25分などの音声ファイルをアップロードし、下のプロンプトを一緒に送ると、スコア・各指標・語彙力・添削フレーズがJSONで返ってきます（<strong>API無料枠は消費しません</strong>）。</p>
           <textarea id="al-prompt-preview" readonly rows="10" class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono text-slate-700"></textarea>
           <div class="flex flex-wrap justify-end gap-2">
             <button type="button" onclick="copyScoringPrompt()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold whitespace-nowrap">採点プロンプトをコピー</button>
@@ -1050,13 +1052,13 @@
     </div>
   </div>
 
-  <!-- 6. Material Studio Modal (Prompt Builder + In-App AI Generation + Batch Import) -->
+  <!-- 6. Material Studio Modal -->
   <div id="modal-material-studio" class="hidden fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('modal-material-studio')">
     <div class="bg-white rounded-3xl w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
         <div>
           <h3 class="text-lg font-extrabold text-slate-900">教材プロンプト作成・一括登録</h3>
-          <p class="text-xs text-slate-500 mt-0.5">あなた自身の発言・課題だけを集計し「リスニング2種（熟語解説付き）＋瞬間英作文パック」を生成</p>
+          <p class="text-xs text-slate-500 mt-0.5">あなた自身の発言・課題だけを集計し「リスニング2種（英語タイトル・熟語解説付き）＋瞬間英作文パック」を生成</p>
         </div>
         <button type="button" onclick="closeModal('modal-material-studio')" class="text-slate-400 hover:text-slate-700 text-lg px-1">✕</button>
       </div>
@@ -1071,8 +1073,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="text-xs font-bold text-slate-700">1. 対象期間を選択</span>
               <span id="ms-summary-badge" class="text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-100">レッスン0件・未定着単語0語</span>
-            <p class="text-[11px] text-slate-500">※リスニングは常に2本：①学習内容連動（復習用・自然さ優先で1シーン＆最大3〜5要素に厳選）＋ ②無関係トピック×ワンランク上（初見力強化用）。どちらも英語タイトル＆重要単語・熟語解説付きで生成されます。</p>
-          </div>
+            </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
               <button type="button" data-preset="this_week" onclick="setMaterialPreset('this_week')" class="ms-preset py-2 rounded-xl text-xs font-bold border border-indigo-600 bg-indigo-600 text-white">今週</button>
               <button type="button" data-preset="last_week" onclick="setMaterialPreset('last_week')" class="ms-preset py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700">先週</button>
@@ -1105,23 +1106,23 @@
                 <input id="ms-comp-max" type="number" min="6" max="30" value="15" onchange="updateMaterialPromptPreview()" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white font-bold" />
               </div>
             </div>
-            <p class="text-[11px] text-slate-500">※リスニングは常に2本：①学習内容連動（復習用・自然さ優先で1シーン＆最大3〜5要素に厳選）＋ ②無関係トピック×ワンランク上（初見力強化用）。どちらも重要単語・熟語解説付きで生成されます。</p>
+            <p class="text-[11px] text-slate-500">※リスニングは常に2本：①学習内容連動（復習用・自然さ優先で1シーン＆最大3〜5要素に厳選）＋ ②無関係トピック×ワンランク上（初見力強化用）。どちらも英語タイトル＆重要単語・熟語解説付きで生成されます。</p>
           </div>
 
           <!-- In-App AI Direct Generate -->
           <div class="bg-indigo-50/70 rounded-2xl border border-indigo-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="text-xs text-indigo-900">
-              <div class="font-extrabold">アプリ内でそのまま生成（おすすめ）</div>
+              <div class="font-extrabold">アプリ内でそのまま生成（APIキー使用）</div>
               <div class="text-indigo-700 mt-0.5">Gemini APIを使って傾向分析＋リスニング2本（解説付き）＋瞬間英作文を一括登録します</div>
               <div id="ms-active-model-label" class="text-[11px] font-bold text-indigo-600 mt-1"></div>
             </div>
             <button type="button" id="ms-ai-btn" onclick="generateMaterialsWithAI()" class="shrink-0 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm whitespace-nowrap">✨ 傾向分析＆教材を自動生成</button>
           </div>
-          <div id="ms-analysis-box" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-xs text-emerald-900 space-y-1"></div>
+          <div id="ms-analysis-box" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-xs text-emerald-900 space-y-2"></div>
 
           <div class="space-y-2">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <span class="text-xs font-bold text-slate-700">3. 生成されたプロンプト（Web版Gemini用）</span>
+              <span class="text-xs font-bold text-slate-700">3. 生成されたプロンプト（Web版Gemini用・API無料枠を消費しません）</span>
               <div class="flex flex-wrap gap-2 shrink-0">
                 <button type="button" onclick="downloadMaterialPrompt()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700 whitespace-nowrap">.txtダウンロード</button>
                 <button type="button" onclick="copyMaterialPrompt()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold whitespace-nowrap">プロンプトをコピー</button>
@@ -1133,8 +1134,8 @@
 
         <!-- Panel 2: Import JSON -->
         <div id="ms-panel-import" class="hidden space-y-3">
-          <p class="text-xs text-slate-600 leading-relaxed">Web版Geminiが出力したJSONをここに1回貼り付けるだけで、<strong>リスニング2本（単語・熟語解説付き）</strong>と<strong>瞬間英作文パック</strong>が同時に登録されます（タイトル先頭に日付がなければ自動で付きます）。</p>
-          <textarea id="ms-import-json" rows="12" placeholder='{"analysis":"...","listeningScripts":[{"title":"...","tag":"学習連動","text":"...","translation":"...","keyExpressions":[...]}],"compositionPack":{"title":"...","items":[{"ja":"...","en":"...","note":"..."}]}}' class="w-full p-3 rounded-xl border border-slate-200 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          <p class="text-xs text-slate-600 leading-relaxed">Web版Geminiが出力したJSONをここに1回貼り付けるだけで、<strong>リスニング2本（英語タイトル・単語／熟語解説付き）</strong>と<strong>瞬間英作文パック</strong>が同時に登録されます（タイトル先頭に日付がなければ自動で付きます）。</p>
+          <textarea id="ms-import-json" rows="12" placeholder='{"analysis":"...","listeningScripts":[{"title":"2026-12-28 Weekly Update","tag":"学習連動","text":"...","translation":"...","keyExpressions":[...]}],"compositionPack":{"title":"...","items":[{"ja":"...","en":"...","note":"..."}]}}' class="w-full p-3 rounded-xl border border-slate-200 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
           <div id="ms-import-result" class="hidden text-xs font-semibold bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl p-3"></div>
           <div class="flex justify-end">
             <button type="button" onclick="importMaterialsFromJson()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">リスニング＆瞬間英作文を一括登録</button>
@@ -1162,7 +1163,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="sm:col-span-2">
             <label class="block text-xs font-bold text-slate-600 mb-1">タイトル（新規追加時は先頭に日付が自動で入ります）</label>
-            <input id="sc-title" type="text" placeholder="例：2026-12-28 週次ミーティングの進め方" class="w-full px-3 py-2.5 rounded-xl border border-slate-200" />
+            <input id="sc-title" type="text" placeholder="例：2026-12-28 Weekly Project Update" class="w-full px-3 py-2.5 rounded-xl border border-slate-200" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">カテゴリ</label>
@@ -1266,13 +1267,13 @@
     </div>
   </div>
 
-  <!-- 9. Settings Modal (Gemini API + Speaker Hint + Manual Backup & Restore) -->
+  <!-- 9. Settings Modal (Gemini API + Quota Saver + Speaker Hint + Manual Backup & Restore) -->
   <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('modal-settings')">
     <div class="bg-white rounded-3xl w-full max-w-xl max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
         <div>
           <h3 class="text-lg font-extrabold text-slate-900">設定・データバックアップ</h3>
-          <p class="text-xs text-slate-500 mt-0.5">APIキー・話者判別ヒントと、iCloud Drive 対応の手動保存・復元</p>
+          <p class="text-xs text-slate-500 mt-0.5">APIキー・無料枠節約設定・話者判別ヒントと、iCloud Drive 対応の手動保存・復元</p>
         </div>
         <button type="button" onclick="closeModal('modal-settings')" class="text-slate-400 hover:text-slate-700 text-lg px-1">✕</button>
       </div>
@@ -1280,8 +1281,8 @@
         <!-- Gemini API Settings -->
         <div class="space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <h4 class="text-sm font-extrabold text-slate-900">Gemini API・話者判別設定</h4>
-            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-[11px] font-bold text-indigo-600 hover:underline whitespace-nowrap">APIキー取得・上限確認 ↗</a>
+            <h4 class="text-sm font-extrabold text-slate-900">Gemini API・無料枠節約設定</h4>
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-[11px] font-bold text-indigo-600 hover:underline whitespace-nowrap">APIキー・上限確認 ↗</a>
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Gemini APIキー（この端末・ブラウザ内のみに保存）</label>
@@ -1289,9 +1290,16 @@
               <input id="set-api-key" type="password" placeholder="AIza..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               <button type="button" onclick="toggleApiKeyVisibility()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 whitespace-nowrap">表示</button>
             </div>
-            <p class="text-[11px] text-slate-400 mt-1">※APIキーは端末・ブラウザごとに保存されます。iPhoneとiPad miniなど複数端末（Safari / ホーム画面アプリ別）で使う場合は、それぞれの「設定」で1回ずつ登録してください。</p>
+            <p class="text-[11px] text-slate-400 mt-1">※APIキーは端末・ブラウザごとに保存されます。無料枠の上限（RPD）は<strong>プロジェクトごと・モデルごと</strong>に計算され、毎日<strong>日本時間17時（夏時間16時）</strong>にリセットされます。</p>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">音声再生エンジン</label>
+              <select id="set-tts-engine" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white font-semibold">
+                <option value="gemini">Gemini 3.8 TTS（高音質・API消費）</option>
+                <option value="webspeech">端末の標準音声（API消費ゼロ）</option>
+              </select>
+            </div>
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">音声ボイス（Gemini 3.8 TTS）</label>
               <select id="set-tts-voice" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white font-semibold">
@@ -1302,29 +1310,54 @@
                 <option value="Zephyr">Zephyr（クリア・中性的）</option>
               </select>
             </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">テキスト採点・教材・辞書モデル</label>
               <select id="set-text-model" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white font-semibold">
-                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（推奨・高速・無料枠）</option>
-                <option value="gemini-3.8-flash">gemini-3.8-flash（高精度・無料枠）</option>
-                <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite（軽量・無料枠）</option>
+                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（推奨・枠大きめ）</option>
+                <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite（軽量・別枠）</option>
+                <option value="gemini-3.8-flash">gemini-3.8-flash（高精度・別枠）</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">教材生成だけ使うモデル（任意）</label>
+              <select id="set-material-model" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white font-semibold">
+                <option value="">通常モデルと同じ（初期値）</option>
+                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（枠大きめ）</option>
+                <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite（軽量・別枠）</option>
+                <option value="gemini-3.8-flash">gemini-3.8-flash（高精度・別枠）</option>
               </select>
             </div>
           </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">教材生成だけ使うモデル（任意）</label>
-            <select id="set-material-model" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white font-semibold">
-              <option value="">通常モデルと同じ（初期値）</option>
-              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（高速・軽量）</option>
-              <option value="gemini-3.8-flash">gemini-3.8-flash（制約遵守・高精度を優先）</option>
-              <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite（軽量）</option>
-            </select>
-            <p class="text-[11px] text-slate-400 mt-1">※文脈の自然さや日英一致チェックなど制約が多い教材生成時だけ上位モデルを選べます。利用不可エラーが出た場合は「通常モデルと同じ」に戻してください。</p>
+
+          <label class="flex items-start gap-2.5 text-xs text-slate-700 bg-slate-50 border border-slate-200/80 rounded-xl p-3 cursor-pointer select-none">
+            <input id="set-auto-fallback" type="checkbox" class="rounded accent-indigo-600 w-4 h-4 mt-0.5 shrink-0" />
+            <span>
+              <strong class="block text-slate-800">無料枠上限（429）時に別モデル枠へ自動切替する（推奨）</strong>
+              <span class="text-[11px] text-slate-500">あるモデルで上限に達しても、同プロジェクト内の別モデル（3.5-flash-lite ↔ 3.1-flash-lite ↔ 3.8-flash）の空き枠を自動で試します。</span>
+            </span>
+          </label>
+
+          <!-- Today's Local API Usage Counter & Dict Cache -->
+          <div class="bg-indigo-50/60 border border-indigo-100 rounded-2xl p-3.5 space-y-2 text-xs">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="font-extrabold text-indigo-900">この端末のAPI呼び出し目安（太平洋時間基準）</span>
+              <span id="set-api-usage-badge" class="font-extrabold px-2 py-0.5 rounded-full bg-white text-indigo-700 border border-indigo-200">本日 0回</span>
+            </div>
+            <div id="set-api-usage-detail" class="text-[11px] text-indigo-800 leading-relaxed">内訳：まだ記録がありません（毎日17:00 JST頃／夏16:00リセット）</div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-indigo-100">
+              <span id="set-dict-cache-info" class="text-[11px] font-semibold text-slate-600">辞書ローカルキャッシュ：0語（再タップ時のAPI消費ゼロ）</span>
+              <div class="flex gap-1.5">
+                <button type="button" onclick="clearDictCache()" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-[11px] font-bold text-slate-600">辞書キャッシュ消去</button>
+                <button type="button" onclick="resetApiUsageCounter()" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-[11px] font-bold text-slate-600">回数リセット</button>
+              </div>
+            </div>
           </div>
+
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">自分の話者ヒント（任意・自動判別の精度UP）</label>
             <input id="set-speaker-hint" type="text" placeholder="例：日本人男性・低めの声 / ラベル：Me・Speaker 2 / 質問に答える側" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            <p class="text-[11px] text-slate-400 mt-1">※空欄でも会話の役割から自動で講師とあなたを判別します。入力すると音声用プロンプトとテキストAI採点の両方に反映されます。</p>
           </div>
           <div class="flex items-center justify-between gap-2 pt-1">
             <span id="set-api-status" class="text-[11px] font-semibold text-slate-500">未設定（標準音声で動作します）</span>
@@ -1381,7 +1414,7 @@
             </div>
           </div>
 
-          <p class="text-[11px] text-slate-400 leading-relaxed">※音声キャッシュデータはファイルサイズを軽く保つためバックアップ対象外です（必要時に再生成できます）。バックアップファイルは通常数KB〜数十KBと超軽量です。</p>
+          <p class="text-[11px] text-slate-400 leading-relaxed">※音声キャッシュと辞書キャッシュはファイルサイズを軽く保つためバックアップ対象外です。</p>
         </div>
 
         <hr class="border-slate-100" />
@@ -1437,9 +1470,10 @@
     const AUDIO_STORE_NAME = 'audioBlobs';
 
     const DEFAULT_TEXT_MODEL = 'gemini-3.5-flash-lite';
-    const SUPPORTED_TEXT_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.1-flash-lite'];
+    const SUPPORTED_TEXT_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash'];
     const TTS_MODEL = 'gemini-3.8-flash-lite-tts';
     const DETAIL_PAGE_SIZE = 7;
+    const DICT_CACHE_MAX = 300;
 
     function normalizeTextModel(model) {
       return SUPPORTED_TEXT_MODELS.includes(model) ? model : DEFAULT_TEXT_MODEL;
@@ -1554,12 +1588,20 @@
     };
 
     const STUDY_CATS = [
-      { key: 'conversation', label: '英会話', color: 'bg-indigo-600' },
-      { key: 'listening', label: 'リスニング', color: 'bg-sky-500' },
-      { key: 'composition', label: '瞬間英作文', color: 'bg-violet-500' },
-      { key: 'review', label: '予習・復習', color: 'bg-amber-500' },
-      { key: 'other', label: 'その他', color: 'bg-emerald-500' }
+      { key: 'conversation', label: '英会話', color: 'bg-indigo-600', hex: '#4f46e5' },
+      { key: 'listening', label: 'リスニング', color: 'bg-sky-500', hex: '#0ea5e9' },
+      { key: 'composition', label: '瞬間英作文', color: 'bg-violet-500', hex: '#8b5cf6' },
+      { key: 'review', label: '予習・復習', color: 'bg-amber-500', hex: '#f59e0b' },
+      { key: 'other', label: 'その他', color: 'bg-emerald-500', hex: '#10b981' }
     ];
+
+    function getQuotaDayKey() {
+      try {
+        return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date());
+      } catch (e) {
+        return formatDateKey(new Date(Date.now() - 8 * 3600 * 1000));
+      }
+    }
 
     function defaultState() {
       return {
@@ -1570,11 +1612,15 @@
         vocab: [],
         studyTimeSecByDay: {},
         manualTimeLogs: [],
+        dictCache: {},
+        apiUsage: { dateKey: getQuotaDayKey(), count: 0, byModel: {} },
         settings: {
           apiKey: '',
+          ttsEngine: 'gemini',
           ttsVoice: 'Kore',
           textModel: DEFAULT_TEXT_MODEL,
           materialModel: '',
+          autoModelFallback: true,
           speakerHint: '',
           transcriptSpeakerMode: 'both'
         },
@@ -1592,11 +1638,11 @@
     let detailMode = 'daily';
     let detailSubView = 'overview'; // 'overview' | 'history'
     let detailPageOffset = 0; // 0 = latest 7 items, -1 = previous 7 items
-    let detailMetricGroup = 'speaking';
+    let detailMetricGroup = 'speaking'; // 'speaking' | 'quality' | 'sentences'
     let detailSelectedPeriod = null;
-    let studyTimePeriod = 'day';
+    let studyTimePeriod = 'day'; // 'day' | 'week' | 'month' | 'year' | 'all'
     let studyTimeOffset = 0;
-    let studyTimeSort = 'chrono';
+    let studyTimeSort = 'chrono'; // 'chrono' | 'desc' | 'asc'
     let studyTimeSelectedKey = null;
     let ldCurrentLessonId = null;
     let editingLessonMetricsId = null;
@@ -1608,11 +1654,17 @@
     let listeningPanelMode = 'reader'; // 'reader' | 'expressions'
     let expFilter = 'all'; // 'all' | 'idiom' | 'word' | 'expression'
     let alPromptInputType = 'audio'; // 'audio' | 'text'
+
+    // Dictionary popover state (explicitly declared)
     let dictRequestSeq = 0;
+    let dictActiveWord = '';
+    let dictActiveData = null;
+    let dictActiveContext = '';
+    let dictActiveAnchorEl = null;
 
     // Composition training session
     let compSession = null;
-    let compDirection = 'ja-en'; // default 日本語 -> 英語
+    let compDirection = 'ja-en';
     let viewingPackItemsId = null;
     let editingCompTarget = null;
     let vocabMode = 'list';
@@ -1626,7 +1678,7 @@
     // Restore pending state
     let pendingRestorePayload = null;
 
-    // Live timers (per-category state with auto-resume & manual pause distinction)
+    // Live timers
     const sessionTimers = {
       listening: {
         elapsedSec: 0,
@@ -1654,7 +1706,7 @@
     let audioDbPromise = null;
 
     // ---------------------------------------------------------
-    // 2. Utilities
+    // 2. Utilities & Metric Formatters
     // ---------------------------------------------------------
     function escapeHtml(str) {
       return String(str == null ? '' : str)
@@ -1672,7 +1724,7 @@
     function toNullableNum(v) {
       if (v === null || v === undefined || v === '') return null;
       const n = Number(v);
-      return isNaN(n) ? null : n;
+      return isFinite(n) ? n : null;
     }
 
     function formatDateKey(dateObj) {
@@ -1689,7 +1741,7 @@
     function ensureDatePrefixTitle(title, dateKey) {
       const dk = (dateKey && /^\d{4}-\d{2}-\d{2}$/.test(String(dateKey))) ? String(dateKey) : todayKey();
       const trimmed = String(title || '').trim();
-      if (!trimmed) return dk + ' 無題スクリプト';
+      if (!trimmed) return dk + ' Listening Practice';
       if (/^\d{4}[-/]\d{1,2}[-/]\d{1,2}(?:\s|$|[_-])/.test(trimmed)) return trimmed;
       return dk + ' ' + trimmed;
     }
@@ -1756,7 +1808,7 @@
     function isVocabIncomplete(v) {
       if (!v) return true;
       const m = String(v.meaning || '').trim();
-      const brokenMeaning = !m || /失敗|取得なし|未接続|APIキーを登録/.test(m);
+      const brokenMeaning = !m || /失敗|取得なし|未接続|APIキーを登録|エラー/.test(m);
       const ex = getVocabExamples(v);
       return brokenMeaning || ex.length < 2;
     }
@@ -1882,7 +1934,52 @@
       return String(Math.round(n * factor) / factor);
     }
 
-    // 品詞別ユニーク単語の正規化（重複除去・アルファベット順ソート）
+    // RESTORED CRITICAL HELPER #1: formatMetricVal
+    function formatMetricVal(val, key, unit) {
+      const n = toNullableNum(val);
+      if (n === null) return '--';
+      const u = unit == null ? '' : unit;
+      let formatted;
+      if (key === 'uniqueWords' || key === 'uniqueWordsResolved' || key === 'totalWords' || key === 'selfCorrection') {
+        formatted = String(Math.round(n * 10) / 10);
+      } else if (key === 'score') {
+        formatted = String(Math.round(n * 10) / 10);
+      } else if (key === 'ttr') {
+        formatted = n.toFixed(2);
+      } else if (key === 'wpm' || key === 'talkRatio') {
+        formatted = (Math.round(n * 100) / 100).toString();
+      } else {
+        formatted = (Math.round(n * 10) / 10).toString();
+      }
+      return formatted + u;
+    }
+
+    // RESTORED CRITICAL HELPER #2: buildDeltaBadgeHtml
+    function buildDeltaBadgeHtml(curr, prev, unit, lowerIsBetter, compact) {
+      const c = toNullableNum(curr);
+      const p = toNullableNum(prev);
+      const u = unit == null ? '' : unit;
+      const baseCls = compact ? 'inline-block text-[10px] font-bold px-1.5 py-0.5 rounded-md ' : 'inline-flex items-center gap-0.5 text-[11px] font-bold px-2 py-0.5 rounded-md ';
+      if (c === null) {
+        return '<span class="' + baseCls + 'bg-slate-100 text-slate-400">--</span>';
+      }
+      if (p === null) {
+        return '<span class="' + baseCls + 'bg-indigo-50 text-indigo-600">初回</span>';
+      }
+      const diffRaw = c - p;
+      const digits = (u === '%' || u === '' || Math.abs(diffRaw) < 1) ? 2 : 1;
+      const diff = Math.round(diffRaw * Math.pow(10, digits)) / Math.pow(10, digits);
+      if (diff === 0) {
+        return '<span class="' + baseCls + 'bg-slate-100 text-slate-500">±0' + escapeHtml(u) + '</span>';
+      }
+      const isGood = lowerIsBetter ? diff < 0 : diff > 0;
+      const arrow = diff > 0 ? '↑ +' : '↓ ';
+      const cls = isGood
+        ? baseCls + 'bg-emerald-50 text-emerald-700 border border-emerald-200/80'
+        : baseCls + 'bg-amber-50 text-amber-700 border border-amber-200/80';
+      return '<span class="' + cls + '">' + arrow + formatDeltaNum(diff, digits) + escapeHtml(u) + '</span>';
+    }
+
     function normalizePosWords(rawPos) {
       if (!rawPos || typeof rawPos !== 'object') return null;
       const keys = ['nouns', 'verbs', 'adjectives', 'adverbs'];
@@ -1929,7 +2026,6 @@
       return count > 0 ? count : null;
     }
 
-    // Flexible parser for vocabulary fields across JSON imports
     function normalizeLessonVocabFields(obj) {
       if (!obj || typeof obj !== 'object') return { totalWords: null, uniqueWords: null, posWords: null };
       const rawTotal = obj.totalWords != null ? obj.totalWords
@@ -2122,9 +2218,19 @@
       base.vocab = Array.isArray(obj.vocab) ? obj.vocab : [];
       base.studyTimeSecByDay = (obj.studyTimeSecByDay && typeof obj.studyTimeSecByDay === 'object') ? obj.studyTimeSecByDay : {};
       base.manualTimeLogs = Array.isArray(obj.manualTimeLogs) ? obj.manualTimeLogs : [];
+      base.dictCache = (obj.dictCache && typeof obj.dictCache === 'object') ? obj.dictCache : {};
+      if (obj.apiUsage && typeof obj.apiUsage === 'object' && obj.apiUsage.dateKey === getQuotaDayKey()) {
+        base.apiUsage = {
+          dateKey: obj.apiUsage.dateKey,
+          count: Number(obj.apiUsage.count) || 0,
+          byModel: (obj.apiUsage.byModel && typeof obj.apiUsage.byModel === 'object') ? obj.apiUsage.byModel : {}
+        };
+      }
       base.settings = Object.assign(base.settings, obj.settings && typeof obj.settings === 'object' ? obj.settings : {});
       base.settings.textModel = normalizeTextModel(base.settings.textModel);
       base.settings.materialModel = normalizeMaterialModel(base.settings.materialModel);
+      base.settings.ttsEngine = base.settings.ttsEngine === 'webspeech' ? 'webspeech' : 'gemini';
+      base.settings.autoModelFallback = base.settings.autoModelFallback !== false;
       base.settings.transcriptSpeakerMode = normalizeSpeakerMode(base.settings.transcriptSpeakerMode);
       base.lastBackupAt = obj.lastBackupAt || null;
       return base;
@@ -2134,8 +2240,139 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
-        showToast('保存容量の上限に達した可能性があります', 'error');
+        // Attempt compacting dictCache if near storage quota
+        try {
+          state.dictCache = {};
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e2) {
+          showToast('保存容量の上限に達した可能性があります', 'error');
+        }
       }
+    }
+
+    // ---------------------------------------------------------
+    // 2-2. Local Dictionary Cache & API Usage Tracking (Quota Saver)
+    // ---------------------------------------------------------
+    function getTodayApiUsage() {
+      const qk = getQuotaDayKey();
+      if (!state.apiUsage || state.apiUsage.dateKey !== qk) {
+        state.apiUsage = { dateKey: qk, count: 0, byModel: {} };
+      }
+      return state.apiUsage;
+    }
+
+    function recordApiUsage(model) {
+      const u = getTodayApiUsage();
+      u.count = (Number(u.count) || 0) + 1;
+      const m = String(model || 'unknown');
+      u.byModel[m] = (Number(u.byModel[m]) || 0) + 1;
+      saveState();
+      if (!document.getElementById('modal-settings').classList.contains('hidden')) {
+        renderApiUsageUI();
+      }
+    }
+
+    function renderApiUsageUI() {
+      const badge = document.getElementById('set-api-usage-badge');
+      const detail = document.getElementById('set-api-usage-detail');
+      const cacheInfo = document.getElementById('set-dict-cache-info');
+      const u = getTodayApiUsage();
+      if (badge) badge.textContent = '本日 ' + u.count + '回';
+      if (detail) {
+        const entries = Object.keys(u.byModel || {}).map(function (m) {
+          return m + ': ' + u.byModel[m] + '回';
+        });
+        detail.textContent = (entries.length > 0 ? '内訳：' + entries.join(' ／ ') : '内訳：まだ記録がありません') + '（毎日17:00 JST頃／夏16:00リセット）';
+      }
+      if (cacheInfo) {
+        const cnt = Object.keys(state.dictCache || {}).length;
+        cacheInfo.textContent = '辞書ローカルキャッシュ：' + cnt + '語（再タップ時のAPI消費ゼロ）';
+      }
+    }
+
+    function clearDictCache() {
+      state.dictCache = {};
+      saveState();
+      renderApiUsageUI();
+      showToast('辞書キャッシュを消去しました');
+    }
+
+    function resetApiUsageCounter() {
+      state.apiUsage = { dateKey: getQuotaDayKey(), count: 0, byModel: {} };
+      saveState();
+      renderApiUsageUI();
+      showToast('ローカルの呼び出し回数表示をリセットしました');
+    }
+
+    function lookupLocalDictCache(word) {
+      const key = String(word || '').trim().toLowerCase();
+      if (!key) return null;
+      if (BUILTIN_DICT[key]) {
+        const bi = BUILTIN_DICT[key];
+        return {
+          word: word,
+          pos: bi.pos,
+          meaning: bi.meaning,
+          examples: normalizeExamplesList(bi.examples, bi.example),
+          sourceLabel: '内蔵辞書（API消費ゼロ）'
+        };
+      }
+      const vb = state.vocab.find(function (v) { return v && v.word && v.word.toLowerCase() === key && !isVocabIncomplete(v); });
+      if (vb) {
+        return {
+          word: word,
+          pos: vb.pos || '語句',
+          meaning: vb.meaning || '',
+          examples: getVocabExamples(vb),
+          sourceLabel: '単語帳キャッシュ（API消費ゼロ）'
+        };
+      }
+      for (let i = 0; i < state.scripts.length; i++) {
+        const arr = state.scripts[i].keyExpressions || [];
+        const hit = arr.find(function (e) { return e && e.phrase && e.phrase.toLowerCase() === key && e.meaning; });
+        if (hit) {
+          return {
+            word: word,
+            pos: hit.pos || '表現',
+            meaning: hit.meaning,
+            examples: normalizeExamplesList(hit.examples),
+            sourceLabel: '熟語解説キャッシュ（API消費ゼロ）'
+          };
+        }
+      }
+      const c = state.dictCache && state.dictCache[key];
+      if (c && c.meaning) {
+        return {
+          word: word,
+          pos: c.pos || '語句',
+          meaning: c.meaning,
+          examples: normalizeExamplesList(c.examples),
+          sourceLabel: 'ローカル辞書キャッシュ（API消費ゼロ）'
+        };
+      }
+      return null;
+    }
+
+    function saveToDictCache(word, entry) {
+      const key = String(word || '').trim().toLowerCase();
+      if (!key || !entry || !entry.meaning) return;
+      if (!state.dictCache || typeof state.dictCache !== 'object') state.dictCache = {};
+      state.dictCache[key] = {
+        pos: entry.pos || '語句',
+        meaning: entry.meaning,
+        examples: normalizeExamplesList(entry.examples, entry.example),
+        updatedAt: Date.now()
+      };
+      const keys = Object.keys(state.dictCache);
+      if (keys.length > DICT_CACHE_MAX) {
+        keys.sort(function (a, b) {
+          return (state.dictCache[a].updatedAt || 0) - (state.dictCache[b].updatedAt || 0);
+        });
+        keys.slice(0, keys.length - DICT_CACHE_MAX).forEach(function (oldK) {
+          delete state.dictCache[oldK];
+        });
+      }
+      saveState();
     }
 
     // ---------------------------------------------------------
@@ -2341,7 +2578,7 @@
     window.addEventListener('beforeunload', flushAllTimersOnHide);
 
     // ---------------------------------------------------------
-    // 4. IndexedDB Audio Cache + Gemini 3.8 TTS + Web Speech Fallback
+    // 4. IndexedDB Audio Cache + Gemini 3.8 TTS + Web Speech + Smart 429 Handling
     // ---------------------------------------------------------
     function openAudioDb() {
       if (audioDbPromise) return audioDbPromise;
@@ -2437,10 +2674,15 @@
       return pcm16BytesToWavBlob(bytes, sampleRate);
     }
 
+    function useGeminiTtsEnabled() {
+      return state.settings.ttsEngine !== 'webspeech' && !!(state.settings.apiKey || '').trim();
+    }
+
     async function fetchGeminiTtsBlob(text) {
       const apiKey = (state.settings.apiKey || '').trim();
       if (!apiKey) throw new Error('NO_API_KEY');
       const voice = state.settings.ttsVoice || 'Kore';
+      recordApiUsage(TTS_MODEL);
       const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(TTS_MODEL) + ':generateContent?key=' + encodeURIComponent(apiKey);
       const res = await fetch(url, {
         method: 'POST',
@@ -2460,7 +2702,11 @@
           }
         })
       });
-      if (!res.ok) throw new Error('TTS API HTTP ' + res.status);
+      if (!res.ok) {
+        const err = new Error('TTS API HTTP ' + res.status);
+        err.status = res.status;
+        throw err;
+      }
       const data = await res.json();
       const parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && Array.isArray(data.candidates[0].content.parts))
         ? data.candidates[0].content.parts
@@ -2486,7 +2732,7 @@
 
     async function playTextWithCache(cacheKey, text, rate, onEnded) {
       stopAllAudio();
-      if (state.settings.apiKey) {
+      if (useGeminiTtsEnabled()) {
         let blob = await getCachedAudio(cacheKey);
         if (!blob) {
           try {
@@ -2495,6 +2741,9 @@
             await setCachedAudio(cacheKey, blob);
           } catch (e) {
             console.warn('TTS fallback to Web Speech', e);
+            if (e && e.status === 429) {
+              showToast('音声API上限（429）のため標準音声で再生します', 'warn');
+            }
             speakWebSpeech(text, rate, onEnded);
             return false;
           }
@@ -2506,6 +2755,16 @@
         currentAudioObj.play().catch(function () { speakWebSpeech(text, rate, onEnded); });
         return true;
       } else {
+        // Also play existing cached Gemini audio even if user switched engine to save quota
+        const existingBlob = await getCachedAudio(cacheKey);
+        if (existingBlob) {
+          currentAudioUrl = URL.createObjectURL(existingBlob);
+          currentAudioObj = new Audio(currentAudioUrl);
+          currentAudioObj.playbackRate = rate || 1.0;
+          currentAudioObj.onended = function () { if (onEnded) onEnded(); };
+          currentAudioObj.play().catch(function () { speakWebSpeech(text, rate, onEnded); });
+          return true;
+        }
         speakWebSpeech(text, rate, onEnded);
         return false;
       }
@@ -2523,18 +2782,18 @@
       if (window.speechSynthesis) window.speechSynthesis.cancel();
     }
 
-    async function callGeminiTextJson(promptText, modelOverride) {
-      const apiKey = (state.settings.apiKey || '').trim();
-      if (!apiKey) {
-        const err = new Error('この端末・ブラウザに Gemini APIキー が未登録です（設定から登録してください）');
-        err.code = 'NO_API_KEY';
-        throw err;
-      }
-      const model = modelOverride ? normalizeTextModel(modelOverride) : normalizeTextModel(state.settings.textModel);
-      if (!modelOverride && state.settings.textModel !== model) {
-        state.settings.textModel = model;
-        saveState();
-      }
+    function parseGemini429Detail(errText) {
+      const s = String(errText || '');
+      const isDaily = /PerDay|requests per day|GenerateRequestsPerDay/i.test(s);
+      const isMinute = /PerMinute|RPM|TPM|tokens per minute|requests per minute/i.test(s);
+      let retrySec = null;
+      const m = s.match(/"retryDelay"\s*:\s*"(\d+(?:\.\d+)?)s"/i) || s.match(/retry in\s+(\d+(?:\.\d+)?)\s*s/i);
+      if (m) retrySec = Math.round(Number(m[1]));
+      return { isDaily: isDaily, isMinute: isMinute, retrySec: retrySec };
+    }
+
+    async function callSingleGeminiJson(model, apiKey, promptText) {
+      recordApiUsage(model);
       const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
       let res;
       try {
@@ -2557,17 +2816,32 @@
         let detail = '';
         try {
           const errJson = await res.json();
-          detail = (errJson && errJson.error && errJson.error.message) ? errJson.error.message : JSON.stringify(errJson);
+          detail = JSON.stringify(errJson);
         } catch (e) {
           detail = await res.text().catch(function () { return ''; });
         }
         let hint = '';
+        let quotaKind = '';
         if (res.status === 400 && /api.?key/i.test(detail)) hint = '【APIキーを確認してください】';
         else if (res.status === 401 || res.status === 403) hint = '【APIキー無効または権限エラー】';
         else if (res.status === 404) hint = '【モデル利用不可・アプリを最新版へ更新してください】';
-        else if (res.status === 429) hint = '【無料枠の回数上限です。少し待ってから再試行してください】';
-        const err = new Error('APIエラー(' + res.status + ' / ' + model + ') ' + hint + ' ' + String(detail).slice(0, 140));
+        else if (res.status === 429) {
+          const q = parseGemini429Detail(detail);
+          if (q.isDaily) {
+            quotaKind = 'RPD';
+            hint = '【1日の無料枠上限（RPD）です。日本時間17時（夏16時）にリセットされます。それまではWeb版Geminiプロンプトをご利用ください】';
+          } else if (q.isMinute) {
+            quotaKind = 'RPM';
+            hint = '【1分あたりの上限です。約60秒待ってから再試行してください】';
+          } else {
+            quotaKind = '429';
+            hint = '【無料枠の回数上限です。1分待つか、Web版Geminiプロンプトをご利用ください】';
+          }
+        }
+        const err = new Error('APIエラー(' + res.status + ' / ' + model + ') ' + hint);
         err.status = res.status;
+        err.quotaKind = quotaKind;
+        err.detail = detail;
         throw err;
       }
       const data = await res.json();
@@ -2583,6 +2857,45 @@
       } catch (parseErr) {
         throw new Error('AI応答のJSON解析に失敗しました（再試行してください）');
       }
+    }
+
+    async function callGeminiTextJson(promptText, modelOverride) {
+      const apiKey = (state.settings.apiKey || '').trim();
+      if (!apiKey) {
+        const err = new Error('この端末・ブラウザに Gemini APIキー が未登録です（設定から登録してください）');
+        err.code = 'NO_API_KEY';
+        throw err;
+      }
+      const primaryModel = modelOverride ? normalizeTextModel(modelOverride) : normalizeTextModel(state.settings.textModel);
+      if (!modelOverride && state.settings.textModel !== primaryModel) {
+        state.settings.textModel = primaryModel;
+        saveState();
+      }
+      const tryModels = [primaryModel];
+      if (state.settings.autoModelFallback !== false) {
+        SUPPORTED_TEXT_MODELS.forEach(function (m) {
+          if (!tryModels.includes(m)) tryModels.push(m);
+        });
+      }
+      let lastErr = null;
+      for (let i = 0; i < tryModels.length; i++) {
+        const m = tryModels[i];
+        try {
+          const result = await callSingleGeminiJson(m, apiKey, promptText);
+          if (i > 0) {
+            showToast(primaryModel + ' が上限のため ' + m + ' で処理しました', 'warn');
+          }
+          return result;
+        } catch (err) {
+          lastErr = err;
+          // Retry on next model bucket only for 429 rate-limit errors
+          if (err && err.status === 429 && i + 1 < tryModels.length) {
+            continue;
+          }
+          throw err;
+        }
+      }
+      throw lastErr || new Error('Gemini API呼び出しに失敗しました');
     }
 
     // ---------------------------------------------------------
@@ -2673,7 +2986,7 @@
 
       const maxRawSec = Math.max.apply(null, days.map(function (d) { return d.sec; }).concat([0]));
       const useHours = maxRawSec >= 7200;
-      let niceMaxSec = 1800; // default 30 min scale
+      let niceMaxSec = 1800;
       if (maxRawSec > 0) {
         if (useHours) {
           niceMaxSec = Math.max(7200, Math.ceil(maxRawSec / 3600) * 3600);
@@ -2764,11 +3077,14 @@
 
     function getScoredLessonsSorted() {
       return state.lessons
-        .filter(function (l) { return typeof l.score === 'number' && !isNaN(l.score); })
+        .filter(function (l) { return toNullableNum(l.score) !== null; })
         .slice()
         .sort(function (a, b) {
           if (a.date !== b.date) return a.date.localeCompare(b.date);
           return (a.createdAt || '').localeCompare(b.createdAt || '');
+        })
+        .map(function (l) {
+          return Object.assign({}, l, { score: toNullableNum(l.score) });
         });
     }
 
@@ -2786,7 +3102,12 @@
           return (a.createdAt || '').localeCompare(b.createdAt || '');
         })
         .map(function (l) {
-          return Object.assign({}, l, { uniqueWordsResolved: getLessonUniqueWordCount(l) });
+          return Object.assign({}, l, {
+            score: toNullableNum(l.score),
+            wpm: toNullableNum(l.wpm),
+            talkRatio: toNullableNum(l.talkRatio),
+            uniqueWordsResolved: getLessonUniqueWordCount(l)
+          });
         });
     }
 
@@ -2802,7 +3123,7 @@
         function avg(key) {
           const vals = list.map(function (x) { return toNullableNum(x[key]); }).filter(function (n) { return n !== null && n >= 0; });
           if (vals.length === 0) return null;
-          return Math.round((vals.reduce(function (a, b) { return a + b; }, 0) / vals.length) * 10) / 10;
+          return Math.round((vals.reduce(function (a, b) { return a + b; }, 0) / vals.length) * 100) / 100;
         }
         return {
           key: wk,
@@ -2865,6 +3186,7 @@
       const svg = document.getElementById('score-chart-svg');
       const titleEl = document.getElementById('home-score-title');
       const rangeEl = document.getElementById('home-score-range');
+      if (!svg) return;
       const t = todayKey();
       const scoredAll = getScoredLessonsSorted();
       const weeklyAll = getWeeklyAggregates().filter(function (w) { return toNullableNum(w.score) !== null; });
@@ -2961,7 +3283,6 @@
       const barW = Math.min(30, slotW * 0.56);
       const hasBarInWindow = slots.some(function (s) { return s.value !== null; });
 
-      // Highlight the most recent bar inside the visible 7-slot window
       let latestBarIdx = -1;
       slots.forEach(function (s, idx) { if (s.value !== null) latestBarIdx = idx; });
 
@@ -2977,7 +3298,6 @@
           out += '<rect x="' + bx.toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="6" fill="' + fill + '"/>';
           out += '<text x="' + cx.toFixed(1) + '" y="' + Math.max(11, by - 5).toFixed(1) + '" text-anchor="middle" fill="' + (isFocus ? '#312e81' : '#4f46e5') + '" font-size="9.5" font-weight="800">' + s.value + '</text>';
         } else {
-          // Thin indigo indicator if study time exists on that day/week (synced with Study Continuity)
           out += '<rect x="' + bx.toFixed(1) + '" y="' + (baseLineY - 3) + '" width="' + barW.toFixed(1) + '" height="3" rx="1.5" fill="' + (s.hasStudy ? '#c7d2fe' : '#e2e8f0') + '"/>';
         }
         out += '<text x="' + cx.toFixed(1) + '" y="' + (baseLineY + 14) + '" text-anchor="middle" fill="' + (s.isCurrent ? '#4338ca' : '#475569') + '" font-size="9.5" font-weight="' + (s.isCurrent ? '800' : '600') + '">' + escapeHtml(s.label1) + '</text>';
@@ -3024,7 +3344,947 @@
     }
 
     // ---------------------------------------------------------
-    // 10. Add Learning Log Modal (Prompt / JSON / AI Text + Vocab / Manual)
+    // 7. Manual Study Time & Study Time Breakdown Modal (RESTORED)
+    // ---------------------------------------------------------
+    function openManualTimeModal(dateKey) {
+      document.getElementById('manual-time-date').value = dateKey || todayKey();
+      document.getElementById('manual-time-minutes').value = '15';
+      document.getElementById('manual-time-category').value = 'review';
+      document.getElementById('manual-time-note').value = '';
+      openModal('modal-manual-time');
+    }
+
+    function saveManualTimeEntry() {
+      const dateKey = document.getElementById('manual-time-date').value || todayKey();
+      const minutes = Math.max(1, Math.min(600, Number(document.getElementById('manual-time-minutes').value) || 0));
+      const category = document.getElementById('manual-time-category').value || 'review';
+      const note = document.getElementById('manual-time-note').value.trim();
+      if (!minutes) {
+        showToast('学習時間（分）を入力してください', 'warn');
+        return;
+      }
+      const sec = Math.round(minutes * 60);
+      addStudySeconds(dateKey, category, sec);
+      state.manualTimeLogs.unshift({
+        id: uid('mt'),
+        date: dateKey,
+        minutes: minutes,
+        category: category,
+        note: note,
+        createdAt: new Date().toISOString()
+      });
+      saveState();
+      closeModal('modal-manual-time');
+      renderHome();
+      if (!document.getElementById('modal-study-time').classList.contains('hidden')) {
+        renderStudyTimeModal();
+      }
+      showToast(dateKey + ' に ' + minutes + '分 を記録しました');
+    }
+
+    function deleteManualTimeLog(id) {
+      const log = state.manualTimeLogs.find(function (x) { return x.id === id; });
+      if (!log) return;
+      if (!confirm('この手動記録（' + log.date + ' / ' + log.minutes + '分）を削除しますか？')) return;
+      const row = state.studyTimeSecByDay[log.date];
+      if (row && typeof row[log.category] === 'number') {
+        row[log.category] = Math.max(0, row[log.category] - log.minutes * 60);
+      }
+      state.manualTimeLogs = state.manualTimeLogs.filter(function (x) { return x.id !== id; });
+      saveState();
+      renderHome();
+      renderStudyTimeModal();
+      showToast('手動記録を削除しました');
+    }
+
+    function openStudyTimeModal(initialDayKey) {
+      studyTimePeriod = 'day';
+      studyTimeOffset = 0;
+      studyTimeSort = 'chrono';
+      studyTimeSelectedKey = initialDayKey || todayKey();
+      renderStudyTimeModal();
+      openModal('modal-study-time');
+    }
+
+    function setStudyTimePeriod(period) {
+      studyTimePeriod = period || 'day';
+      studyTimeOffset = 0;
+      studyTimeSelectedKey = null;
+      renderStudyTimeModal();
+    }
+
+    function setStudyTimeSort(sort) {
+      studyTimeSort = sort || 'chrono';
+      renderStudyTimeModal();
+    }
+
+    function stepStudyTimeOffset(delta) {
+      if (studyTimePeriod === 'all') return;
+      studyTimeOffset = Math.min(0, studyTimeOffset + delta);
+      studyTimeSelectedKey = null;
+      renderStudyTimeModal();
+    }
+
+    function sumCats(dateKeys) {
+      const totals = { conversation: 0, listening: 0, composition: 0, review: 0, other: 0 };
+      dateKeys.forEach(function (dk) {
+        const row = state.studyTimeSecByDay[dk];
+        if (!row) return;
+        STUDY_CATS.forEach(function (c) {
+          totals[c.key] += Number(row[c.key]) || 0;
+        });
+      });
+      return totals;
+    }
+
+    function totalFromCatObj(cats) {
+      return STUDY_CATS.reduce(function (s, c) { return s + (Number(cats[c.key]) || 0); }, 0);
+    }
+
+    function getStudyTimeBuckets() {
+      const t = todayKey();
+      const now = parseDateKey(t);
+      const buckets = [];
+      let rangeLabel = '';
+      let avgUnitLabel = '1日平均';
+
+      if (studyTimePeriod === 'day') {
+        const endDk = addDaysKey(t, studyTimeOffset * 7);
+        const startDk = addDaysKey(endDk, -6);
+        rangeLabel = shortMd(startDk) + ' (' + dayOfWeekJa(startDk) + ') 〜 ' + shortMd(endDk) + ' (' + dayOfWeekJa(endDk) + ')';
+        avgUnitLabel = '1日平均';
+        for (let i = 0; i < 7; i++) {
+          const dk = addDaysKey(startDk, i);
+          const cats = sumCats([dk]);
+          buckets.push({
+            key: dk,
+            label: shortMd(dk),
+            subLabel: dayOfWeekJa(dk),
+            fullLabel: formatDateWithDay(dk),
+            cats: cats,
+            totalSec: totalFromCatObj(cats)
+          });
+        }
+      } else if (studyTimePeriod === 'week') {
+        const curMon = getMondayKey(t);
+        const endMon = addDaysKey(curMon, studyTimeOffset * 56);
+        const startMon = addDaysKey(endMon, -49);
+        rangeLabel = shortMd(startMon) + '週 〜 ' + shortMd(addDaysKey(endMon, 6));
+        avgUnitLabel = '1週平均';
+        for (let w = 0; w < 8; w++) {
+          const wk = addDaysKey(startMon, w * 7);
+          const dks = [];
+          for (let d = 0; d < 7; d++) dks.push(addDaysKey(wk, d));
+          const cats = sumCats(dks);
+          buckets.push({
+            key: wk,
+            label: shortMd(wk),
+            subLabel: '週',
+            fullLabel: shortMd(wk) + ' 〜 ' + shortMd(addDaysKey(wk, 6)),
+            cats: cats,
+            totalSec: totalFromCatObj(cats)
+          });
+        }
+      } else if (studyTimePeriod === 'month') {
+        const endMonthIdx = now.getFullYear() * 12 + now.getMonth() + studyTimeOffset * 12;
+        const startMonthIdx = endMonthIdx - 11;
+        const sY = Math.floor(startMonthIdx / 12), sM = (startMonthIdx % 12) + 1;
+        const eY = Math.floor(endMonthIdx / 12), eM = (endMonthIdx % 12) + 1;
+        rangeLabel = sY + '/' + String(sM).padStart(2, '0') + ' 〜 ' + eY + '/' + String(eM).padStart(2, '0');
+        avgUnitLabel = '1ヶ月平均';
+        const allKeys = Object.keys(state.studyTimeSecByDay);
+        for (let idx = startMonthIdx; idx <= endMonthIdx; idx++) {
+          const y = Math.floor(idx / 12);
+          const m = (idx % 12) + 1;
+          const prefix = y + '-' + String(m).padStart(2, '0');
+          const dks = allKeys.filter(function (k) { return k.startsWith(prefix + '-'); });
+          const cats = sumCats(dks);
+          buckets.push({
+            key: prefix,
+            label: m + '月',
+            subLabel: String(y).slice(-2),
+            fullLabel: y + '年' + m + '月',
+            cats: cats,
+            totalSec: totalFromCatObj(cats)
+          });
+        }
+      } else if (studyTimePeriod === 'year') {
+        const endY = now.getFullYear() + studyTimeOffset * 5;
+        const startY = endY - 4;
+        rangeLabel = startY + '年 〜 ' + endY + '年';
+        avgUnitLabel = '1年平均';
+        const allKeys = Object.keys(state.studyTimeSecByDay);
+        for (let y = startY; y <= endY; y++) {
+          const prefix = String(y);
+          const dks = allKeys.filter(function (k) { return k.startsWith(prefix + '-'); });
+          const cats = sumCats(dks);
+          buckets.push({
+            key: prefix,
+            label: prefix,
+            subLabel: '年',
+            fullLabel: prefix + '年',
+            cats: cats,
+            totalSec: totalFromCatObj(cats)
+          });
+        }
+      } else {
+        // 'all': show every recorded month (up to last 18) or current month
+        const allKeys = Object.keys(state.studyTimeSecByDay).sort();
+        const monthsMap = {};
+        allKeys.forEach(function (k) {
+          if (getDayTotalSec(k) <= 0) return;
+          const ym = k.slice(0, 7);
+          if (!monthsMap[ym]) monthsMap[ym] = [];
+          monthsMap[ym].push(k);
+        });
+        let monthList = Object.keys(monthsMap).sort();
+        if (monthList.length === 0) {
+          monthList = [t.slice(0, 7)];
+        }
+        rangeLabel = '全期間（' + monthList[0].replace('-', '/') + ' 〜 ' + monthList[monthList.length - 1].replace('-', '/') + '）';
+        avgUnitLabel = '1ヶ月平均';
+        monthList.forEach(function (ym) {
+          const cats = sumCats(monthsMap[ym] || []);
+          const parts = ym.split('-');
+          buckets.push({
+            key: ym,
+            label: Number(parts[1]) + '月',
+            subLabel: parts[0].slice(-2),
+            fullLabel: parts[0] + '年' + Number(parts[1]) + '月',
+            cats: cats,
+            totalSec: totalFromCatObj(cats)
+          });
+        });
+      }
+
+      if (studyTimeSort === 'desc') {
+        buckets.sort(function (a, b) { return b.totalSec - a.totalSec; });
+      } else if (studyTimeSort === 'asc') {
+        buckets.sort(function (a, b) { return a.totalSec - b.totalSec; });
+      }
+
+      return { buckets: buckets, rangeLabel: rangeLabel, avgUnitLabel: avgUnitLabel };
+    }
+
+    function renderStudyTimeModal() {
+      document.querySelectorAll('.st-period-btn').forEach(function (btn) {
+        const active = btn.getAttribute('data-st-period') === studyTimePeriod;
+        btn.className = active
+          ? 'st-period-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition whitespace-nowrap'
+          : 'st-period-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition whitespace-nowrap';
+      });
+      document.querySelectorAll('.st-sort-btn').forEach(function (btn) {
+        const active = btn.getAttribute('data-st-sort') === studyTimeSort;
+        btn.className = active
+          ? 'st-sort-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-900 text-white transition whitespace-nowrap'
+          : 'st-sort-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900 transition whitespace-nowrap';
+      });
+
+      const prevBtn = document.getElementById('st-nav-prev');
+      const nextBtn = document.getElementById('st-nav-next');
+      if (prevBtn) prevBtn.disabled = studyTimePeriod === 'all';
+      if (nextBtn) nextBtn.disabled = studyTimePeriod === 'all' || studyTimeOffset >= 0;
+
+      const data = getStudyTimeBuckets();
+      const buckets = data.buckets;
+      document.getElementById('st-range-label').textContent = data.rangeLabel;
+      document.getElementById('st-avg-label').textContent = data.avgUnitLabel;
+
+      const periodCats = { conversation: 0, listening: 0, composition: 0, review: 0, other: 0 };
+      let periodTotal = 0;
+      let peakBucket = null;
+      buckets.forEach(function (b) {
+        periodTotal += b.totalSec;
+        STUDY_CATS.forEach(function (c) { periodCats[c.key] += b.cats[c.key] || 0; });
+        if (!peakBucket || b.totalSec > peakBucket.totalSec) peakBucket = b;
+      });
+      const avgSec = buckets.length > 0 ? Math.round(periodTotal / buckets.length) : 0;
+
+      document.getElementById('st-sum-period').textContent = formatMinutes(periodTotal);
+      document.getElementById('st-sum-avg').textContent = formatMinutes(avgSec);
+      document.getElementById('st-sum-peak').textContent = peakBucket ? formatMinutes(peakBucket.totalSec) : '0分';
+      document.getElementById('st-sum-peak-sub').textContent = (peakBucket && peakBucket.totalSec > 0) ? peakBucket.fullLabel : '--';
+      document.getElementById('st-sum-total').textContent = formatMinutes(getAllTotalSec());
+      document.getElementById('st-sum-today-sub').textContent = '今日 ' + formatMinutes(getDayTotalSec(todayKey()));
+
+      // Default selected bar
+      if (!studyTimeSelectedKey || !buckets.some(function (b) { return b.key === studyTimeSelectedKey; })) {
+        const best = peakBucket && peakBucket.totalSec > 0 ? peakBucket : buckets[buckets.length - 1];
+        studyTimeSelectedKey = best ? best.key : null;
+      }
+
+      // Render Stacked Vertical Bar Chart
+      const svg = document.getElementById('st-chart-svg');
+      const W = 640, H = 225, padL = 44, padR = 14, padT = 22, padB = 42;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const baseY = padT + plotH;
+
+      const maxRaw = Math.max.apply(null, buckets.map(function (b) { return b.totalSec; }).concat([0]));
+      const niceMax = maxRaw <= 0 ? 1800 : Math.ceil((maxRaw / 60) / (maxRaw >= 7200 ? 60 : maxRaw >= 3600 ? 30 : 15)) * (maxRaw >= 7200 ? 60 : maxRaw >= 3600 ? 30 : 15) * 60;
+
+      let out = '';
+      [0, 0.5, 1].forEach(function (ratio) {
+        const y = baseY - plotH * ratio;
+        out += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="' + (ratio === 0 ? '#cbd5e1' : '#e2e8f0') + '" stroke-width="1"' + (ratio > 0 ? ' stroke-dasharray="3 3"' : '') + '/>';
+        out += '<text x="' + (padL - 8) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="end" fill="#94a3b8" font-size="10" font-weight="600">' + formatMinutes(niceMax * ratio) + '</text>';
+      });
+
+      const n = Math.max(1, buckets.length);
+      const slotW = plotW / n;
+      const barW = Math.max(10, Math.min(42, slotW * 0.58));
+
+      buckets.forEach(function (b, idx) {
+        const cx = padL + slotW * idx + slotW / 2;
+        const bx = cx - barW / 2;
+        const isSel = b.key === studyTimeSelectedKey;
+
+        if (isSel) {
+          out += '<rect x="' + (padL + slotW * idx + 2).toFixed(1) + '" y="' + (padT - 8) + '" width="' + Math.max(4, slotW - 4).toFixed(1) + '" height="' + (plotH + 46) + '" rx="10" fill="#eef2ff" opacity="0.7"/>';
+        }
+
+        if (b.totalSec > 0) {
+          let curY = baseY;
+          STUDY_CATS.forEach(function (c) {
+            const val = b.cats[c.key] || 0;
+            if (val <= 0) return;
+            const segH = Math.max(2, (val / niceMax) * plotH);
+            curY -= segH;
+            out += '<rect x="' + bx.toFixed(1) + '" y="' + curY.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + segH.toFixed(1) + '" fill="' + c.hex + '" rx="2"/>';
+          });
+          const lbl = formatBarShortDuration(b.totalSec);
+          if (lbl) {
+            out += '<text x="' + cx.toFixed(1) + '" y="' + Math.max(12, curY - 5).toFixed(1) + '" text-anchor="middle" fill="' + (isSel ? '#312e81' : '#475569') + '" font-size="9.5" font-weight="800">' + lbl + '</text>';
+          }
+        } else {
+          out += '<rect x="' + bx.toFixed(1) + '" y="' + (baseY - 3) + '" width="' + barW.toFixed(1) + '" height="3" rx="1.5" fill="#e2e8f0"/>';
+        }
+
+        const fontSize = n > 12 ? '8.5' : '10';
+        out += '<text x="' + cx.toFixed(1) + '" y="' + (baseY + 15) + '" text-anchor="middle" fill="' + (isSel ? '#4338ca' : '#475569') + '" font-size="' + fontSize + '" font-weight="' + (isSel ? '800' : '600') + '">' + escapeHtml(b.label) + '</text>';
+        out += '<text x="' + cx.toFixed(1) + '" y="' + (baseY + 28) + '" text-anchor="middle" fill="' + (isSel ? '#6366f1' : '#94a3b8') + '" font-size="8.5" font-weight="600">' + escapeHtml(b.subLabel) + '</text>';
+        out += '<rect data-st-bar-key="' + escapeHtml(b.key) + '" x="' + (padL + slotW * idx).toFixed(1) + '" y="0" width="' + slotW.toFixed(1) + '" height="' + H + '" fill="transparent" class="cursor-pointer"/>';
+      });
+
+      svg.innerHTML = out;
+
+      // Selected bar breakdown box
+      const detailBox = document.getElementById('st-selected-bar-detail');
+      const selBucket = buckets.find(function (b) { return b.key === studyTimeSelectedKey; });
+      if (selBucket) {
+        const chips = STUDY_CATS.filter(function (c) { return (selBucket.cats[c.key] || 0) > 0; }).map(function (c) {
+          return '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[11px] font-semibold">' +
+            '<span class="w-2 h-2 rounded-full ' + c.color + '"></span>' + c.label + ': ' + formatMinutesPrecise(selBucket.cats[c.key]) +
+          '</span>';
+        }).join('');
+        detailBox.innerHTML = '<div class="font-extrabold text-slate-800">' + escapeHtml(selBucket.fullLabel) + '：<span class="text-indigo-700">' + formatMinutesPrecise(selBucket.totalSec) + '</span></div>' +
+          '<div class="flex flex-wrap gap-1.5">' + (chips || '<span class="text-slate-400">記録なし</span>') + '</div>';
+      } else {
+        detailBox.innerHTML = '<span class="text-slate-400">棒グラフをタップすると内訳が表示されます</span>';
+      }
+
+      // Category ranking (desc)
+      document.getElementById('st-cat-total-badge').textContent = '合計 ' + formatMinutes(periodTotal);
+      const rankedCats = STUDY_CATS.map(function (c) {
+        return Object.assign({}, c, { sec: periodCats[c.key] || 0 });
+      }).sort(function (a, b) { return b.sec - a.sec; });
+
+      document.getElementById('st-category-ranking').innerHTML = rankedCats.map(function (c) {
+        const pct = periodTotal > 0 ? Math.round((c.sec / periodTotal) * 100) : 0;
+        return '<div class="space-y-1">' +
+          '<div class="flex items-center justify-between text-xs">' +
+            '<span class="inline-flex items-center gap-1.5 font-bold text-slate-700"><span class="w-2.5 h-2.5 rounded-sm ' + c.color + '"></span>' + c.label + '</span>' +
+            '<span class="font-extrabold text-slate-800">' + formatMinutesPrecise(c.sec) + ' <span class="text-slate-400 font-semibold">(' + pct + '%)</span></span>' +
+          '</div>' +
+          '<div class="h-2 bg-slate-200/70 rounded-full overflow-hidden"><div class="h-full ' + c.color + ' rounded-full transition-all" style="width:' + pct + '%"></div></div>' +
+        '</div>';
+      }).join('');
+
+      // Recent manual logs
+      const manualWrap = document.getElementById('st-manual-list');
+      if (state.manualTimeLogs.length === 0) {
+        manualWrap.innerHTML = '<div class="text-xs text-slate-400 text-center py-4 bg-slate-50 rounded-xl border border-dashed border-slate-200">手動記録はまだありません</div>';
+      } else {
+        manualWrap.innerHTML = state.manualTimeLogs.slice(0, 10).map(function (log) {
+          const catObj = STUDY_CATS.find(function (c) { return c.key === log.category; }) || STUDY_CATS[4];
+          return '<div class="flex items-center justify-between gap-2 bg-slate-50 rounded-xl border border-slate-200/70 px-3.5 py-2.5 text-xs">' +
+            '<div class="min-w-0">' +
+              '<div class="flex items-center gap-2 flex-wrap">' +
+                '<span class="font-bold text-slate-800">' + escapeHtml(log.date) + '</span>' +
+                '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600">' + escapeHtml(catObj.label) + '</span>' +
+                '<span class="font-extrabold text-indigo-700">' + log.minutes + '分</span>' +
+              '</div>' +
+              (log.note ? '<div class="text-[11px] text-slate-500 mt-0.5 truncate">' + escapeHtml(log.note) + '</div>' : '') +
+            '</div>' +
+            '<button type="button" data-del-manual-id="' + escapeHtml(log.id) + '" class="shrink-0 px-2.5 py-1 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 font-bold text-[11px]">削除</button>' +
+          '</div>';
+        }).join('');
+      }
+    }
+
+    document.getElementById('st-chart-svg').addEventListener('click', function (e) {
+      const target = e.target.closest('[data-st-bar-key]');
+      if (!target) return;
+      studyTimeSelectedKey = target.getAttribute('data-st-bar-key');
+      renderStudyTimeModal();
+    });
+
+    document.getElementById('st-manual-list').addEventListener('click', function (e) {
+      const btn = e.target.closest('button[data-del-manual-id]');
+      if (!btn) return;
+      deleteManualTimeLog(btn.getAttribute('data-del-manual-id'));
+    });
+
+    // ---------------------------------------------------------
+    // 8. Detail Dashboard Modal (Speaking Score Records + Lesson History) (RESTORED)
+    // ---------------------------------------------------------
+    function openDetailDashboardModal(mode, focusKey, subView) {
+      detailMode = mode === 'weekly' ? 'weekly' : 'daily';
+      detailSubView = subView === 'history' ? 'history' : 'overview';
+      detailPageOffset = 0;
+      detailSelectedPeriod = focusKey || null;
+      renderDetailDashboard();
+      openModal('modal-detail-dashboard');
+    }
+
+    function setDetailMode(mode) {
+      detailMode = mode === 'weekly' ? 'weekly' : 'daily';
+      detailPageOffset = 0;
+      renderDetailDashboard();
+    }
+
+    function setDetailSubView(subView) {
+      detailSubView = subView === 'history' ? 'history' : 'overview';
+      renderDetailDashboard();
+    }
+
+    function stepDetailPage(delta) {
+      detailPageOffset = Math.min(0, detailPageOffset + delta);
+      renderDetailDashboard();
+    }
+
+    function setDetailMetricGroup(group) {
+      detailMetricGroup = group || 'speaking';
+      renderDetailDashboard();
+    }
+
+    function buildDetailBarCardHtml(title, rows, metricKey, unit, maxHint, lowerIsBetter, isWeekly) {
+      const vals = rows.map(function (r) { return toNullableNum(r.item ? r.item[metricKey] : null); }).filter(function (v) { return v !== null; });
+      const autoMax = vals.length > 0 ? Math.max.apply(null, vals) : 10;
+      const chartMax = Math.max(maxHint || 0, autoMax * 1.15, 1);
+
+      const W = 250, H = 135, padL = 28, padR = 8, padT = 16, padB = 24;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const baseY = padT + plotH;
+      const slotW = plotW / DETAIL_PAGE_SIZE;
+      const barW = Math.min(18, slotW * 0.56);
+
+      let svgOut = '';
+      [0, 0.5, 1].forEach(function (ratio) {
+        const y = baseY - plotH * ratio;
+        svgOut += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="' + (ratio === 0 ? '#cbd5e1' : '#e2e8f0') + '" stroke-width="1"/>';
+        const tick = Math.round(chartMax * ratio * (chartMax <= 2 ? 10 : 1)) / (chartMax <= 2 ? 10 : 1);
+        svgOut += '<text x="' + (padL - 5) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="end" fill="#94a3b8" font-size="8.5" font-weight="600">' + tick + '</text>';
+      });
+
+      rows.forEach(function (r, idx) {
+        const cx = padL + slotW * idx + slotW / 2;
+        const bx = cx - barW / 2;
+        const v = r.item ? toNullableNum(r.item[metricKey]) : null;
+        if (v !== null && v >= 0) {
+          const bh = Math.max(3, (v / chartMax) * plotH);
+          const by = baseY - bh;
+          const color = lowerIsBetter ? '#0ea5e9' : '#6366f1';
+          svgOut += '<rect x="' + bx.toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="4" fill="' + color + '"/>';
+        }
+        svgOut += '<text x="' + cx.toFixed(1) + '" y="' + (baseY + 14) + '" text-anchor="middle" fill="#64748b" font-size="9" font-weight="700">' + r.slotNum + '</text>';
+      });
+
+      const listHtml = rows.map(function (r) {
+        const v = r.item ? toNullableNum(r.item[metricKey]) : null;
+        const valText = v !== null ? formatMetricVal(v, metricKey, unit) : '--';
+        const clickable = !isWeekly && r.item && r.item.id;
+        return '<div ' + (clickable ? 'data-dd-open-lesson="' + escapeHtml(r.item.id) + '" class="flex items-center justify-between py-1.5 px-2 rounded-lg hover:bg-indigo-50/70 cursor-pointer transition text-xs"' : 'class="flex items-center justify-between py-1.5 px-2 text-xs"') + '>' +
+          '<span class="text-slate-600 font-semibold truncate">' + r.slotNum + (isWeekly ? '週目' : '回目') + ' <span class="text-slate-400">(' + escapeHtml(r.dateLabel) + ')</span></span>' +
+          '<span class="font-extrabold ' + (v !== null ? 'text-slate-900' : 'text-slate-300') + ' shrink-0 ml-2">' + escapeHtml(valText) + '</span>' +
+        '</div>';
+      }).join('');
+
+      return '<div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm flex flex-col gap-3">' +
+        '<div class="flex items-center justify-between gap-2">' +
+          '<h5 class="text-sm font-extrabold text-slate-800">' + escapeHtml(title) + '</h5>' +
+          (lowerIsBetter ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-50 text-sky-700">低いほど◎</span>' : '') +
+        '</div>' +
+        '<svg viewBox="0 0 ' + W + ' ' + H + '" class="w-full h-auto select-none">' + svgOut + '</svg>' +
+        '<div class="bg-slate-50/80 rounded-xl border border-slate-100 p-2 divide-y divide-slate-100">' +
+          '<div class="text-[10px] font-bold text-slate-400 px-2 pb-1">スコア一覧' + (!isWeekly ? '（タップでレポート）' : '') + '</div>' +
+          listHtml +
+        '</div>' +
+      '</div>';
+    }
+
+    function renderDetailDashboard() {
+      const wrap = document.getElementById('dd-content');
+      const titleEl = document.getElementById('dd-modal-title');
+      const subEl = document.getElementById('dd-modal-subtitle');
+      if (!wrap) return;
+
+      if (detailSubView === 'history') {
+        if (titleEl) titleEl.textContent = 'レッスン履歴一覧';
+        if (subEl) subEl.textContent = '各レッスンをタップするとAIレッスンレポート（語彙・添削・指標詳細）が開きます';
+        const sortedDesc = state.lessons.slice().sort(function (a, b) {
+          if (a.date !== b.date) return b.date.localeCompare(a.date);
+          return (b.createdAt || '').localeCompare(a.createdAt || '');
+        });
+        const sourceLabels = {
+          'audio-json': { text: '音声JSON', cls: 'bg-indigo-50 text-indigo-700 border-indigo-100' },
+          'ai-text': { text: 'テキストAI', cls: 'bg-sky-50 text-sky-700 border-sky-100' },
+          'manual': { text: '手動メモ', cls: 'bg-slate-100 text-slate-600 border-slate-200' }
+        };
+        wrap.innerHTML = '<div class="flex flex-wrap items-center justify-between gap-2">' +
+            '<button type="button" onclick="setDetailSubView(\'overview\')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">← 発話スコアの記録に戻る</button>' +
+            '<div class="flex items-center gap-2">' +
+              '<span class="text-xs font-bold text-slate-500">全 ' + sortedDesc.length + ' 件</span>' +
+              '<button type="button" onclick="openAddLogModal(\'prompt\')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">＋ ログ追加</button>' +
+            '</div>' +
+          '</div>' +
+          (sortedDesc.length === 0
+            ? '<div class="bg-slate-50 rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">まだレッスン記録がありません。<br>ホームの「今日の学習ログを追加」から登録できます。</div>'
+            : '<div class="space-y-2.5">' + sortedDesc.map(function (l) {
+                const sm = sourceLabels[l.source] || sourceLabels.manual;
+                const uCount = getLessonUniqueWordCount(l);
+                const sVal = toNullableNum(l.score);
+                const wVal = toNullableNum(l.wpm);
+                return '<button type="button" data-dd-open-lesson="' + escapeHtml(l.id) + '" class="w-full text-left bg-white hover:bg-indigo-50/40 rounded-2xl border border-slate-200/80 hover:border-indigo-300 p-4 shadow-sm transition flex items-center justify-between gap-3">' +
+                  '<div class="min-w-0 space-y-1">' +
+                    '<div class="flex items-center gap-1.5 flex-wrap">' +
+                      '<span class="text-xs font-bold text-slate-500">' + escapeHtml(formatDateWithDay(l.date)) + '</span>' +
+                      '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ' + sm.cls + '">' + sm.text + '</span>' +
+                      (uCount !== null ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">ユニーク ' + uCount + '語</span>' : '') +
+                      (wVal !== null ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">WPM ' + formatMetricVal(wVal, 'wpm', '') + '</span>' : '') +
+                    '</div>' +
+                    '<div class="font-extrabold text-slate-900 text-sm sm:text-base truncate">' + escapeHtml(l.title || '学習記録') + '</div>' +
+                  '</div>' +
+                  '<div class="shrink-0 text-right">' +
+                    '<div class="text-lg font-extrabold text-indigo-700">' + (sVal !== null ? sVal + '<span class="text-xs font-semibold text-slate-400">点</span>' : '--') + '</div>' +
+                    '<div class="text-[11px] font-bold text-slate-400">' + escapeHtml(l.cefr || '--') + '</div>' +
+                  '</div>' +
+                '</button>';
+              }).join('') + '</div>');
+        return;
+      }
+
+      if (titleEl) titleEl.textContent = '発話スコアの記録・詳細分析';
+      if (subEl) subEl.textContent = '前回との比較・直近7回ごとの棒グラフ推移・スコア一覧を確認できます';
+
+      const isWeekly = detailMode === 'weekly';
+      const allItems = isWeekly ? getWeeklyAggregates() : getReportLessonsSorted();
+
+      if (allItems.length === 0) {
+        wrap.innerHTML = '<div class="space-y-4">' +
+          '<div class="bg-slate-50 rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">まだ採点・発話データがありません。<br>「今日の学習ログを追加」からJSONまたはテキストを登録すると、ここにグラフが表示されます。</div>' +
+          '<div class="flex justify-end"><button type="button" onclick="setDetailSubView(\'history\')" class="px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-200">レッスン履歴を確認する（' + state.lessons.length + '件） →</button></div>' +
+        '</div>';
+        return;
+      }
+
+      const latest = allItems[allItems.length - 1];
+      const prev = allItems.length >= 2 ? allItems[allItems.length - 2] : null;
+      const compareCards = [
+        { label: '総合スコア', key: 'score', unit: '点', val: latest.score, prev: prev ? prev.score : null, lower: false },
+        { label: 'WPM', key: 'wpm', unit: '', val: latest.wpm, prev: prev ? prev.wpm : null, lower: false },
+        { label: 'ユニーク単語数', key: 'uniqueWordsResolved', unit: '語', val: latest.uniqueWordsResolved, prev: prev ? prev.uniqueWordsResolved : null, lower: false },
+        { label: '総発話率', key: 'talkRatio', unit: '%', val: latest.talkRatio, prev: prev ? prev.talkRatio : null, lower: false }
+      ];
+
+      // 7-item pagination window (pageOffset 0 = latest 7 items)
+      const totalItems = allItems.length;
+      const maxPagesBack = Math.max(0, Math.ceil(totalItems / DETAIL_PAGE_SIZE) - 1);
+      if (detailPageOffset < -maxPagesBack) detailPageOffset = -maxPagesBack;
+      const endIdx = totalItems + detailPageOffset * DETAIL_PAGE_SIZE;
+      const startIdx = Math.max(0, endIdx - DETAIL_PAGE_SIZE);
+      const slice = allItems.slice(startIdx, Math.max(0, endIdx));
+
+      const rows = [];
+      for (let i = 0; i < DETAIL_PAGE_SIZE; i++) {
+        const item = slice[i] || null;
+        rows.push({
+          slotNum: startIdx + i + 1,
+          item: item,
+          dateLabel: item ? (isWeekly ? item.label : shortMd(item.date)) : '--/--'
+        });
+      }
+
+      const rangeText = (startIdx + 1) + '〜' + (startIdx + DETAIL_PAGE_SIZE) + (isWeekly ? ' 週' : ' レッスン');
+
+      const groupDefs = {
+        speaking: [
+          { title: 'WPM', key: 'wpm', unit: '', max: 140, lower: false },
+          { title: 'ユニーク単語数', key: 'uniqueWordsResolved', unit: '語', max: 250, lower: false },
+          { title: '総発話率', key: 'talkRatio', unit: '%', max: 100, lower: false }
+        ],
+        quality: [
+          { title: '総合スコア', key: 'score', unit: '点', max: 100, lower: false },
+          { title: 'フィラー率', key: 'fillerRate', unit: '%', max: 10, lower: true },
+          { title: 'エラー率', key: 'errorRate', unit: '%', max: 10, lower: true }
+        ],
+        sentences: [
+          { title: 'MLU（平均文長）', key: 'mlu', unit: '語', max: 15, lower: false },
+          { title: 'TTR（語彙多様性）', key: 'ttr', unit: '', max: 1, lower: false },
+          { title: '自己訂正', key: 'selfCorrection', unit: '回', max: 10, lower: false }
+        ]
+      };
+      const cols = groupDefs[detailMetricGroup] || groupDefs.speaking;
+
+      wrap.innerHTML =
+        // Latest vs Previous comparison card
+        '<div class="bg-slate-50/80 rounded-2xl border border-slate-200/80 p-4 sm:p-5 space-y-3">' +
+          '<div class="flex flex-wrap items-center justify-between gap-2">' +
+            '<div class="text-sm font-extrabold text-slate-900">' + (isWeekly ? '最新週と前週との比較' : '最新スコアと前回との比較') + '</div>' +
+            '<span class="text-xs font-semibold text-slate-500">' + escapeHtml(isWeekly ? (latest.label + latest.endLabel) : formatDateWithDay(latest.date)) + '</span>' +
+          '</div>' +
+          '<div class="grid grid-cols-2 lg:grid-cols-4 gap-3">' +
+            compareCards.map(function (c) {
+              return '<div class="bg-white rounded-2xl border border-slate-200/70 p-3.5 space-y-1">' +
+                '<div class="text-[11px] font-bold text-slate-500">' + c.label + '</div>' +
+                '<div class="text-xl font-extrabold text-slate-900 leading-tight">' + escapeHtml(formatMetricVal(c.val, c.key, c.unit)) + '</div>' +
+                '<div>' + buildDeltaBadgeHtml(c.val, c.prev, c.unit, c.lower, false) + '</div>' +
+              '</div>';
+            }).join('') +
+          '</div>' +
+        '</div>' +
+
+        // Lesson history CTA right beneath comparison card
+        '<div class="flex justify-end">' +
+          '<button type="button" onclick="setDetailSubView(\'history\')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-extrabold transition">' +
+            'レッスン履歴を確認する（' + state.lessons.length + '件） →' +
+          '</button>' +
+        '</div>' +
+
+        // Mode toggle (Lesson / Week)
+        '<div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/70">' +
+          '<button type="button" onclick="setDetailMode(\'daily\')" class="py-2 rounded-lg text-xs font-extrabold transition ' + (!isWeekly ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900') + '">レッスンごと</button>' +
+          '<button type="button" onclick="setDetailMode(\'weekly\')" class="py-2 rounded-lg text-xs font-extrabold transition ' + (isWeekly ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900') + '">週ごと</button>' +
+        '</div>' +
+
+        // Pagination header (7 per page)
+        '<div class="flex flex-wrap items-center justify-between gap-2">' +
+          '<div class="flex items-center gap-2">' +
+            '<button type="button" onclick="stepDetailPage(-1)" ' + (detailPageOffset <= -maxPagesBack ? 'disabled' : '') + ' class="w-8 h-8 rounded-full bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold disabled:opacity-35 disabled:pointer-events-none">‹</button>' +
+            '<span class="text-base sm:text-lg font-extrabold text-slate-900">' + rangeText + '</span>' +
+            '<button type="button" onclick="stepDetailPage(1)" ' + (detailPageOffset >= 0 ? 'disabled' : '') + ' class="w-8 h-8 rounded-full bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold disabled:opacity-35 disabled:pointer-events-none">›</button>' +
+          '</div>' +
+          '<div class="inline-flex bg-slate-100 p-0.5 rounded-xl border border-slate-200/70 overflow-x-auto no-scrollbar">' +
+            '<button type="button" onclick="setDetailMetricGroup(\'speaking\')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition whitespace-nowrap ' + (detailMetricGroup === 'speaking' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600') + '">発話スコア</button>' +
+            '<button type="button" onclick="setDetailMetricGroup(\'quality\')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition whitespace-nowrap ' + (detailMetricGroup === 'quality' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600') + '">総合・品質</button>' +
+            '<button type="button" onclick="setDetailMetricGroup(\'sentences\')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition whitespace-nowrap ' + (detailMetricGroup === 'sentences' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600') + '">文章・自己訂正</button>' +
+          '</div>' +
+        '</div>' +
+
+        // 3-column bar chart + list cards
+        '<div class="grid grid-cols-1 md:grid-cols-3 gap-4">' +
+          cols.map(function (c) {
+            return buildDetailBarCardHtml(c.title, rows, c.key, c.unit, c.max, c.lower, isWeekly);
+          }).join('') +
+        '</div>';
+    }
+
+    document.getElementById('dd-content').addEventListener('click', function (e) {
+      const btn = e.target.closest('[data-dd-open-lesson]');
+      if (!btn) return;
+      openLessonDetailModal(btn.getAttribute('data-dd-open-lesson'));
+    });
+
+    // ---------------------------------------------------------
+    // 9. AI Lesson Report Modal & Edit Existing Metrics Modal (RESTORED)
+    // ---------------------------------------------------------
+    function buildPosVocabSectionHtml(lesson) {
+      const pos = normalizePosWords(lesson.posWords);
+      const uCount = getLessonUniqueWordCount(lesson);
+      const tCount = toNullableNum(lesson.totalWords);
+      const savedSet = {};
+      state.vocab.forEach(function (v) { savedSet[v.word.toLowerCase()] = true; });
+
+      const posDefs = [
+        { key: 'nouns', label: '名詞' },
+        { key: 'verbs', label: '動詞' },
+        { key: 'adjectives', label: '形容詞' },
+        { key: 'adverbs', label: '副詞' }
+      ];
+
+      return '<div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 space-y-4">' +
+        '<div class="flex flex-wrap items-start justify-between gap-2">' +
+          '<div>' +
+            '<h4 class="text-base font-extrabold text-slate-900">語彙力</h4>' +
+            '<div class="flex flex-wrap gap-4 mt-1 text-xs font-semibold text-slate-600">' +
+              '<span>総単語数：<strong class="text-slate-900">' + (tCount !== null ? tCount.toLocaleString() : '--') + '</strong></span>' +
+              '<span>ユニーク単語数：<strong class="text-indigo-700">' + (uCount !== null ? uCount.toLocaleString() : '--') + '</strong></span>' +
+            '</div>' +
+          '</div>' +
+          '<button type="button" onclick="openEditLessonMetricsModal(\'' + escapeHtml(lesson.id) + '\')" class="text-[11px] font-bold text-indigo-600 hover:bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-100 transition whitespace-nowrap">語彙・スコア編集</button>' +
+        '</div>' +
+        (pos
+          ? '<div class="space-y-2.5 pt-2 border-t border-slate-100">' +
+              '<div class="text-xs font-bold text-slate-600">品詞ごとのユニーク単語（タップで辞書・単語帳保存）</div>' +
+              '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+                posDefs.map(function (pd) {
+                  const arr = pos[pd.key] || [];
+                  const expanded = !!ldPosExpanded[pd.key];
+                  const shown = expanded ? arr : arr.slice(0, 10);
+                  const remain = Math.max(0, arr.length - 10);
+                  return '<div class="bg-slate-50/80 rounded-2xl border border-slate-200/70 p-3.5 space-y-2">' +
+                    '<div class="text-xs font-extrabold text-slate-800">' + pd.label + '：' + arr.length + '</div>' +
+                    (arr.length === 0
+                      ? '<div class="text-xs text-slate-400">該当なし</div>'
+                      : '<div class="flex flex-wrap gap-1.5">' +
+                          shown.map(function (w) {
+                            const saved = !!savedSet[String(w).toLowerCase()];
+                            return '<button type="button" data-dict-word="' + escapeHtml(w) + '" class="pos-word-chip px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-700 text-xs font-medium text-slate-700 transition' + (saved ? ' saved-word' : '') + '">' + escapeHtml(w) + '</button>';
+                          }).join('') +
+                        '</div>' +
+                        (remain > 0
+                          ? '<button type="button" onclick="toggleLdPosExpand(\'' + pd.key + '\')" class="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 pt-1">' +
+                              (expanded ? '⌃ 折りたたむ' : '⌄ さらに' + remain + '単語を表示') +
+                            '</button>'
+                          : '')) +
+                  '</div>';
+                }).join('') +
+              '</div>' +
+            '</div>'
+          : '<div class="text-xs text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200 p-4 text-center">品詞ごとの単語リストはまだ登録されていません。<br>右上の「語彙・スコア編集」またはJSON取込から追加できます。</div>') +
+      '</div>';
+    }
+
+    function toggleLdPosExpand(posKey) {
+      ldPosExpanded[posKey] = !ldPosExpanded[posKey];
+      const lesson = state.lessons.find(function (l) { return l.id === ldCurrentLessonId; });
+      const wrap = document.getElementById('ld-vocab-wrapper');
+      if (lesson && wrap) wrap.innerHTML = buildPosVocabSectionHtml(lesson);
+    }
+
+    function toggleLdMetricHelp() {
+      ldShowMetricHelp = !ldShowMetricHelp;
+      const box = document.getElementById('ld-metric-help-box');
+      if (box) box.classList.toggle('hidden', !ldShowMetricHelp);
+    }
+
+    function openLessonDetailModal(lessonId) {
+      const lesson = state.lessons.find(function (l) { return l.id === lessonId; });
+      if (!lesson) return;
+      ldCurrentLessonId = lesson.id;
+      ldPosExpanded = { nouns: false, verbs: false, adjectives: false, adverbs: false };
+      ldShowMetricHelp = false;
+
+      const sourceMap = { 'audio-json': '音声JSON', 'ai-text': 'テキストAI採点', 'manual': '手動メモ' };
+      document.getElementById('ld-source-badge').textContent = sourceMap[lesson.source] || '記録';
+      document.getElementById('ld-title').textContent = lesson.title || 'レッスン詳細';
+      document.getElementById('ld-meta').textContent = formatDateWithDay(lesson.date) + ' ・ ' + (lesson.durationMin || 0) + '分' + (lesson.cefr ? ' ・ CEFR ' + lesson.cefr : '');
+
+      const uCount = getLessonUniqueWordCount(lesson);
+      const primaryCards = [
+        { label: '総合スコア', val: formatMetricVal(lesson.score, 'score', '点') },
+        { label: 'WPM', val: formatMetricVal(lesson.wpm, 'wpm', '') },
+        { label: 'ユニーク単語数', val: formatMetricVal(uCount, 'uniqueWords', '') },
+        { label: '総発話率', val: formatMetricVal(lesson.talkRatio, 'talkRatio', '%') }
+      ];
+      const secondaryCards = [
+        { label: 'フィラー率', val: formatMetricVal(lesson.fillerRate, 'fillerRate', '%') },
+        { label: 'エラー率', val: formatMetricVal(lesson.errorRate, 'errorRate', '%') },
+        { label: '自己訂正', val: formatMetricVal(lesson.selfCorrection, 'selfCorrection', '回') },
+        { label: 'MLU', val: formatMetricVal(lesson.mlu, 'mlu', '語') },
+        { label: 'TTR', val: formatMetricVal(lesson.ttr, 'ttr', '') }
+      ];
+
+      let html = '';
+
+      if (lesson.speakerDetected) {
+        html += '<div class="bg-indigo-50/70 border border-indigo-100 rounded-xl px-3.5 py-2.5 text-xs text-indigo-800"><strong>話者判別メモ：</strong>' + escapeHtml(lesson.speakerDetected) + '</div>';
+      }
+
+      // Speaking score cards
+      html += '<div class="space-y-3">' +
+        '<div class="flex items-center justify-between gap-2">' +
+          '<h4 class="text-base font-extrabold text-slate-900">あなたの発話データ</h4>' +
+          '<button type="button" onclick="toggleLdMetricHelp()" class="inline-flex items-center gap-1 text-[11px] font-bold text-slate-500 hover:text-indigo-700 bg-slate-100 hover:bg-indigo-50 px-2.5 py-1 rounded-full transition">? 指標の意味</button>' +
+        '</div>' +
+        '<div id="ld-metric-help-box" class="hidden bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 text-[11px] text-slate-600 leading-relaxed space-y-1">' +
+          '<div><strong>WPM</strong>：1分あたりの発話語数（ビジネス英会話では100〜130が目安）</div>' +
+          '<div><strong>ユニーク単語数</strong>：重複を除いた使用語彙数（多いほど表現の幅が広い）</div>' +
+          '<div><strong>総発話率</strong>：会話全体のうちあなたが話した割合</div>' +
+          '<div><strong>フィラー率 / エラー率</strong>：低いほど滑らか・正確</div>' +
+          '<div><strong>MLU</strong>：1文あたりの平均語数 ／ <strong>TTR</strong>：語彙の多様性（0〜1）</div>' +
+        '</div>' +
+        '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">' +
+          primaryCards.map(function (c) {
+            return '<div class="bg-indigo-50/60 border border-indigo-100 rounded-2xl p-3.5 text-center">' +
+              '<div class="text-[11px] font-bold text-indigo-600">' + c.label + '</div>' +
+              '<div class="text-xl sm:text-2xl font-extrabold text-indigo-900 mt-1">' + escapeHtml(c.val) + '</div>' +
+            '</div>';
+          }).join('') +
+        '</div>' +
+        '<div class="grid grid-cols-3 sm:grid-cols-5 gap-2">' +
+          secondaryCards.map(function (c) {
+            return '<div class="bg-slate-50 border border-slate-200/70 rounded-xl p-2 text-center">' +
+              '<div class="text-[10px] font-bold text-slate-500">' + c.label + '</div>' +
+              '<div class="text-xs sm:text-sm font-extrabold text-slate-800 mt-0.5">' + escapeHtml(c.val) + '</div>' +
+            '</div>';
+          }).join('') +
+        '</div>' +
+      '</div>';
+
+      // Vocabulary section
+      html += '<div id="ld-vocab-wrapper">' + buildPosVocabSectionHtml(lesson) + '</div>';
+
+      // Feedback lists
+      if (Array.isArray(lesson.goodPoints) && lesson.goodPoints.length > 0) {
+        html += '<div class="bg-emerald-50/60 border border-emerald-200/80 rounded-2xl p-4 space-y-2">' +
+          '<h4 class="text-sm font-extrabold text-emerald-900">良かった点</h4>' +
+          '<ul class="list-disc pl-5 space-y-1 text-xs text-emerald-900 leading-relaxed">' +
+            lesson.goodPoints.map(function (g) { return '<li>' + escapeHtml(g) + '</li>'; }).join('') +
+          '</ul>' +
+        '</div>';
+      }
+
+      if (Array.isArray(lesson.improvements) && lesson.improvements.length > 0) {
+        html += '<div class="bg-amber-50/60 border border-amber-200/80 rounded-2xl p-4 space-y-2">' +
+          '<h4 class="text-sm font-extrabold text-amber-900">改善ポイント</h4>' +
+          '<ul class="list-disc pl-5 space-y-1 text-xs text-amber-900 leading-relaxed">' +
+            lesson.improvements.map(function (im) { return '<li>' + escapeHtml(im) + '</li>'; }).join('') +
+          '</ul>' +
+        '</div>';
+      }
+
+      if (Array.isArray(lesson.pronunciationIssues) && lesson.pronunciationIssues.length > 0) {
+        html += '<div class="bg-violet-50/60 border border-violet-200/80 rounded-2xl p-4 space-y-2">' +
+          '<h4 class="text-sm font-extrabold text-violet-900">発音・イントネーション課題</h4>' +
+          '<ul class="list-disc pl-5 space-y-1 text-xs text-violet-900 leading-relaxed">' +
+            lesson.pronunciationIssues.map(function (p) { return '<li>' + escapeHtml(p) + '</li>'; }).join('') +
+          '</ul>' +
+        '</div>';
+      }
+
+      if (Array.isArray(lesson.corrections) && lesson.corrections.length > 0) {
+        html += '<div class="space-y-2.5">' +
+          '<h4 class="text-sm font-extrabold text-slate-900">添削フレーズ（' + lesson.corrections.length + '件）</h4>' +
+          lesson.corrections.map(function (c) {
+            return '<div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 space-y-1.5 text-xs">' +
+              '<div class="text-rose-600 line-through decoration-rose-300">' + escapeHtml(c.before || '') + '</div>' +
+              '<div class="text-emerald-700 font-extrabold text-sm">→ ' + escapeHtml(c.after || '') + '</div>' +
+              (c.reason ? '<div class="text-slate-600 leading-relaxed pt-1 border-t border-slate-100">' + escapeHtml(c.reason) + '</div>' : '') +
+            '</div>';
+          }).join('') +
+        '</div>';
+      }
+
+      if (lesson.note) {
+        html += '<div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 space-y-1.5">' +
+          '<h4 class="text-xs font-extrabold text-slate-700">メモ・振り返り</h4>' +
+          '<div class="text-xs text-slate-700 whitespace-pre-wrap leading-relaxed">' + escapeHtml(lesson.note) + '</div>' +
+        '</div>';
+      }
+
+      document.getElementById('ld-content').innerHTML = html;
+
+      document.getElementById('ld-delete-btn').onclick = function () { deleteLesson(lesson.id); };
+      document.getElementById('ld-edit-metrics-btn').onclick = function () { openEditLessonMetricsModal(lesson.id); };
+      document.getElementById('ld-compare-btn').onclick = function () {
+        closeModal('modal-lesson-detail');
+        openDetailDashboardModal('daily', lesson.id, 'overview');
+      };
+
+      openModal('modal-lesson-detail');
+    }
+
+    document.getElementById('ld-content').addEventListener('click', function (e) {
+      const btn = e.target.closest('button[data-dict-word]');
+      if (!btn) return;
+      e.stopPropagation();
+      const word = btn.getAttribute('data-dict-word');
+      if (word) openDictPopover(word, btn, '');
+    });
+
+    function openEditLessonMetricsModal(lessonId) {
+      const lesson = state.lessons.find(function (l) { return l.id === lessonId; });
+      if (!lesson) return;
+      editingLessonMetricsId = lesson.id;
+      document.getElementById('el-json-quick').value = '';
+      const pos = normalizePosWords(lesson.posWords) || { nouns: [], verbs: [], adjectives: [], adverbs: [] };
+      document.getElementById('el-unique-words').value = lesson.uniqueWords != null ? lesson.uniqueWords : '';
+      document.getElementById('el-total-words').value = lesson.totalWords != null ? lesson.totalWords : '';
+      document.getElementById('el-wpm').value = lesson.wpm != null ? lesson.wpm : '';
+      document.getElementById('el-talk-ratio').value = lesson.talkRatio != null ? lesson.talkRatio : '';
+      document.getElementById('el-score').value = lesson.score != null ? lesson.score : '';
+      document.getElementById('el-cefr').value = lesson.cefr || '';
+      document.getElementById('el-mlu').value = lesson.mlu != null ? lesson.mlu : '';
+      document.getElementById('el-ttr').value = lesson.ttr != null ? lesson.ttr : '';
+      document.getElementById('el-filler-rate').value = lesson.fillerRate != null ? lesson.fillerRate : '';
+      document.getElementById('el-error-rate').value = lesson.errorRate != null ? lesson.errorRate : '';
+      document.getElementById('el-self-correction').value = lesson.selfCorrection != null ? lesson.selfCorrection : '';
+      document.getElementById('el-pos-nouns').value = (pos.nouns || []).join(', ');
+      document.getElementById('el-pos-verbs').value = (pos.verbs || []).join(', ');
+      document.getElementById('el-pos-adjectives').value = (pos.adjectives || []).join(', ');
+      document.getElementById('el-pos-adverbs').value = (pos.adverbs || []).join(', ');
+      openModal('modal-edit-lesson-metrics');
+    }
+
+    function applyQuickLessonMetricsJson() {
+      const raw = document.getElementById('el-json-quick').value.trim();
+      if (!raw) {
+        showToast('JSONを貼り付けてください', 'warn');
+        return;
+      }
+      try {
+        const obj = parseJsonLoose(raw);
+        const v = normalizeLessonVocabFields(obj);
+        if (v.uniqueWords !== null) document.getElementById('el-unique-words').value = v.uniqueWords;
+        if (v.totalWords !== null) document.getElementById('el-total-words').value = v.totalWords;
+        if (toNullableNum(obj.wpm) !== null) document.getElementById('el-wpm').value = toNullableNum(obj.wpm);
+        if (toNullableNum(obj.talkRatio) !== null) document.getElementById('el-talk-ratio').value = toNullableNum(obj.talkRatio);
+        if (toNullableNum(obj.score) !== null) document.getElementById('el-score').value = toNullableNum(obj.score);
+        if (obj.cefr) document.getElementById('el-cefr').value = obj.cefr;
+        if (toNullableNum(obj.mlu) !== null) document.getElementById('el-mlu').value = toNullableNum(obj.mlu);
+        if (toNullableNum(obj.ttr) !== null) document.getElementById('el-ttr').value = toNullableNum(obj.ttr);
+        if (toNullableNum(obj.fillerRate) !== null) document.getElementById('el-filler-rate').value = toNullableNum(obj.fillerRate);
+        if (toNullableNum(obj.errorRate) !== null) document.getElementById('el-error-rate').value = toNullableNum(obj.errorRate);
+        if (toNullableNum(obj.selfCorrection) !== null) document.getElementById('el-self-correction').value = toNullableNum(obj.selfCorrection);
+        if (v.posWords) {
+          document.getElementById('el-pos-nouns').value = (v.posWords.nouns || []).join(', ');
+          document.getElementById('el-pos-verbs').value = (v.posWords.verbs || []).join(', ');
+          document.getElementById('el-pos-adjectives').value = (v.posWords.adjectives || []).join(', ');
+          document.getElementById('el-pos-adverbs').value = (v.posWords.adverbs || []).join(', ');
+        }
+        showToast('JSONの内容をフォームに反映しました（「変更を保存」で確定）');
+      } catch (e) {
+        showToast('JSONの形式が正しくありません', 'error');
+      }
+    }
+
+    function saveEditedLessonMetrics() {
+      const lesson = state.lessons.find(function (l) { return l.id === editingLessonMetricsId; });
+      if (!lesson) return;
+      const m = readManualVocabForm('el');
+      lesson.uniqueWords = m.uniqueWords;
+      lesson.totalWords = m.totalWords;
+      lesson.wpm = m.wpm;
+      lesson.talkRatio = m.talkRatio;
+      lesson.score = m.score;
+      lesson.cefr = m.cefr || lesson.cefr || '';
+      lesson.mlu = toNullableNum(document.getElementById('el-mlu').value.trim());
+      lesson.ttr = toNullableNum(document.getElementById('el-ttr').value.trim());
+      lesson.fillerRate = toNullableNum(document.getElementById('el-filler-rate').value.trim());
+      lesson.errorRate = toNullableNum(document.getElementById('el-error-rate').value.trim());
+      lesson.selfCorrection = toNullableNum(document.getElementById('el-self-correction').value.trim());
+      lesson.posWords = m.posWords;
+      saveState();
+      closeModal('modal-edit-lesson-metrics');
+      renderHome();
+      openLessonDetailModal(lesson.id);
+      showToast('語彙・発話スコアを更新しました');
+    }
+
+    // ---------------------------------------------------------
+    // 10. Add Learning Log Modal (Duplicate definitions REMOVED!)
     // ---------------------------------------------------------
     function buildScoringPromptText(mode, speakerMode) {
       const isText = mode === 'text';
@@ -3149,9 +4409,9 @@
 
       const helpText = document.getElementById('al-prompt-help-text');
       if (helpText) {
-        helpText.textContent = isTextPrompt
-          ? 'Web版Geminiに文字起こしテキストと下のプロンプトを一緒に送ると、スコア・語彙力・添削フレーズがJSONで返ってきます（WPM・発音課題は自動スキップ）。'
-          : 'Web版Geminiに25分などの音声ファイルをアップロードし、下のプロンプトを一緒に送ると、スコア・各指標・語彙力・添削フレーズがJSONで返ってきます。';
+        helpText.innerHTML = isTextPrompt
+          ? 'Web版Geminiに文字起こしテキストと下のプロンプトを一緒に送ると、スコア・語彙力・添削フレーズがJSONで返ってきます（WPM・発音課題は自動スキップ／<strong>API無料枠消費ゼロ</strong>）。'
+          : 'Web版Geminiに25分などの音声ファイルをアップロードし、下のプロンプトを一緒に送ると、スコア・各指標・語彙力・添削フレーズがJSONで返ってきます（<strong>API無料枠消費ゼロ</strong>）。';
       }
 
       const textDesc = document.getElementById('al-text-speaker-desc');
@@ -3212,38 +4472,6 @@
       const sm = normalizeSpeakerMode(state.settings.transcriptSpeakerMode);
       const label = (alPromptInputType === 'text' ? 'テキスト用' : '音声用') + '・' + (sm === 'self_only' ? '自分の発言のみ' : '話者自動判別');
       copyText(buildScoringPromptText(alPromptInputType, sm), '採点プロンプト（' + label + '）をコピーしました');
-    }
-
-    function openAddLogModal(tab) {
-      document.getElementById('al-prompt-preview').value = buildScoringPromptText('audio');
-      const hintBadge = document.getElementById('al-speaker-hint-badge');
-      if (hintBadge) {
-        const hint = (state.settings.speakerHint || '').trim();
-        hintBadge.textContent = hint ? 'ヒント適用中' : '自動推測モード';
-      }
-      document.getElementById('al-date').value = todayKey();
-      document.getElementById('al-duration').value = '25';
-      clearAddLogVocabForm();
-      document.getElementById('al-ai-status').classList.add('hidden');
-      switchAddLogTab(tab || 'prompt');
-      openModal('modal-add-log');
-    }
-
-    function switchAddLogTab(tab) {
-      ['prompt', 'json', 'text'].forEach(function (t) {
-        const panel = document.getElementById('al-panel-' + t);
-        if (panel) panel.classList.toggle('hidden', t !== tab);
-      });
-      document.querySelectorAll('.al-tab').forEach(function (btn) {
-        const active = btn.getAttribute('data-al-tab') === tab;
-        btn.className = active
-          ? 'al-tab px-3.5 py-2 rounded-t-xl text-xs font-bold border-b-2 border-indigo-600 text-indigo-700 whitespace-nowrap'
-          : 'al-tab px-3.5 py-2 rounded-t-xl text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap';
-      });
-    }
-
-    function copyScoringPrompt() {
-      copyText(buildScoringPromptText('audio'), '話者判別＆語彙集計入りの採点プロンプトをコピーしました');
     }
 
     function importLogFromJson() {
@@ -3349,7 +4577,7 @@
       const status = document.getElementById('al-ai-status');
       if (!(state.settings.apiKey || '').trim()) {
         status.className = 'text-xs font-semibold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2';
-        status.innerHTML = '<span>このブラウザに Gemini APIキー がまだ登録されていません（端末ごとに1回登録が必要です）。</span><button type="button" onclick="openSettingsModal()" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold whitespace-nowrap">設定画面を開く</button>';
+        status.innerHTML = '<span>このブラウザに Gemini APIキー がまだ登録されていません（API無料枠を使わないWeb版プロンプトも使えます）。</span><div class="flex gap-1.5"><button type="button" onclick="setAddLogPromptInputType(\'text\'); switchAddLogTab(\'prompt\');" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-[11px] font-bold whitespace-nowrap">Web版へ切替</button><button type="button" onclick="openSettingsModal()" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white text-[11px] font-bold whitespace-nowrap">設定を開く</button></div>';
         showToast('設定画面から Gemini APIキー を登録してください', 'error');
         return;
       }
@@ -3404,7 +4632,13 @@
         showToast(isSelfOnly ? 'AI採点（自分の発言のみ）を保存しました！' : '話者判別＆AI採点を保存しました！');
         openLessonDetailModal(lesson.id);
       } catch (e) {
-        status.textContent = e.message || 'AI採点に失敗しました';
+        if (e && e.status === 429) {
+          status.className = 'text-xs font-semibold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2';
+          status.innerHTML = '<div>' + escapeHtml(e.message) + '</div><button type="button" onclick="setAddLogPromptInputType(\'text\'); copyScoringPrompt(); switchAddLogTab(\'json\');" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold">Web版テキスト用プロンプトをコピーしてJSON取込へ</button>';
+        } else {
+          status.className = 'text-xs font-semibold text-rose-800 bg-rose-50 border border-rose-200 rounded-xl p-3';
+          status.textContent = e.message || 'AI採点に失敗しました';
+        }
         showToast(e.message || 'AI採点に失敗しました', 'error');
       } finally {
         btn.disabled = false;
@@ -3412,7 +4646,7 @@
     }
 
     // ---------------------------------------------------------
-    // 11. Material Studio Modal (Prompt Builder + AI + Batch Import + keyExpressions)
+    // 11. Material Studio Modal
     // ---------------------------------------------------------
     function updateMaterialActiveModelLabel() {
       const lbl = document.getElementById('ms-active-model-label');
@@ -3513,34 +4747,24 @@
         '   - 単一音声の読み上げでも自然に聞こえるよう、原則1人の話し手による自然な語り・メッセージ形式にすること（話者ラベル「A:」「B:」や括弧書きのト書きは本文に含めない）。',
         '2. 盛り込む学習要素は「最大3〜5個」に絞る',
         '   - 対象期間の全レッスン話題・添削・未定着単語を網羅しようとしないこと。',
-        '   - 選んだ1シーンに無理なく収まる話題・添削フレーズ・単語だけを採用し、場面と関係のない話題（例：決算交渉の話の中にキャンプや自販機を混ぜる等）は思い切って省くこと。',
-        '   - 省いた表現は別の機会に回してよい。「カバー率」より「会話の自然さ」を最優先すること。',
+        '   - 選んだ1シーンに無理なく収まる話題・添削フレーズ・単語だけを採用し、場面と関係のない話題は思い切って省くこと。「カバー率」より「会話の自然さ」を最優先すること。',
         '3. 文脈の飛躍・不自然なつなぎを禁止する',
         '   - キーワードを入れるために唐突な話題転換（不自然な "By the way" の連発など）をしないこと。',
-        '   - 現実の人間なら不自然な行動や前提（例：海外の訪問者が日本へハンコを持参する等）を作らないこと。',
         '   - レッスン時の誤りを含む表現は使わず、添削後の自然な口語表現で文脈に馴染ませること。',
         '4. 出力前のセルフチェック',
         '   - 「実際にビジネス現場や日常で、このまま相手に送ったり話したりしても違和感がないか」を通しで点検すること。',
-        '   - 「学習用語を入れるためだけに浮いている1文」や「急に話が飛ぶつなぎ」があれば、その文ごと削って前後の流れが自然な別の文に書き換えること。',
         '',
         '【瞬間英作文の日英一致ルール（厳守）】',
         '1. 作成手順',
         '   - 必ず先に、自然で口語的な模範英文（en）を1文確定すること（' + compMin + '〜' + compMax + '語）。',
         '   - 次に、確定した en に含まれる情報だけを使って、対応する日本語問題文（ja）を作成すること。',
-        '   - 元のレッスン発話を素材にしてもよいが、複数文の要素を勝手に混ぜたり、意訳で情報を落としたりしないこと。',
         '2. 1対1対応チェック（過不足の禁止）',
-        '   - 主語・人称、時制、頻度（often / usually / sometimes 等）、程度・感情の強さ（like＝好き / love＝大好き / really＝本当に 等）、時間・場所表現、単複・否定・疑問のすべてで、ja と en を完全に一致させること。',
-        '   - 語数条件（' + compMin + '〜' + compMax + '語）を満たすために en に語句を足した場合は、その要素も必ず ja に反映すること。',
+        '   - 主語・人称、時制、頻度（often / usually 等）、程度・感情の強さ（like＝好き / love＝大好き / really＝本当に 等）、時間・場所表現、単複・否定・疑問のすべてで、ja と en を完全に一致させること。',
+        '   - 語数条件を満たすために en に語句を足した場合は、その要素も必ず ja に反映すること。',
         '3. 不自然な英語の防止',
-        '   - 習慣の「週末に」は during the weekends ではなく on weekends を使う。',
-        '   - 「キャンプに行く」は go to camping ではなく go camping を使う。',
-        '4. 例（語数条件 10〜15語の場合）',
-        '   - NG: ja「私は家族とキャンプに行くのが大好きです。」 / en「I often go camping with my family during the weekends.」',
-        '     （理由：「大好き」が英語にない／often と週末が日本語にない／during the weekends が不自然）',
-        '   - OK（感情を主軸）: ja「私は晴れた週末に家族とキャンプに行くのが本当に大好きです。」 / en「I really love going camping with my family on sunny weekends.」',
-        '   - OK（頻度を主軸）: ja「私はリラックスするために、週末によく家族とキャンプに行きます。」 / en「I often go camping with my family on weekends to relax.」',
-        '5. 出力前のセルフチェック',
-        '   - JSON出力前に各問題の ja と en を照合し、「en に訳し漏れた要素」「ja にない追加要素」「不自然な前置詞・語法」が1つでもあれば書き直すこと。',
+        '   - 習慣の「週末に」は during the weekends ではなく on weekends、「キャンプに行く」は go camping を使う。',
+        '4. 出力前のセルフチェック',
+        '   - JSON出力前に各問題の ja と en を照合し、抜け・勝手な言い足し・不自然な前置詞があれば書き直すこと。',
         '',
         '【出力JSON形式】',
         '{',
@@ -3621,6 +4845,9 @@
         obj.listeningScripts.forEach(function (s) {
           if (s && s.text) {
             const keyExpressions = normalizeKeyExpressions(s.keyExpressions || s.expressions || []);
+            keyExpressions.forEach(function (exp) {
+              saveToDictCache(exp.phrase, { pos: exp.pos, meaning: exp.meaning, examples: exp.examples });
+            });
             state.scripts.unshift({
               id: uid('scr'),
               title: ensureDatePrefixTitle(s.title || 'Listening Practice', s.date || today),
@@ -3683,12 +4910,11 @@
       const box = document.getElementById('ms-analysis-box');
       if (!(state.settings.apiKey || '').trim()) {
         box.className = 'bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900 flex flex-wrap items-center justify-between gap-3';
-        box.innerHTML = '<div class="leading-relaxed"><strong>このブラウザに Gemini APIキー が未登録です。</strong><br>APIキーは端末・ブラウザごとに保存されるため、こちらの「設定」でも1回だけ登録してください。</div><button type="button" onclick="openSettingsModal()" class="shrink-0 px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold whitespace-nowrap">設定画面を開く</button>';
+        box.innerHTML = '<div class="leading-relaxed"><strong>APIキー未登録です。</strong>下の「プロンプトをコピー」でWeb版Gemini（API無料枠を使わない別枠）を利用することもできます。</div><button type="button" onclick="openSettingsModal()" class="shrink-0 px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold whitespace-nowrap">設定画面を開く</button>';
         showToast('設定画面から Gemini APIキー を登録してください', 'error');
         return;
       }
       const usedModel = getEffectiveMaterialModel();
-      const usingCustomModel = !!normalizeMaterialModel(state.settings.materialModel);
       btn.disabled = true;
       const oldText = btn.textContent;
       btn.textContent = '生成中...';
@@ -3697,17 +4923,19 @@
         const obj = await callGeminiTextJson(info.prompt, usedModel);
         const res = applyImportedMaterials(obj);
         box.className = 'bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-xs text-emerald-900 space-y-1';
-        box.innerHTML = '<div class="font-extrabold">生成＆一括登録が完了しました！（' + escapeHtml(usedModel) + '）</div>' +
+        box.innerHTML = '<div class="font-extrabold">生成＆一括登録が完了しました！</div>' +
           '<div>リスニング ' + res.addedScripts + '本' + (res.addedPackTitle ? ' ／ 瞬間英作文「' + escapeHtml(res.addedPackTitle) + '」' : '') + '</div>' +
           (obj.analysis ? '<div class="pt-1 border-t border-emerald-200 mt-1.5 leading-relaxed">' + escapeHtml(obj.analysis) + '</div>' : '');
         showToast('教材を自動生成＆一括登録しました！');
       } catch (e) {
-        let msg = e.message || '教材生成に失敗しました';
-        if (usingCustomModel) {
-          msg += '（※設定画面で「教材生成だけ使うモデル」を「通常モデルと同じ」に戻してお試しください）';
+        const msg = e.message || '教材生成に失敗しました';
+        if (e && e.status === 429) {
+          box.className = 'bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900 space-y-2.5 leading-relaxed';
+          box.innerHTML = '<div>' + escapeHtml(msg) + '</div><div class="flex flex-wrap gap-2"><button type="button" onclick="copyMaterialPrompt(); switchMaterialTab(\'import\');" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold">Web版プロンプトをコピーして一括登録タブへ</button><button type="button" onclick="openSettingsModal()" class="px-3.5 py-2 rounded-xl bg-white border border-amber-300 text-amber-900 font-bold">使用回数・モデルを確認</button></div>';
+        } else {
+          box.className = 'bg-rose-50 border border-rose-200 rounded-2xl p-4 text-xs text-rose-800 leading-relaxed';
+          box.textContent = msg;
         }
-        box.className = 'bg-rose-50 border border-rose-200 rounded-2xl p-4 text-xs text-rose-800 leading-relaxed';
-        box.textContent = msg;
         showToast(msg, 'error');
       } finally {
         btn.disabled = false;
@@ -3716,7 +4944,7 @@
     }
 
     // ---------------------------------------------------------
-    // 12. Listening & Shadowing (2-Tier UI + Key Expressions Panel + Context Dictionary)
+    // 12. Listening & Shadowing
     // ---------------------------------------------------------
     function renderListeningView() {
       const t1 = document.getElementById('listening-tier1');
@@ -3789,16 +5017,14 @@
     function updateListeningCacheBadge(scriptId) {
       const badge = document.getElementById('listening-cache-badge');
       if (!badge || !scriptId) return;
-      if (!(state.settings.apiKey || '').trim()) {
-        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-500';
-        badge.textContent = '標準音声';
-        return;
-      }
       getCachedAudio('scr_' + scriptId).then(function (blob) {
         if (activeScriptId !== scriptId) return;
         if (blob) {
           badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
           badge.textContent = '音声保存済み ✓';
+        } else if (!useGeminiTtsEnabled()) {
+          badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600';
+          badge.textContent = '標準音声（API消費ゼロ）';
         } else {
           badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600';
           badge.textContent = '初回再生時に生成';
@@ -3844,7 +5070,7 @@
       document.getElementById('active-script-meta').textContent = countWords(s.text) + ' words ・ ' + (s.tag || 'リスニング');
       const enginePill = document.getElementById('listening-engine-pill');
       if (enginePill) {
-        enginePill.textContent = (state.settings.apiKey || '').trim() ? 'Gemini AI音声' : '標準音声';
+        enginePill.textContent = useGeminiTtsEnabled() ? 'Gemini AI音声' : '標準音声（省エネ）';
       }
       updateListeningCacheBadge(s.id);
 
@@ -3859,7 +5085,6 @@
       if (jaText) jaText.textContent = s.translation || '';
       if (jaBox) jaBox.classList.toggle('hidden', !(hasJa && showTranslation));
 
-      // Update Expressions toggle button & panel visibility
       const expBtn = document.getElementById('btn-toggle-expressions');
       const expCountBadge = document.getElementById('btn-expressions-count');
       const expArr = Array.isArray(s.keyExpressions) ? s.keyExpressions : [];
@@ -3912,11 +5137,8 @@
     }
 
     function toggleListeningExpressionsPanel() {
-      if (listeningPanelMode === 'expressions') {
-        closeListeningExpressionsPanel();
-      } else {
-        openListeningExpressionsPanel();
-      }
+      if (listeningPanelMode === 'expressions') closeListeningExpressionsPanel();
+      else openListeningExpressionsPanel();
     }
 
     function setExpFilter(filter) {
@@ -3954,7 +5176,7 @@
           '<div class="text-sm font-extrabold text-slate-800">まだこのスクリプトの熟語・単語解説はありません</div>' +
           '<p class="text-xs text-slate-500 leading-relaxed max-w-md mx-auto">' +
             'AIが本文から <strong>熟語・句動詞・コロケーション</strong> や、あなたの使用済み語彙（現在 ' + knownInfo.list.length + '語登録）にまだない <strong>重要単語・自然な表現</strong> を抽出し、文脈解説と例文2つをまとめて作成します。<br>' +
-            '一度生成するとスクリプト内に保存され、2回目以降は待ち時間＆通信ゼロで開けます。' +
+            '一度生成するとスクリプト＆辞書キャッシュに保存され、2回目以降は待ち時間＆API消費ゼロで開けます。' +
           '</p>' +
           (hasKey
             ? '<button type="button" onclick="generateScriptExpressions()" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">✨ このスクリプトの単語・熟語解説を生成</button>'
@@ -3970,9 +5192,7 @@
       state.vocab.forEach(function (v) { savedSet[v.word.toLowerCase()] = true; });
 
       const indexed = expArr.map(function (item, origIdx) { return { item: item, origIdx: origIdx }; });
-      const filtered = expFilter === 'all'
-        ? indexed
-        : indexed.filter(function (row) { return row.item.type === expFilter; });
+      const filtered = expFilter === 'all' ? indexed : indexed.filter(function (row) { return row.item.type === expFilter; });
 
       if (filtered.length === 0) {
         body.innerHTML = '<div class="text-xs text-slate-400 text-center py-6">該当するカテゴリの項目はありません（「すべて」を選ぶと全件表示されます）</div>';
@@ -4098,13 +5318,6 @@
       const prompt = [
         'あなたはビジネス英語コーチです。以下のリスニング英文から、日本人の中級ビジネス英語学習者（CEFR B1）にとって重要な「熟語・句動詞・コロケーション・表現」と「学習者の使用済み語彙にまだなさそうな重要単語」を合計6〜10個抽出し、日本語で分かりやすく解説したJSONのみを返してください。',
         '',
-        '【抽出・作成ルール】',
-        '1. 熟語・句動詞・コロケーション（type: "idiom"）を優先的に含めること。',
-        '2. 学習者の既知語彙リストにすでに入っている基本単語だけの解説は避け、まだ使えていなさそうな語彙（type: "word"）や自然な会話表現・ニュアンス（type: "expression"）を選ぶこと。',
-        '3. context には本文から該当表現を含む短い抜粋をそのまま引用すること。',
-        '4. usage には「なぜこの場面でこの言い回しを使うのか」「前置詞や形の注意点」「聞き取り・ニュアンスのポイント」をやさしい日本語で1〜2文にまとめること。',
-        '5. examples には【自然で実用的な例文を必ず2つ】（基本1つ・応用1つ）、それぞれ正確な日本語訳（ja）を付けて入れること。',
-        '',
         '【出力JSON形式（JSONのみ出力）】',
         '{',
         '  "keyExpressions": [',
@@ -4146,6 +5359,9 @@
         if (items.length === 0) throw new Error('解説項目を抽出できませんでした。もう一度お試しください。');
         s.keyExpressions = items;
         s.expressionsGeneratedAt = new Date().toISOString();
+        items.forEach(function (exp) {
+          saveToDictCache(exp.phrase, { pos: exp.pos, meaning: exp.meaning, examples: exp.examples });
+        });
         saveState();
         expFilter = 'all';
         statusBox.dataset.keep = '';
@@ -4313,7 +5529,7 @@
         const s = state.scripts.find(function (x) { return x.id === editingScriptId; });
         if (s) {
           const textChanged = s.text !== text;
-          s.title = rawTitle || '無題スクリプト';
+          s.title = rawTitle || 'Listening Practice';
           s.tag = tag;
           s.text = text;
           s.translation = translation;
@@ -4323,7 +5539,7 @@
       } else {
         state.scripts.unshift({
           id: uid('scr'),
-          title: ensureDatePrefixTitle(rawTitle || '無題スクリプト', todayKey()),
+          title: ensureDatePrefixTitle(rawTitle || 'Listening Practice', todayKey()),
           tag: tag,
           text: text,
           translation: translation,
@@ -4394,7 +5610,7 @@
     }
 
     // ---------------------------------------------------------
-    // Dictionary Popover (Race-condition guard + Viewport-safe positioning + 2 examples + Error details)
+    // Dictionary Popover (Local Cache First + Race-condition Guard + Viewport-safe)
     // ---------------------------------------------------------
     function repositionDictPopover(anchorEl) {
       const pop = document.getElementById('dict-popover');
@@ -4464,22 +5680,24 @@
       ].join('\n');
       const obj = await callGeminiTextJson(prompt);
       const examples = normalizeExamplesList(obj.examples, obj.example);
-      return {
+      const result = {
         word: word,
         pos: String(obj.pos || '語句').trim(),
         meaning: String(obj.meaning || '').trim(),
         examples: examples,
         example: examples[0] ? examples[0].en : ''
       };
+      if (result.meaning) saveToDictCache(word, result);
+      return result;
     }
 
-    async function openDictPopover(word, anchorEl, contextSentence) {
+    async function openDictPopover(word, anchorEl, contextSentence, forceRefresh) {
       const cleanWord = String(word || '').trim();
       if (!cleanWord) return;
 
       const reqId = ++dictRequestSeq;
       dictActiveWord = cleanWord;
-      dictActiveData = null; // Reset immediately to prevent saving previous word
+      dictActiveData = null;
       dictActiveContext = String(contextSentence || '').trim();
       dictActiveAnchorEl = anchorEl || null;
 
@@ -4500,34 +5718,37 @@
       pop.classList.remove('hidden');
       repositionDictPopover(anchorEl);
 
-      const key = cleanWord.toLowerCase();
-      if (BUILTIN_DICT[key]) {
-        if (reqId !== dictRequestSeq) return;
-        const bi = BUILTIN_DICT[key];
-        dictActiveData = {
-          word: cleanWord,
-          pos: bi.pos,
-          meaning: bi.meaning,
-          examples: normalizeExamplesList(bi.examples, bi.example),
-          isError: false
-        };
-        fillDictPopover(dictActiveData, '内蔵辞書');
-        setDictSaveButtonState(cleanWord, false, false);
-        repositionDictPopover(anchorEl);
-        return;
+      // 1. Check zero-API local caches first!
+      if (!forceRefresh) {
+        const cached = lookupLocalDictCache(cleanWord);
+        if (cached) {
+          if (reqId !== dictRequestSeq) return;
+          dictActiveData = {
+            word: cleanWord,
+            pos: cached.pos,
+            meaning: cached.meaning,
+            examples: cached.examples,
+            isError: false
+          };
+          fillDictPopover(dictActiveData, cached.sourceLabel);
+          setDictSaveButtonState(cleanWord, false, false);
+          repositionDictPopover(anchorEl);
+          return;
+        }
       }
 
+      // 2. Fetch from Gemini AI Dictionary (and auto-save to dictCache)
       if ((state.settings.apiKey || '').trim()) {
         try {
           const data = await fetchWordDetailsWithAI(cleanWord, dictActiveContext);
-          if (reqId !== dictRequestSeq) return; // Discard stale response!
+          if (reqId !== dictRequestSeq) return;
           if (!data.meaning) throw new Error('意味データを取得できませんでした');
           dictActiveData = Object.assign({}, data, { isError: false });
-          fillDictPopover(dictActiveData, 'Gemini AI辞書（' + normalizeTextModel(state.settings.textModel) + '）');
+          fillDictPopover(dictActiveData, 'Gemini AI辞書（次回以降はAPI消費ゼロ）');
           setDictSaveButtonState(cleanWord, false, false);
           repositionDictPopover(anchorEl);
         } catch (e) {
-          if (reqId !== dictRequestSeq) return; // Discard stale error!
+          if (reqId !== dictRequestSeq) return;
           dictActiveData = null;
           document.getElementById('dict-pos').textContent = 'エラー';
           document.getElementById('dict-source').textContent = '取得失敗';
@@ -4552,7 +5773,7 @@
 
     function retryDictLookup() {
       if (dictActiveWord) {
-        openDictPopover(dictActiveWord, dictActiveAnchorEl, dictActiveContext);
+        openDictPopover(dictActiveWord, dictActiveAnchorEl, dictActiveContext, true);
       }
     }
 
@@ -4591,7 +5812,7 @@
     });
 
     function closeDictPopover() {
-      dictRequestSeq++; // Invalidate any in-flight request
+      dictRequestSeq++;
       dictActiveAnchorEl = null;
       const pop = document.getElementById('dict-popover');
       if (pop) pop.classList.add('hidden');
@@ -4640,7 +5861,7 @@
       saveState();
       updateHeaderBadges();
       setDictSaveButtonState(dictActiveData.word, false, false);
-      renderActiveListeningScript();
+      if (activeScriptId) renderActiveListeningScript();
       if (ldCurrentLessonId && !document.getElementById('modal-lesson-detail').classList.contains('hidden')) {
         const lesson = state.lessons.find(function (x) { return x.id === ldCurrentLessonId; });
         const wrap = document.getElementById('ld-vocab-wrapper');
@@ -4650,7 +5871,7 @@
     }
 
     // ---------------------------------------------------------
-    // 13. Instant Composition (2-Tier UI, 2-Step Flashcard, Default 日→英)
+    // 13. Instant Composition
     // ---------------------------------------------------------
     function renderCompositionView() {
       const t1 = document.getElementById('comp-tier1');
@@ -4784,20 +6005,14 @@
       item.en = newEn;
       item.note = newNote;
       saveState();
-
-      if (enChanged) {
-        await deleteCachedAudio('comp_' + item.id);
-      }
+      if (enChanged) await deleteCachedAudio('comp_' + item.id);
 
       const targetPackId = editingCompTarget.packId;
       editingCompTarget = null;
       closeModal('modal-edit-comp-item');
 
-      if (compSession && compSession.packId === targetPackId) {
-        renderCompFlashcard();
-      } else {
-        renderCompPackList();
-      }
+      if (compSession && compSession.packId === targetPackId) renderCompFlashcard();
+      else renderCompPackList();
       if (!document.getElementById('modal-comp-pack-items').classList.contains('hidden') && viewingPackItemsId === targetPackId) {
         renderCompPackItemsList(targetPackId);
       }
@@ -4862,14 +6077,25 @@
     }
 
     async function batchDownloadPackAudio(packId) {
-      if (!(state.settings.apiKey || '').trim()) {
-        showToast('Gemini APIキーを「設定」で登録してください', 'warn');
+      if (!useGeminiTtsEnabled()) {
+        showToast(state.settings.ttsEngine === 'webspeech' ? '標準音声モードのため一括保存は不要です（API消費ゼロ）' : 'Gemini APIキーを「設定」で登録してください', 'warn');
         return;
       }
       const p = state.compPacks.find(function (x) { return x.id === packId; });
       if (!p) return;
-      showToast('音声を一括生成中（0/' + p.items.length + '）...');
+      let missing = 0;
+      for (const it of p.items) {
+        const exists = await getCachedAudio('comp_' + it.id);
+        if (!exists) missing++;
+      }
+      if (missing === 0) {
+        showToast('すべての問題の音声はすでに保存済みです ✓');
+        return;
+      }
+      if (!confirm('未保存の ' + missing + ' 問ぶんのGemini音声を生成します（API呼び出し ' + missing + ' 回）。続けますか？')) return;
+      showToast('音声を一括生成中（0/' + missing + '）...');
       let done = 0;
+      let aborted = false;
       for (const it of p.items) {
         const key = 'comp_' + it.id;
         const exists = await getCachedAudio(key);
@@ -4877,13 +6103,17 @@
           try {
             const blob = await fetchGeminiTtsBlob(it.en);
             await setCachedAudio(key, blob);
+            done++;
           } catch (e) {
-            console.warn('batch audio error', e);
+            if (e && e.status === 429) {
+              aborted = true;
+              showToast('音声API上限（429）のため ' + done + '問で中断しました', 'warn');
+              break;
+            }
           }
         }
-        done++;
       }
-      showToast('音声一括保存が完了しました（' + done + '問）');
+      if (!aborted) showToast('音声一括保存が完了しました（新規 ' + done + '問）');
     }
 
     function startCompPack(packId) {
@@ -4896,12 +6126,7 @@
         sessionTimers.composition.unsavedSec = 0;
       }
       sessionTimers.composition.isManuallyPaused = false;
-      compSession = {
-        packId: packId,
-        pos: 0,
-        stage: 1,
-        completed: false
-      };
+      compSession = { packId: packId, pos: 0, stage: 1, completed: false };
       document.getElementById('comp-complete-screen').classList.add('hidden');
       document.getElementById('comp-card').classList.remove('hidden');
       renderCompositionView();
@@ -4920,7 +6145,7 @@
       syncListeningTimer();
     }
 
-    function exitCompTraining(alreadyDone) {
+    function exitCompTraining() {
       stopAllAudio();
       finishSessionTimer('composition', false);
       compSession = null;
@@ -5024,7 +6249,7 @@
     }
 
     // ---------------------------------------------------------
-    // 14. Vocabulary Deck (2 Examples + Audio + AI Enrich/Recovery)
+    // 14. Vocabulary Deck (1-Call Batch Enrich for Quota Saving!)
     // ---------------------------------------------------------
     function toggleVocabMode(mode) {
       vocabMode = mode === 'flash' ? 'flash' : 'list';
@@ -5072,7 +6297,7 @@
                   '<button type="button" data-vocab-delete="' + escapeHtml(v.id) + '" class="px-2 py-1 rounded-lg text-rose-500 hover:bg-rose-50 text-xs font-bold" title="削除">✕</button>' +
                 '</div>' +
               '</div>' +
-              '<div class="text-sm font-bold ' + (/失敗|未接続|APIキーを登録/.test(v.meaning || '') ? 'text-rose-600' : 'text-slate-800') + '">' + escapeHtml(v.meaning || '（意味未取得）') + '</div>' +
+              '<div class="text-sm font-bold ' + (/失敗|未接続|APIキーを登録|エラー/.test(v.meaning || '') ? 'text-rose-600' : 'text-slate-800') + '">' + escapeHtml(v.meaning || '（意味未取得）') + '</div>' +
               (v.note ? '<div class="text-[11px] text-slate-600 bg-slate-50 border border-slate-100 rounded-lg p-2 leading-relaxed">' + escapeHtml(v.note) + '</div>' : '') +
               (examples.length > 0
                 ? '<div class="space-y-1.5 pt-0.5">' + examples.map(function (ex, exIdx) {
@@ -5185,7 +6410,18 @@
     async function enrichVocabItem(id, btnEl) {
       const v = state.vocab.find(function (x) { return x.id === id; });
       if (!v) return;
-      if (!(state.settings.apiKey || '').trim() && !BUILTIN_DICT[v.word.toLowerCase()]) {
+      const localHit = lookupLocalDictCache(v.word);
+      if (localHit && localHit.examples && localHit.examples.length >= 2) {
+        v.pos = localHit.pos || v.pos || '語句';
+        v.meaning = localHit.meaning;
+        v.examples = localHit.examples;
+        v.example = localHit.examples[0].en;
+        saveState();
+        renderVocabView();
+        showToast('ローカル辞書から「' + v.word + '」を補完しました（API消費ゼロ）');
+        return;
+      }
+      if (!(state.settings.apiKey || '').trim()) {
         showToast('設定画面から Gemini APIキー を登録してください', 'error');
         return;
       }
@@ -5194,14 +6430,7 @@
         btnEl.textContent = '取得中...';
       }
       try {
-        const key = v.word.toLowerCase();
-        let data;
-        if (BUILTIN_DICT[key]) {
-          const bi = BUILTIN_DICT[key];
-          data = { pos: bi.pos, meaning: bi.meaning, examples: normalizeExamplesList(bi.examples) };
-        } else {
-          data = await fetchWordDetailsWithAI(v.word, '');
-        }
+        const data = await fetchWordDetailsWithAI(v.word, '');
         v.pos = data.pos || v.pos || '語句';
         if (data.meaning) v.meaning = data.meaning;
         if (data.examples && data.examples.length > 0) {
@@ -5220,43 +6449,80 @@
       }
     }
 
+    // Batched: sends up to 10 words per 1 single Gemini API call!
     async function batchEnrichIncompleteVocab() {
       if (isBatchEnrichingVocab) return;
       const targets = state.vocab.filter(isVocabIncomplete);
       if (targets.length === 0) return;
+
+      // First resolve any words already in BUILTIN_DICT / cache for ZERO API calls
+      const needApi = [];
+      let localUpdated = 0;
+      targets.forEach(function (v) {
+        const localHit = lookupLocalDictCache(v.word);
+        if (localHit && localHit.examples && localHit.examples.length >= 2) {
+          v.pos = localHit.pos || v.pos || '語句';
+          v.meaning = localHit.meaning;
+          v.examples = localHit.examples;
+          v.example = localHit.examples[0].en;
+          localUpdated++;
+        } else {
+          needApi.push(v);
+        }
+      });
+      if (localUpdated > 0) {
+        saveState();
+        renderVocabView();
+      }
+      if (needApi.length === 0) {
+        showToast(localUpdated + '件をローカル辞書から補完しました（API消費ゼロ）');
+        return;
+      }
+
       if (!(state.settings.apiKey || '').trim()) {
         showToast('設定画面から Gemini APIキー を登録してください', 'error');
         openSettingsModal();
         return;
       }
+
       const btn = document.getElementById('vocab-batch-enrich-btn');
       isBatchEnrichingVocab = true;
       if (btn) btn.disabled = true;
-      let updated = 0;
+
+      const chunkSize = 10;
+      let updated = localUpdated;
+      let callsMade = 0;
       try {
-        for (let i = 0; i < targets.length; i++) {
-          const v = targets[i];
-          if (btn) btn.textContent = '補完中 (' + (i + 1) + '/' + targets.length + ')';
-          const key = v.word.toLowerCase();
-          let data;
-          if (BUILTIN_DICT[key]) {
-            const bi = BUILTIN_DICT[key];
-            data = { pos: bi.pos, meaning: bi.meaning, examples: normalizeExamplesList(bi.examples) };
-          } else {
-            data = await fetchWordDetailsWithAI(v.word, '');
-            await new Promise(function (r) { setTimeout(r, 350); });
-          }
-          v.pos = data.pos || v.pos || '語句';
-          if (data.meaning) v.meaning = data.meaning;
-          if (data.examples && data.examples.length > 0) {
-            v.examples = data.examples;
-            v.example = data.examples[0].en;
-          }
-          updated++;
+        for (let i = 0; i < needApi.length; i += chunkSize) {
+          const chunk = needApi.slice(i, i + chunkSize);
+          const wordList = chunk.map(function (v) { return v.word; });
+          if (btn) btn.textContent = '一括補完中 (' + Math.min(i + chunkSize, needApi.length) + '/' + needApi.length + ')';
+          const prompt = [
+            '以下の英単語・表現それぞれについて、ビジネス英語文脈での品詞・簡潔な日本語訳・例文2つ（和訳付き）をJSON形式のみで返してください。',
+            '単語リスト: ' + JSON.stringify(wordList),
+            '{"items":[{"word":"exact word","pos":"品詞","meaning":"簡潔な日本語訳","examples":[{"en":"Example 1.","ja":"例文1の訳"},{"en":"Example 2.","ja":"例文2の訳"}]}]}'
+          ].join('\n');
+          callsMade++;
+          const resObj = await callGeminiTextJson(prompt);
+          const items = Array.isArray(resObj.items) ? resObj.items : [];
+          items.forEach(function (it) {
+            if (!it || !it.word) return;
+            const target = chunk.find(function (v) { return v.word.toLowerCase() === String(it.word).trim().toLowerCase(); });
+            if (!target) return;
+            const examples = normalizeExamplesList(it.examples, it.example);
+            if (it.meaning) target.meaning = String(it.meaning).trim();
+            target.pos = String(it.pos || target.pos || '語句').trim();
+            if (examples.length > 0) {
+              target.examples = examples;
+              target.example = examples[0].en;
+            }
+            saveToDictCache(target.word, { pos: target.pos, meaning: target.meaning, examples: examples });
+            updated++;
+          });
           saveState();
         }
         renderVocabView();
-        showToast(updated + '件の単語をAI補完しました！');
+        showToast(updated + '件の単語を補完しました！（API呼び出しわずか ' + callsMade + '回）');
       } catch (e) {
         renderVocabView();
         showToast(updated + '件完了後に中断：' + (e.message || 'エラー'), 'error');
@@ -5264,7 +6530,7 @@
         isBatchEnrichingVocab = false;
         if (btn) {
           btn.disabled = false;
-          btn.textContent = '✨ まとめてAI補完';
+          btn.textContent = '✨ まとめてAI補完（省エネ）';
         }
       }
     }
@@ -5302,7 +6568,7 @@
     }
 
     // ---------------------------------------------------------
-    // 15. Settings & Manual Backup / Restore (iCloud Drive / Files)
+    // 15. Settings, PWA & Manual Backup / Restore
     // ---------------------------------------------------------
     let pwaIconPreviewDataUrl = null;
 
@@ -5327,25 +6593,21 @@
         canvas.height = size;
         const ctx = canvas.getContext('2d');
         if (!ctx) return null;
-
         const s = size / 180;
         ctx.save();
         if (rounded) {
           traceRoundRect(ctx, 0, 0, size, size, 40 * s);
           ctx.clip();
         }
-
         const grad = ctx.createLinearGradient(0, 0, size, size);
         grad.addColorStop(0, '#6366f1');
         grad.addColorStop(1, '#4338ca');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, size, size);
-
         ctx.beginPath();
         ctx.arc(90 * s, 84 * s, 56 * s, 0, Math.PI * 2);
         ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
         ctx.fill();
-
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
         ctx.lineWidth = 6.5 * s;
         ctx.lineCap = 'round';
@@ -5355,25 +6617,21 @@
         ctx.beginPath();
         ctx.arc(90 * s, 74 * s, 53 * s, Math.PI - 0.36, Math.PI + 0.36);
         ctx.stroke();
-
         ctx.strokeStyle = '#ffffff';
         ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
         ctx.lineWidth = 10.5 * s;
         traceRoundRect(ctx, 70 * s, 38 * s, 40 * s, 66 * s, 20 * s);
         ctx.fill();
         ctx.stroke();
-
         ctx.beginPath();
         ctx.arc(90 * s, 84 * s, 37 * s, 0, Math.PI, false);
         ctx.stroke();
-
         ctx.beginPath();
         ctx.moveTo(90 * s, 121 * s);
         ctx.lineTo(90 * s, 144 * s);
         ctx.moveTo(68 * s, 144 * s);
         ctx.lineTo(112 * s, 144 * s);
         ctx.stroke();
-
         ctx.restore();
         return canvas.toDataURL('image/png');
       } catch (e) {
@@ -5397,10 +6655,7 @@
       const shareHint = document.getElementById('pwa-share-hint');
       const guideSteps = document.getElementById('pwa-guide-steps');
       if (!badge || !desc) return;
-
-      if (preview && pwaIconPreviewDataUrl) {
-        preview.src = pwaIconPreviewDataUrl;
-      }
+      if (preview && pwaIconPreviewDataUrl) preview.src = pwaIconPreviewDataUrl;
 
       const standalone = isStandaloneMode();
       if (standalone) {
@@ -5414,7 +6669,6 @@
         desc.textContent = 'Safariの共有ボタンから「ホーム画面に追加」すると、全画面アプリ＆専用アイコンで起動できます。';
         if (guideSteps) guideSteps.classList.remove('hidden');
       }
-
       if (shareHint) {
         const ua = navigator.userAgent || '';
         const isIpad = /iPad/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
@@ -5443,7 +6697,6 @@
             favLink.setAttribute('href', icon64Rounded);
           }
         }
-
         if (/^https?:/i.test(window.location.protocol) && icon192Rounded && icon512Rounded) {
           const baseUrl = window.location.href.split('#')[0];
           const scopeUrl = baseUrl.split('?')[0].replace(/[^/]*$/, '');
@@ -5468,7 +6721,6 @@
             manifestLink.setAttribute('href', 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest)));
           }
         }
-
         if (window.matchMedia) {
           const mq = window.matchMedia('(display-mode: standalone)');
           if (mq && typeof mq.addEventListener === 'function') {
@@ -5485,16 +6737,19 @@
       state.settings.textModel = normalizeTextModel(state.settings.textModel);
       state.settings.materialModel = normalizeMaterialModel(state.settings.materialModel);
       document.getElementById('set-api-key').value = state.settings.apiKey || '';
+      document.getElementById('set-tts-engine').value = state.settings.ttsEngine === 'webspeech' ? 'webspeech' : 'gemini';
       document.getElementById('set-tts-voice').value = state.settings.ttsVoice || 'Kore';
       document.getElementById('set-text-model').value = state.settings.textModel;
       document.getElementById('set-material-model').value = state.settings.materialModel;
+      document.getElementById('set-auto-fallback').checked = state.settings.autoModelFallback !== false;
       document.getElementById('set-speaker-hint').value = state.settings.speakerHint || '';
       document.getElementById('set-api-status').textContent = (state.settings.apiKey || '').trim()
-        ? 'APIキー登録済み（Gemini 3.5 / 3.8 が有効）'
+        ? 'APIキー登録済み（' + (state.settings.ttsEngine === 'webspeech' ? '音声は省エネ標準モード' : 'Gemini 3.5 / 3.8 が有効') + '）'
         : '未設定（標準音声で動作します）';
       document.getElementById('backup-include-key').checked = false;
       document.getElementById('backup-restore-confirm-area').classList.add('hidden');
       pendingRestorePayload = null;
+      renderApiUsageUI();
       renderBackupSummary();
       updatePwaStatusUI();
       openModal('modal-settings');
@@ -5506,7 +6761,6 @@
       summary.textContent = '現在のデータ：レッスン ' + state.lessons.length + '件 ／ リスニング ' + state.scripts.length +
         '本 ／ 瞬間英作文 ' + state.compPacks.length + 'パック ／ 単語 ' + state.vocab.length + '語 ／ 学習時間 ' + days + '日分';
       document.getElementById('backup-last-at').textContent = '最終：' + formatTimestamp(state.lastBackupAt);
-
       const shareBtn = document.getElementById('backup-share-btn');
       const canFileShare = typeof navigator.share === 'function' && typeof File === 'function';
       shareBtn.classList.toggle('opacity-60', !canFileShare);
@@ -5519,16 +6773,18 @@
 
     function saveSettings() {
       state.settings.apiKey = document.getElementById('set-api-key').value.trim();
+      state.settings.ttsEngine = document.getElementById('set-tts-engine').value === 'webspeech' ? 'webspeech' : 'gemini';
       state.settings.ttsVoice = document.getElementById('set-tts-voice').value;
       state.settings.textModel = normalizeTextModel(document.getElementById('set-text-model').value);
       state.settings.materialModel = normalizeMaterialModel(document.getElementById('set-material-model').value);
+      state.settings.autoModelFallback = document.getElementById('set-auto-fallback').checked;
       state.settings.speakerHint = document.getElementById('set-speaker-hint').value.trim();
       saveState();
       updateHeaderBadges();
       updateMaterialActiveModelLabel();
       if (activeScriptId) renderActiveListeningScript();
       document.getElementById('set-api-status').textContent = state.settings.apiKey
-        ? 'APIキー登録済み（Gemini 3.5 / 3.8 が有効）'
+        ? 'APIキー登録済み（' + (state.settings.ttsEngine === 'webspeech' ? '音声は省エネ標準モード' : 'Gemini 3.5 / 3.8 が有効') + '）'
         : '未設定（標準音声で動作します）';
       showToast('設定を保存しました');
     }
@@ -5536,9 +6792,11 @@
     function buildBackupPayload() {
       const includeKey = document.getElementById('backup-include-key').checked;
       const clonedSettings = {
+        ttsEngine: state.settings.ttsEngine === 'webspeech' ? 'webspeech' : 'gemini',
         ttsVoice: state.settings.ttsVoice || 'Kore',
         textModel: normalizeTextModel(state.settings.textModel),
         materialModel: normalizeMaterialModel(state.settings.materialModel),
+        autoModelFallback: state.settings.autoModelFallback !== false,
         speakerHint: state.settings.speakerHint || '',
         transcriptSpeakerMode: normalizeSpeakerMode(state.settings.transcriptSpeakerMode)
       };
@@ -5677,12 +6935,15 @@
       compSession = null;
       document.getElementById('backup-restore-confirm-area').classList.add('hidden');
       document.getElementById('set-api-key').value = state.settings.apiKey || '';
+      document.getElementById('set-tts-engine').value = state.settings.ttsEngine === 'webspeech' ? 'webspeech' : 'gemini';
       document.getElementById('set-tts-voice').value = state.settings.ttsVoice || 'Kore';
       document.getElementById('set-text-model').value = normalizeTextModel(state.settings.textModel);
       document.getElementById('set-material-model').value = normalizeMaterialModel(state.settings.materialModel);
+      document.getElementById('set-auto-fallback').checked = state.settings.autoModelFallback !== false;
       document.getElementById('set-speaker-hint').value = state.settings.speakerHint || '';
       updateMaterialActiveModelLabel();
       syncListeningTimer();
+      renderApiUsageUI();
       renderBackupSummary();
       renderHome();
       if (currentTab === 'listening') renderListeningView();
@@ -5697,6 +6958,8 @@
       const keepHint = state.settings.speakerHint || '';
       const keepMaterialModel = normalizeMaterialModel(state.settings.materialModel);
       const keepSpeakerMode = normalizeSpeakerMode(state.settings.transcriptSpeakerMode);
+      const keepTtsEngine = state.settings.ttsEngine === 'webspeech' ? 'webspeech' : 'gemini';
+      const keepAutoFallback = state.settings.autoModelFallback !== false;
       finishSessionTimer('listening', true);
       finishSessionTimer('composition', true);
       state = defaultState();
@@ -5704,10 +6967,13 @@
       state.settings.speakerHint = keepHint;
       state.settings.materialModel = keepMaterialModel;
       state.settings.transcriptSpeakerMode = keepSpeakerMode;
+      state.settings.ttsEngine = keepTtsEngine;
+      state.settings.autoModelFallback = keepAutoFallback;
       activeScriptId = null;
       compSession = null;
       saveState();
       syncListeningTimer();
+      renderApiUsageUI();
       renderBackupSummary();
       renderHome();
       if (currentTab === 'listening') renderListeningView();

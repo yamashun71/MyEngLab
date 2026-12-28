@@ -417,6 +417,9 @@
                 <span id="btn-expressions-count" class="hidden px-1.5 py-0.5 rounded-full bg-white text-indigo-700 text-[10px] font-extrabold leading-none border border-indigo-100">0</span>
               </button>
             </div>
+          </div>
+        </div>
+
         <!-- Japanese Translation Box (Fallback when sentence counts do not match 1-to-1) -->
         <div id="listening-ja-box" class="hidden bg-amber-50/70 rounded-2xl border border-amber-200/80 p-5 space-y-1.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -904,8 +907,10 @@
               <textarea id="el-pos-adjectives" rows="2" placeholder="busy, financial, formal, important" class="w-full p-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
             </div>
             <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">日本語訳（任意・1文ごと直下表示対応）</label>
-          <textarea id="sc-ja" rows="4" placeholder="日本語訳を入力してください。英文と同じ文数（または1文につき1行で改行）にすると、英文のすぐ下に1文ずつ表示されます" class="w-full p-3 rounded-xl border border-slate-200 leading-relaxed"></textarea>
+              <label class="block font-bold text-slate-600 mb-1">副詞（adverbs）</label>
+              <textarea id="el-pos-adverbs" rows="2" placeholder="actually, currently, usually" class="w-full p-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+            </div>
+          </div>
         </div>
       </div>
       <div class="px-6 py-4 border-t border-slate-100 flex justify-end gap-2">
@@ -1196,8 +1201,8 @@
           <textarea id="sc-text" rows="6" placeholder="英語スクリプトを入力してください..." class="w-full p-3 rounded-xl border border-slate-200 leading-relaxed"></textarea>
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">日本語訳（任意）</label>
-          <textarea id="sc-ja" rows="4" placeholder="日本語訳を入力すると、プレイヤー画面で表示／非表示を切り替えられます" class="w-full p-3 rounded-xl border border-slate-200 leading-relaxed"></textarea>
+          <label class="block text-xs font-bold text-slate-600 mb-1">日本語訳（任意・1文ごと直下表示対応）</label>
+          <textarea id="sc-ja" rows="4" placeholder="日本語訳を入力してください。英文と同じ文数（または1文につき1行で改行）にすると、英文のすぐ下に1文ずつ表示されます" class="w-full p-3 rounded-xl border border-slate-200 leading-relaxed"></textarea>
         </div>
       </div>
       <div class="px-6 py-4 border-t border-slate-100 flex justify-end gap-2">

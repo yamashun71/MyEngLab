@@ -161,7 +161,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">学習ダッシュボード</h1>
-          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">毎日の英会話・リスニング・瞬間英作文を一元管理</p>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">毎日の英会話・リスニング・瞬間英作文を一元管理 <span class="text-[10px] font-bold text-slate-400 ml-1">v2026-12-29</span></p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" onclick="openMaterialStudioModal('prompt')" class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 text-slate-700 text-xs sm:text-sm font-semibold transition-all shadow-sm whitespace-nowrap">
@@ -421,11 +421,15 @@
         </div>
 
         <!-- Japanese Translation Box (Fallback when sentence counts do not match 1-to-1) -->
-        <div id="listening-ja-box" class="hidden bg-amber-50/70 rounded-2xl border border-amber-200/80 p-5 space-y-1.5">
+        <div id="listening-ja-box" class="hidden bg-amber-50 rounded-2xl border border-amber-200 p-4 sm:p-5 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="text-xs font-bold text-amber-800">日本語訳（まとめ表示）</div>
-            <span id="listening-ja-fallback-note" class="text-[10px] font-semibold text-amber-700"></span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" id="btn-align-ja" onclick="alignScriptSentencesWithAI()" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold whitespace-nowrap transition disabled:opacity-50">✨ 英文の下に1文ずつ整列</button>
+              <button type="button" onclick="openEditActiveScript()" class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-amber-900 text-[11px] font-bold whitespace-nowrap transition">編集で揃える</button>
+            </div>
           </div>
+          <div id="listening-ja-fallback-note" class="text-[11px] font-semibold text-amber-700 leading-relaxed"></div>
           <p id="listening-ja-text" class="text-sm text-slate-800 leading-relaxed whitespace-pre-wrap"></p>
         </div>
 
@@ -1127,7 +1131,14 @@
                 <input id="ms-comp-max" type="number" min="6" max="30" value="15" onchange="updateMaterialPromptPreview()" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white font-bold" />
               </div>
             </div>
-            <p class="text-[11px] text-slate-500">※リスニングは常に2本：①学習内容連動（復習用・自然さ優先で1シーン＆最大3〜5要素に厳選）＋ ②無関係トピック×ワンランク上（初見力強化用）。どちらも英語タイトル＆重要単語・熟語解説付きで生成されます。</p>
+            <label class="flex items-start gap-2.5 pt-2.5 border-t border-slate-200/70 text-xs text-slate-700 cursor-pointer select-none">
+              <input id="ms-include-expressions" type="checkbox" onchange="updateMaterialPromptPreview()" class="rounded accent-indigo-600 w-4 h-4 mt-0.5 shrink-0" />
+              <span>
+                <strong class="text-slate-800">単語・熟語解説も同時に生成する（初期OFF・成功率優先）</strong>
+                <span class="block text-[11px] text-slate-500 mt-0.5">OFFのままにするとJSONが半分以下になり1発で成功しやすくなります。解説は各スクリプト画面の「単語・熟語解説」から必要な時だけ生成できます。</span>
+              </span>
+            </label>
+            <p class="text-[11px] text-slate-500">※リスニングは常に2本：①学習内容連動（復習用・自然さ優先で1シーン＆最大3〜5要素に厳選）＋ ②無関係トピック×ワンランク上（初見力強化用）。どちらも英語タイトル＆1文ごとの日本語訳（sentences）付きで生成されます。</p>
           </div>
 
           <!-- In-App AI Direct Generate -->
@@ -1155,8 +1166,8 @@
 
         <!-- Panel 2: Import JSON -->
         <div id="ms-panel-import" class="hidden space-y-3">
-          <p class="text-xs text-slate-600 leading-relaxed">Web版Geminiが出力したJSONをここに1回貼り付けるだけで、<strong>リスニング2本（英語タイトル・単語／熟語解説付き）</strong>と<strong>瞬間英作文パック</strong>が同時に登録されます（タイトル先頭に日付がなければ自動で付きます）。</p>
-          <textarea id="ms-import-json" rows="12" placeholder='{"analysis":"...","listeningScripts":[{"title":"2026-12-28 Weekly Update","tag":"学習連動","text":"...","translation":"...","keyExpressions":[...]}],"compositionPack":{"title":"...","items":[{"ja":"...","en":"...","note":"..."}]}}' class="w-full p-3 rounded-xl border border-slate-200 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          <p class="text-xs text-slate-600 leading-relaxed">Web版Geminiが出力したJSONをここに1回貼り付けるだけで、<strong>リスニング2本（英語タイトル・1文ごと和訳付き）</strong>と<strong>瞬間英作文パック</strong>が同時に登録されます（旧形式の <code>text</code>/<code>translation</code> や <code>keyExpressions</code> 付きにも対応）。</p>
+          <textarea id="ms-import-json" rows="12" placeholder='{"analysis":"...","listeningScripts":[{"title":"2026-12-29 Weekly Update","tag":"学習連動","sentences":[{"en":"First sentence.","ja":"1文目の訳。"}]}],"compositionPack":{"title":"...","items":[{"ja":"...","en":"...","note":"..."}]}}' class="w-full p-3 rounded-xl border border-slate-200 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
           <div id="ms-import-result" class="hidden text-xs font-semibold bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl p-3"></div>
           <div class="flex justify-end">
             <button type="button" onclick="importMaterialsFromJson()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">リスニング＆瞬間英作文を一括登録</button>
@@ -1474,6 +1485,7 @@
           <span class="text-xs text-slate-500">学習データをすべて消去して初期状態に戻す</span>
           <button type="button" onclick="resetAllData()" class="px-3 py-1.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold whitespace-nowrap">全データ初期化</button>
         </div>
+        <div class="text-[10px] font-semibold text-slate-400 text-right">アプリ版：v2026-12-29</div>
       </div>
     </div>
   </div>
@@ -1493,6 +1505,7 @@
     const DEFAULT_TEXT_MODEL = 'gemini-3.5-flash-lite';
     const SUPPORTED_TEXT_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash'];
     const TTS_MODEL = 'gemini-3.8-flash-lite-tts';
+    const APP_VERSION = 'v2026-12-29';
     const DETAIL_PAGE_SIZE = 7;
     const DICT_CACHE_MAX = 300;
 
@@ -1603,24 +1616,24 @@
         meaning: '効率的な',
         examples: [
           { en: 'This workflow is much more efficient.', ja: 'この業務フローはずっと効率的です。' },
-          { en: 'We are looking for a more efficient way to share notes.', ja: 'メモを共有するもっと効率的な方法を探しています。' }
-        ]
+    function sleep(ms) {
+      return new Promise(function (resolve) { setTimeout(resolve, ms); });
+    }
+
+    function parseJsonLoose(raw) {
+      let s = String(raw || '').trim();
+      s = s.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+      const firstBrace = s.indexOf('{');
+      const lastBrace = s.lastIndexOf('}');
+      if (firstBrace >= 0 && lastBrace > firstBrace) {
+        s = s.slice(firstBrace, lastBrace + 1);
       }
-    };
-
-    const STUDY_CATS = [
-      { key: 'conversation', label: '英会話', color: 'bg-indigo-600', hex: '#4f46e5' },
-      { key: 'listening', label: 'リスニング', color: 'bg-sky-500', hex: '#0ea5e9' },
-      { key: 'composition', label: '瞬間英作文', color: 'bg-violet-500', hex: '#8b5cf6' },
-      { key: 'review', label: '予習・復習', color: 'bg-amber-500', hex: '#f59e0b' },
-      { key: 'other', label: 'その他', color: 'bg-emerald-500', hex: '#10b981' }
-    ];
-
-    function getQuotaDayKey() {
       try {
-        return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date());
-      } catch (e) {
-        return formatDateKey(new Date(Date.now() - 8 * 3600 * 1000));
+        return JSON.parse(s);
+      } catch (firstErr) {
+        // Retry once after stripping common trailing commas before } or ]
+        const cleaned = s.replace(/,\s*([}\]])/g, '$1');
+        return JSON.parse(cleaned);
       }
     }
 
@@ -2722,128 +2735,46 @@
         body: JSON.stringify({
           contents: [{
             parts: [{
-              text: text,
-              speechMetadata: { style: 'clear, natural business English pace' }
-            }]
-          }],
-          generationConfig: {
-            responseModalities: ['AUDIO'],
-            speechConfig: {
-              voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } }
-            }
-          }
-        })
-      });
-      if (!res.ok) {
-        const err = new Error('TTS API HTTP ' + res.status);
-        err.status = res.status;
-        throw err;
-      }
-      const data = await res.json();
-      const parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && Array.isArray(data.candidates[0].content.parts))
-        ? data.candidates[0].content.parts
-        : [];
-      const part = parts.find(function (p) { return p && p.inlineData && p.inlineData.data; });
-      if (!part) throw new Error('Empty TTS audio');
-      return audioInlineDataToBlob(part.inlineData.data, part.inlineData.mimeType);
-    }
-
-    function speakWebSpeech(text, rate, onEnd) {
-      if (!window.speechSynthesis) {
-        if (onEnd) onEnd();
-        return;
-      }
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'en-US';
-      u.rate = rate || 1.0;
-      u.onend = function () { if (onEnd) onEnd(); };
-      u.onerror = function () { if (onEnd) onEnd(); };
-      window.speechSynthesis.speak(u);
-    }
-
-    async function playTextWithCache(cacheKey, text, rate, onEnded) {
-      stopAllAudio();
-      if (useGeminiTtsEnabled()) {
-        let blob = await getCachedAudio(cacheKey);
-        if (!blob) {
-          try {
-            showToast('Gemini音声を生成中...');
-            blob = await fetchGeminiTtsBlob(text);
-            await setCachedAudio(cacheKey, blob);
-          } catch (e) {
-            console.warn('TTS fallback to Web Speech', e);
-            if (e && e.status === 429) {
-              showToast('音声API上限（429）のため標準音声で再生します', 'warn');
-            }
-            speakWebSpeech(text, rate, onEnded);
-            return false;
-          }
-        }
-        currentAudioUrl = URL.createObjectURL(blob);
-        currentAudioObj = new Audio(currentAudioUrl);
-        currentAudioObj.playbackRate = rate || 1.0;
-        currentAudioObj.onended = function () { if (onEnded) onEnded(); };
-        currentAudioObj.play().catch(function () { speakWebSpeech(text, rate, onEnded); });
-        return true;
-      } else {
-        // Also play existing cached Gemini audio even if user switched engine to save quota
-        const existingBlob = await getCachedAudio(cacheKey);
-        if (existingBlob) {
-          currentAudioUrl = URL.createObjectURL(existingBlob);
-          currentAudioObj = new Audio(currentAudioUrl);
-          currentAudioObj.playbackRate = rate || 1.0;
-          currentAudioObj.onended = function () { if (onEnded) onEnded(); };
-          currentAudioObj.play().catch(function () { speakWebSpeech(text, rate, onEnded); });
-          return true;
-        }
-        speakWebSpeech(text, rate, onEnded);
-        return false;
-      }
-    }
-
-    function stopAllAudio() {
-      if (currentAudioObj) {
-        currentAudioObj.pause();
-        currentAudioObj = null;
-      }
-      if (currentAudioUrl) {
-        URL.revokeObjectURL(currentAudioUrl);
-        currentAudioUrl = null;
-      }
-      if (window.speechSynthesis) window.speechSynthesis.cancel();
-    }
-
-    function parseGemini429Detail(errText) {
-      const s = String(errText || '');
-      const isDaily = /PerDay|requests per day|GenerateRequestsPerDay/i.test(s);
-      const isMinute = /PerMinute|RPM|TPM|tokens per minute|requests per minute/i.test(s);
-      let retrySec = null;
-      const m = s.match(/"retryDelay"\s*:\s*"(\d+(?:\.\d+)?)s"/i) || s.match(/retry in\s+(\d+(?:\.\d+)?)\s*s/i);
-      if (m) retrySec = Math.round(Number(m[1]));
-      return { isDaily: isDaily, isMinute: isMinute, retrySec: retrySec };
-    }
-
-    async function callSingleGeminiJson(model, apiKey, promptText) {
+    async function callSingleGeminiJson(model, apiKey, promptText, options) {
+      const opts = options || {};
+      const timeoutMs = Number(opts.timeoutMs) > 0 ? Number(opts.timeoutMs) : 60000;
+      const useSchema = !!(opts.responseSchema && !opts._skipSchema);
       recordApiUsage(model);
       const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
+      const genConfig = { responseMimeType: 'application/json' };
+      if (useSchema) {
+        genConfig.responseSchema = opts.responseSchema;
+      }
+
+      const controller = typeof AbortController === 'function' ? new AbortController() : null;
+      const timerId = controller ? setTimeout(function () { controller.abort(); }, timeoutMs) : null;
       let res;
       try {
-        res = await fetch(url, {
+        const fetchOpts = {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             contents: [{ parts: [{ text: promptText }] }],
-            generationConfig: {
-              responseMimeType: 'application/json'
-            }
+            generationConfig: genConfig
           })
-        });
+        };
+        if (controller) fetchOpts.signal = controller.signal;
+        res = await fetch(url, fetchOpts);
       } catch (networkErr) {
+        if (networkErr && networkErr.name === 'AbortError') {
+          const timeoutErr = new Error('応答がタイムアウトしました（' + Math.round(timeoutMs / 1000) + '秒 / ' + model + '）');
+          timeoutErr.code = 'TIMEOUT';
+          timeoutErr.retryable = true;
+          throw timeoutErr;
+        }
         const err = new Error('通信エラーが発生しました（ネット接続やSafariのコンテンツブロッカーをご確認ください）');
         err.code = 'NETWORK_ERROR';
+        err.retryable = true;
         throw err;
+      } finally {
+        if (timerId !== null) clearTimeout(timerId);
       }
+
       if (!res.ok) {
         let detail = '';
         try {
@@ -2852,8 +2783,14 @@
         } catch (e) {
           detail = await res.text().catch(function () { return ''; });
         }
+        // Automatically retry once without responseSchema if the endpoint rejects schema syntax
+        if (res.status === 400 && useSchema && !/api.?key/i.test(detail) && /response.?schema|schema|Unknown name/i.test(detail)) {
+          return callSingleGeminiJson(model, apiKey, promptText, Object.assign({}, opts, { _skipSchema: true }));
+        }
         let hint = '';
         let quotaKind = '';
+        let retryable = false;
+        let shortCode = String(res.status);
         if (res.status === 400 && /api.?key/i.test(detail)) hint = '【APIキーを確認してください】';
         else if (res.status === 401 || res.status === 403) hint = '【APIキー無効または権限エラー】';
         else if (res.status === 404) hint = '【モデル利用不可・アプリを最新版へ更新してください】';
@@ -2861,37 +2798,82 @@
           const q = parseGemini429Detail(detail);
           if (q.isDaily) {
             quotaKind = 'RPD';
+            shortCode = '429 RPD';
             hint = '【1日の無料枠上限（RPD）です。日本時間17時（夏16時）にリセットされます。それまではWeb版Geminiプロンプトをご利用ください】';
           } else if (q.isMinute) {
             quotaKind = 'RPM';
+            shortCode = '429 RPM';
             hint = '【1分あたりの上限です。約60秒待ってから再試行してください】';
           } else {
             quotaKind = '429';
+            shortCode = '429';
             hint = '【無料枠の回数上限です。1分待つか、Web版Geminiプロンプトをご利用ください】';
           }
+        } else if (res.status === 500 || res.status === 502 || res.status === 503 || res.status === 504) {
+          retryable = true;
+          shortCode = res.status + ' 混雑';
+          hint = '【Google側の一時的な混雑・障害です。数秒おいて再度お試しください】';
         }
-        const err = new Error('APIエラー(' + res.status + ' / ' + model + ') ' + hint);
+        const err = new Error('APIエラー(' + shortCode + ' / ' + model + ') ' + hint);
         err.status = res.status;
+        err.code = shortCode;
         err.quotaKind = quotaKind;
+        err.retryable = retryable;
         err.detail = detail;
         throw err;
       }
+
       const data = await res.json();
-      const parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && Array.isArray(data.candidates[0].content.parts))
-        ? data.candidates[0].content.parts
-        : [];
-      const textPart = parts.find(function (p) { return p && typeof p.text === 'string' && !p.thought; }) ||
-        parts.find(function (p) { return p && typeof p.text === 'string'; });
-      const text = textPart && textPart.text;
-      if (!text) throw new Error('AIから有効な応答がありませんでした（形式エラー）');
-      try {
-        return parseJsonLoose(text);
-      } catch (parseErr) {
-        throw new Error('AI応答のJSON解析に失敗しました（再試行してください）');
+      const cand = data && data.candidates && data.candidates[0] ? data.candidates[0] : null;
+      const finishReason = cand && cand.finishReason ? String(cand.finishReason) : '';
+      if (finishReason === 'MAX_TOKENS') {
+        const err = new Error('出力が長すぎて途中で切れました（MAX_TOKENS）。「単語・熟語解説も同時に生成する」をOFFにするか、リスニング語数・問題数を減らしてお試しください。');
+        err.code = 'MAX_TOKENS';
+        err.retryable = false;
+        throw err;
       }
+      if (finishReason === 'SAFETY' || finishReason === 'RECITATION' || finishReason === 'PROHIBITED_CONTENT') {
+        const err = new Error('安全フィルター等により生成が中断されました（' + finishReason + '）。');
+        err.code = finishReason;
+        err.retryable = false;
+        throw err;
+      }
+
+      const parts = (cand && cand.content && Array.isArray(cand.content.parts))
+        ? cand.content.parts
+        : [];
+      const nonThoughtTexts = parts
+        .filter(function (p) { return p && typeof p.text === 'string' && !p.thought; })
+        .map(function (p) { return p.text; });
+      const text = nonThoughtTexts.length > 0
+        ? nonThoughtTexts.join('')
+        : parts.filter(function (p) { return p && typeof p.text === 'string'; }).map(function (p) { return p.text; }).join('');
+
+      if (!text) {
+        const err = new Error('AIから有効な応答がありませんでした（' + (finishReason || 'EMPTY') + '）');
+        err.code = 'EMPTY_RESPONSE';
+        err.retryable = true;
+        throw err;
+      }
+
+      let parsed;
+      try {
+        parsed = parseJsonLoose(text);
+      } catch (parseErr) {
+        const err = new Error('AI応答のJSON解析に失敗しました（' + model + '）');
+        err.code = 'JSON_PARSE';
+        err.retryable = true;
+        throw err;
+      }
+
+      if (typeof opts.validate === 'function') {
+        opts.validate(parsed);
+      }
+      return parsed;
     }
 
-    async function callGeminiTextJson(promptText, modelOverride) {
+    async function callGeminiTextJson(promptText, modelOverride, options) {
+      const opts = options || {};
       const apiKey = (state.settings.apiKey || '').trim();
       if (!apiKey) {
         const err = new Error('この端末・ブラウザに Gemini APIキー が未登録です（設定から登録してください）');
@@ -2909,22 +2891,53 @@
           if (!tryModels.includes(m)) tryModels.push(m);
         });
       }
+      const maxRetriesPrimary = typeof opts.maxRetries === 'number' ? Math.max(0, Math.min(3, opts.maxRetries)) : 1;
+      const notify = typeof opts.onProgress === 'function' ? opts.onProgress : function () {};
+
       let lastErr = null;
-      for (let i = 0; i < tryModels.length; i++) {
-        const m = tryModels[i];
-        try {
-          const result = await callSingleGeminiJson(m, apiKey, promptText);
-          if (i > 0) {
-            showToast(primaryModel + ' が上限のため ' + m + ' で処理しました', 'warn');
+      for (let mIdx = 0; mIdx < tryModels.length; mIdx++) {
+        const m = tryModels[mIdx];
+        const attemptsForModel = mIdx === 0 ? (1 + maxRetriesPrimary) : 1;
+        for (let attempt = 0; attempt < attemptsForModel; attempt++) {
+          if (mIdx > 0 && attempt === 0) {
+            notify('別モデル枠（' + m + '）に切り替えて再試行しています...');
           }
-          return result;
-        } catch (err) {
-          lastErr = err;
-          // Retry on next model bucket only for 429 rate-limit errors
-          if (err && err.status === 429 && i + 1 < tryModels.length) {
-            continue;
+          try {
+            const result = await callSingleGeminiJson(m, apiKey, promptText, opts);
+            if (mIdx > 0) {
+              showToast(primaryModel + ' が混雑・上限のため ' + m + ' で完了しました', 'warn');
+            }
+            return result;
+          } catch (err) {
+            lastErr = err;
+            // Non-retryable client / quota / truncation errors stop immediately
+            if (err && (
+              err.code === 'NO_API_KEY' ||
+              err.code === 'MAX_TOKENS' ||
+              err.code === 'SAFETY' ||
+              err.code === 'RECITATION' ||
+              err.code === 'PROHIBITED_CONTENT' ||
+              err.status === 400 ||
+              err.status === 401 ||
+              err.status === 403 ||
+              err.status === 404
+            )) {
+              throw err;
+            }
+            // On 429, jump straight to next fallback model bucket instead of burning wait time
+            if (err && err.status === 429) {
+              break;
+            }
+            // Retry transient 503/500/504/network/timeout/JSON errors with exponential backoff + jitter
+            if (err && err.retryable && attempt + 1 < attemptsForModel) {
+              const delayMs = 1800 * Math.pow(2, attempt) + Math.floor(Math.random() * 600);
+              const label = err.code || '一時エラー';
+              notify('一時エラー（' + label + '）のため ' + Math.max(1, Math.round(delayMs / 1000)) + '秒後に自動再試行します (' + (attempt + 2) + '/' + attemptsForModel + ')...');
+              await sleep(delayMs);
+              continue;
+            }
+            break;
           }
-          throw err;
         }
       }
       throw lastErr || new Error('Gemini API呼び出しに失敗しました');
@@ -4559,182 +4572,103 @@
     function saveManualLog() {
       const date = document.getElementById('al-date').value || todayKey();
       const durationMin = Math.max(0, Number(document.getElementById('al-duration').value) || 0);
-      const title = document.getElementById('al-title').value.trim() || '学習メモ';
-      const note = document.getElementById('al-text-input').value.trim();
-      const m = readManualVocabForm('al');
-      const hasAnyMetric = m.uniqueWords !== null || m.totalWords !== null || m.wpm !== null || m.talkRatio !== null || m.score !== null || !!m.posWords;
-      if (!note && !hasAnyMetric) {
-        showToast('メモまたは語彙・スコアを入力してください', 'warn');
-        return;
-      }
-      const lesson = {
-        id: uid('lsn'),
-        date: date,
-        title: title,
-        durationMin: durationMin,
-        source: 'manual',
-        score: m.score,
-        cefr: m.cefr || (m.score !== null ? 'B1' : ''),
-        wpm: m.wpm,
-        talkRatio: m.talkRatio,
-        totalWords: m.totalWords,
-        uniqueWords: m.uniqueWords,
-        posWords: m.posWords,
-        note: note,
-        createdAt: new Date().toISOString()
+    function buildMaterialResponseSchema(includeExpressions) {
+      const sentenceSchema = {
+        type: 'OBJECT',
+        properties: {
+          en: { type: 'STRING' },
+          ja: { type: 'STRING' }
+        },
+        required: ['en', 'ja']
       };
-      state.lessons.push(lesson);
-      if (durationMin > 0) addStudySeconds(date, 'conversation', durationMin * 60);
-      else saveState();
-      document.getElementById('al-text-input').value = '';
-      document.getElementById('al-title').value = '';
-      clearAddLogVocabForm();
-      closeModal('modal-add-log');
-      renderHome();
-      showToast('学習ログを保存しました' + (m.uniqueWords !== null ? '（ユニーク ' + m.uniqueWords + '語）' : ''));
-      if (hasAnyMetric) openLessonDetailModal(lesson.id);
-    }
-
-    async function scoreTextWithAI() {
-      const date = document.getElementById('al-date').value || todayKey();
-      const durationMin = Math.max(0, Number(document.getElementById('al-duration').value) || 0);
-      const titleInput = document.getElementById('al-title').value.trim();
-      const text = document.getElementById('al-text-input').value.trim();
-      const m = readManualVocabForm('al');
-      if (!text) {
-        showToast('採点するテキストを入力してください', 'warn');
-        return;
-      }
-      const btn = document.getElementById('al-ai-btn');
-      const status = document.getElementById('al-ai-status');
-      if (!(state.settings.apiKey || '').trim()) {
-        status.className = 'text-xs font-semibold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2';
-        status.innerHTML = '<span>このブラウザに Gemini APIキー がまだ登録されていません（API無料枠を使わないWeb版プロンプトも使えます）。</span><div class="flex gap-1.5"><button type="button" onclick="setAddLogPromptInputType(\'text\'); switchAddLogTab(\'prompt\');" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-[11px] font-bold whitespace-nowrap">Web版へ切替</button><button type="button" onclick="openSettingsModal()" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white text-[11px] font-bold whitespace-nowrap">設定を開く</button></div>';
-        showToast('設定画面から Gemini APIキー を登録してください', 'error');
-        return;
-      }
-      btn.disabled = true;
-      const speakerMode = normalizeSpeakerMode(state.settings.transcriptSpeakerMode);
-      const isSelfOnly = speakerMode === 'self_only';
-      status.className = 'text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-100 rounded-xl p-3';
-      status.textContent = isSelfOnly
-        ? 'あなたの発言のみとして採点・語彙集計しています...'
-        : '話者を自動判別して、あなたの発言のみを採点・語彙集計しています...';
-      try {
-        const prompt = buildScoringPromptText('text', speakerMode) + '\n\n【分析対象テキスト】\n' + text;
-        const obj = await callGeminiTextJson(prompt);
-        const aiVocab = normalizeLessonVocabFields(obj);
-        const finalPos = m.posWords || aiVocab.posWords;
-        const finalUnique = m.uniqueWords !== null ? m.uniqueWords : (aiVocab.uniqueWords !== null ? aiVocab.uniqueWords : countUniqueFromPosWords(finalPos));
-        const finalTotal = m.totalWords !== null ? m.totalWords : aiVocab.totalWords;
-        const lesson = {
-          id: uid('lsn'),
-          date: date,
-          title: titleInput || obj.title || 'テキストAI採点',
-          durationMin: durationMin,
-          source: 'ai-text',
-          speakerDetected: isSelfOnly ? '学習者の発言のみとして採点（話者分離なし）' : (obj.speakerDetected || '自動判別（テキスト）'),
-          score: m.score !== null ? m.score : toNullableNum(obj.score),
-          cefr: m.cefr || obj.cefr || 'B1',
-          wpm: m.wpm !== null ? m.wpm : null,
-          talkRatio: m.talkRatio !== null ? m.talkRatio : (isSelfOnly ? null : toNullableNum(obj.talkRatio)),
-          fillerRate: toNullableNum(obj.fillerRate),
-          errorRate: toNullableNum(obj.errorRate),
-          selfCorrection: toNullableNum(obj.selfCorrection),
-          mlu: toNullableNum(obj.mlu),
-          ttr: toNullableNum(obj.ttr),
-          totalWords: finalTotal,
-          uniqueWords: finalUnique,
-          posWords: finalPos,
-          goodPoints: Array.isArray(obj.goodPoints) ? obj.goodPoints : [],
-          improvements: Array.isArray(obj.improvements) ? obj.improvements : [],
-          pronunciationIssues: [],
-          corrections: Array.isArray(obj.corrections) ? obj.corrections : [],
-          note: (obj.note ? obj.note + '\n\n' : '') + '【元テキスト】\n' + text,
-          createdAt: new Date().toISOString()
+      const scriptProps = {
+        title: { type: 'STRING' },
+        tag: { type: 'STRING' },
+        sentences: { type: 'ARRAY', items: sentenceSchema }
+      };
+      const scriptRequired = ['title', 'tag', 'sentences'];
+      if (includeExpressions) {
+        scriptProps.keyExpressions = {
+          type: 'ARRAY',
+          items: {
+            type: 'OBJECT',
+            properties: {
+              phrase: { type: 'STRING' },
+              type: { type: 'STRING' },
+              pos: { type: 'STRING' },
+              meaning: { type: 'STRING' },
+              context: { type: 'STRING' },
+              usage: { type: 'STRING' },
+              examples: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    en: { type: 'STRING' },
+                    ja: { type: 'STRING' }
+                  },
+                  required: ['en', 'ja']
+                }
+              }
+            },
+            required: ['phrase', 'type', 'pos', 'meaning', 'usage', 'examples']
+          }
         };
-        state.lessons.push(lesson);
-        if (durationMin > 0) addStudySeconds(date, 'conversation', durationMin * 60);
-        else saveState();
-        document.getElementById('al-text-input').value = '';
-        document.getElementById('al-title').value = '';
-        clearAddLogVocabForm();
-        closeModal('modal-add-log');
-        renderHome();
-        showToast(isSelfOnly ? 'AI採点（自分の発言のみ）を保存しました！' : '話者判別＆AI採点を保存しました！');
-        openLessonDetailModal(lesson.id);
-      } catch (e) {
-        if (e && e.status === 429) {
-          status.className = 'text-xs font-semibold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2';
-          status.innerHTML = '<div>' + escapeHtml(e.message) + '</div><button type="button" onclick="setAddLogPromptInputType(\'text\'); copyScoringPrompt(); switchAddLogTab(\'json\');" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold">Web版テキスト用プロンプトをコピーしてJSON取込へ</button>';
-        } else {
-          status.className = 'text-xs font-semibold text-rose-800 bg-rose-50 border border-rose-200 rounded-xl p-3';
-          status.textContent = e.message || 'AI採点に失敗しました';
-        }
-        showToast(e.message || 'AI採点に失敗しました', 'error');
-      } finally {
-        btn.disabled = false;
+        scriptRequired.push('keyExpressions');
       }
-    }
-
-    // ---------------------------------------------------------
-    // 11. Material Studio Modal
-    // ---------------------------------------------------------
-    function updateMaterialActiveModelLabel() {
-      const lbl = document.getElementById('ms-active-model-label');
-      if (!lbl) return;
-      const custom = normalizeMaterialModel(state.settings.materialModel);
-      const effective = getEffectiveMaterialModel();
-      lbl.textContent = custom
-        ? '使用モデル：' + effective + '（教材生成専用）'
-        : '使用モデル：' + effective + '（通常モデルと同じ）';
-    }
-
-    function openMaterialStudioModal(tab) {
-      document.getElementById('ms-start-date').value = addDaysKey(todayKey(), -6);
-      document.getElementById('ms-end-date').value = todayKey();
-      document.getElementById('ms-analysis-box').classList.add('hidden');
-      document.getElementById('ms-import-result').classList.add('hidden');
-      updateMaterialActiveModelLabel();
-      switchMaterialTab(tab || 'prompt');
-      updateMaterialPromptPreview();
-      openModal('modal-material-studio');
-    }
-
-    function switchMaterialTab(tab) {
-      document.getElementById('ms-panel-prompt').classList.toggle('hidden', tab !== 'prompt');
-      document.getElementById('ms-panel-import').classList.toggle('hidden', tab !== 'import');
-      document.getElementById('ms-tab-prompt').className = tab === 'prompt'
-        ? 'px-4 py-2 rounded-t-xl text-xs font-bold border-b-2 border-indigo-600 text-indigo-700'
-        : 'px-4 py-2 rounded-t-xl text-xs font-bold border-b-2 border-transparent text-slate-500';
-      document.getElementById('ms-tab-import').className = tab === 'import'
-        ? 'px-4 py-2 rounded-t-xl text-xs font-bold border-b-2 border-indigo-600 text-indigo-700'
-        : 'px-4 py-2 rounded-t-xl text-xs font-bold border-b-2 border-transparent text-slate-500';
-    }
-
-    function setMaterialPreset(preset) {
-      materialPreset = preset;
-      document.querySelectorAll('.ms-preset').forEach(function (btn) {
-        const active = btn.getAttribute('data-preset') === preset;
-        btn.className = active
-          ? 'ms-preset py-2 rounded-xl text-xs font-bold border border-indigo-600 bg-indigo-600 text-white'
-          : 'ms-preset py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700';
-      });
-      document.getElementById('ms-custom-dates').classList.toggle('hidden', preset !== 'custom');
-      updateMaterialPromptPreview();
-    }
-
-    function getMaterialDateRange() {
-      const t = todayKey();
-      const mon = getMondayKey(t);
-      if (materialPreset === 'this_week') return { start: mon, end: addDaysKey(mon, 6) };
-      if (materialPreset === 'last_week') return { start: addDaysKey(mon, -7), end: addDaysKey(mon, -1) };
-      if (materialPreset === 'last_7') return { start: addDaysKey(t, -6), end: t };
       return {
-        start: document.getElementById('ms-start-date').value || addDaysKey(t, -6),
-        end: document.getElementById('ms-end-date').value || t
+        type: 'OBJECT',
+        properties: {
+          analysis: { type: 'STRING' },
+          listeningScripts: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: scriptProps,
+              required: scriptRequired
+            }
+          },
+          compositionPack: {
+            type: 'OBJECT',
+            properties: {
+              title: { type: 'STRING' },
+              items: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    ja: { type: 'STRING' },
+                    en: { type: 'STRING' },
+                    note: { type: 'STRING' }
+                  },
+                  required: ['ja', 'en', 'note']
+                }
+              }
+            },
+            required: ['title', 'items']
+          }
+        },
+        required: ['analysis', 'listeningScripts', 'compositionPack']
       };
     }
+
+    const ALIGN_SENTENCES_SCHEMA = {
+      type: 'OBJECT',
+      properties: {
+        sentences: {
+          type: 'ARRAY',
+          items: {
+            type: 'OBJECT',
+            properties: {
+              en: { type: 'STRING' },
+              ja: { type: 'STRING' }
+            },
+            required: ['en', 'ja']
+          }
+        }
+      },
+      required: ['sentences']
+    };
 
     function buildMaterialPromptData() {
       const range = getMaterialDateRange();
@@ -4746,6 +4680,8 @@
       const compCount = Math.max(3, Number(document.getElementById('ms-comp-count').value) || 10);
       const compMin = Math.max(5, Number(document.getElementById('ms-comp-min').value) || 10);
       const compMax = Math.max(compMin + 1, Number(document.getElementById('ms-comp-max').value) || 15);
+      const includeExpEl = document.getElementById('ms-include-expressions');
+      const includeExpressions = !!(includeExpEl && includeExpEl.checked);
 
       const lessonSummaries = lessons.map(function (l) {
         const corr = (l.corrections || []).map(function (c) { return (c.before || '') + ' => ' + (c.after || ''); }).join(' / ');
@@ -4759,19 +4695,76 @@
       }).join('\n');
 
       const vocabList = unmasteredVocab.map(function (v) { return v.word + '（' + v.meaning + '）'; }).join(', ');
-      const knownSample = knownInfo.list.slice(0, 160).join(', ');
+      const knownSample = includeExpressions ? knownInfo.list.slice(0, 160).join(', ') : '';
 
-      const prompt = [
+      const keyExpRule = includeExpressions
+        ? '   - 各リスニングに keyExpressions（4〜6個）を含めること：熟語・句動詞・コロケーション（type:"idiom"）、学習者の使用済み語彙にまだなさそうな重要単語（type:"word"）、自然な言い回し（type:"expression"）を厳選し、文脈解説（usage）と日本語訳付き例文2つ（examples）を付けること。'
+        : '   - 出力サイズを抑えるため keyExpressions は出力しないこと（必要時にアプリ側で別途生成します）。';
+
+      const listeningSampleLines = includeExpressions
+        ? [
+            '    {',
+            '      "title": "' + today + ' Pre-Meeting Update for a Colleague",',
+            '      "tag": "学習連動",',
+            '      "sentences": [',
+            '        {"en": "First sentence in English.", "ja": "1文目の自然な日本語訳。"},',
+            '        {"en": "Second sentence in English.", "ja": "2文目の自然な日本語訳。"}',
+            '      ],',
+            '      "keyExpressions": [',
+            '        {',
+            '          "phrase": "take on a new role",',
+            '          "type": "idiom",',
+            '          "pos": "句動詞",',
+            '          "meaning": "新しい役割を引き受ける",',
+            '          "context": "本文の該当箇所の短い引用",',
+            '          "usage": "この文脈でのニュアンスや使い方の解説（日本語）",',
+            '          "examples": [',
+            '            {"en": "Example 1.", "ja": "例文1の訳"},',
+            '            {"en": "Example 2.", "ja": "例文2の訳"}',
+            '          ]',
+            '        }',
+            '      ]',
+            '    },',
+            '    {',
+            '      "title": "' + today + ' Rethinking Modern Urban Parks",',
+            '      "tag": "初見チャレンジ",',
+            '      "sentences": [',
+            '        {"en": "First sentence in English.", "ja": "1文目の自然な日本語訳。"},',
+            '        {"en": "Second sentence in English.", "ja": "2文目の自然な日本語訳。"}',
+            '      ],',
+            '      "keyExpressions": []',
+            '    }'
+          ]
+        : [
+            '    {',
+            '      "title": "' + today + ' Pre-Meeting Update for a Colleague",',
+            '      "tag": "学習連動",',
+            '      "sentences": [',
+            '        {"en": "First sentence in English.", "ja": "1文目の自然な日本語訳。"},',
+            '        {"en": "Second sentence in English.", "ja": "2文目の自然な日本語訳。"}',
+            '      ]',
+            '    },',
+            '    {',
+            '      "title": "' + today + ' Rethinking Modern Urban Parks",',
+            '      "tag": "初見チャレンジ",',
+            '      "sentences": [',
+            '        {"en": "First sentence in English.", "ja": "1文目の自然な日本語訳。"},',
+            '        {"en": "Second sentence in English.", "ja": "2文目の自然な日本語訳。"}',
+            '      ]',
+            '    }'
+          ];
+
+      const promptParts = [
         'あなたはプロフェッショナルなビジネス英語講師です。',
         '以下の学習期間（' + range.start + ' 〜 ' + range.end + '）の【学習者本人だけの発言・課題・添削データ】（講師発言の元テキストは除外済み）を分析し、次週の練習用教材を以下のJSON形式のみで出力してください。',
         '',
         '【作成ルール】',
         '1. analysis: この期間の傾向・弱点と今回の教材の狙いを日本語で3〜4文にまとめる（1本目のリスニングで採用した場面設定と、自然さのためあえて今回見送った話題があれば簡潔に触れる）。',
-        '2. listeningScripts: 必ず以下の2種類（各 約' + listenWords + '語 / 読み上げ約1分）を作成すること。各 title は必ず【簡潔な英語タイトル（日本語不可）】とし、先頭に作成日（' + today + ' ）を付けること（例："' + today + ' Pre-Meeting Update for a Colleague"）。',
+        '2. listeningScripts: 必ず以下の2種類（各 英文合計 約' + listenWords + '語 / 読み上げ約1分）を作成すること。各 title は必ず【簡潔な英語タイトル（日本語不可）】とし、先頭に作成日（' + today + ' ）を付けること（例："' + today + ' Pre-Meeting Update for a Colleague"）。',
         '   - 1本目（tag: "学習連動"）: 今週の学習内容・添削フレーズ・未定着単語の中から、1つの場面に自然に収まる要素だけを厳選して盛り込んだ復習用スクリプト。必ず下記の【リスニング①（学習内容連動）の自然さルール】を厳守すること。',
         '   - 2本目（tag: "初見チャレンジ"）: 学習内容とは全く関係のない別トピックだが、今の弱点克服とワンランク上への引き上げに必要な構文・語彙・リズムを含んだ初見力強化スクリプト（こちらも1シーン・単一話者の自然な語りにすること）。',
-        '   - 各リスニングに sentences 配列（[{"en":"1文の英語","ja":"その1文に対応する日本語訳"}, ...]）を含め、英文1文ごとに正確な日本語訳を1対1で対応させること（text と translation は sentences をつなげた全文に一致させる）。',
-        '   - 各リスニングに keyExpressions（4〜7個）を含めること：熟語・句動詞・コロケーション（type:"idiom"）、学習者の使用済み語彙にまだなさそうな重要単語（type:"word"）、自然な言い回し（type:"expression"）を厳選し、文脈解説（usage）と日本語訳付き例文2つ（examples）を付けること。',
+        '   - 各リスニングは重複する text / translation フィールドを出さず、必ず sentences 配列（[{"en":"1文の英語","ja":"その1文に対応する自然な日本語訳"}, ...]）のみを最初から最後まで全文化して出力すること（全文はアプリ側で自動結合する）。',
+        keyExpRule,
         '3. compositionPack: 瞬間英作文を ' + compCount + ' 問作成すること。英文（en）は必ず1文あたり ' + compMin + '〜' + compMax + ' 語の長さに揃え、以下の【日英一致ルール】を厳守すること。',
         '',
         '【リスニング①（学習内容連動）の自然さルール（厳守）】',
@@ -4802,32 +4795,8 @@
         '【出力JSON形式】',
         '{',
         '  "analysis": "学習傾向と狙い...",',
-        '  "listeningScripts": [',
-        '    {',
-        '      "title": "' + today + ' Pre-Meeting Update for a Colleague",',
-        '      "tag": "学習連動",',
-        '      "text": "英語本文...",',
-        '      "translation": "自然な日本語訳...",',
-        '      "sentences": [',
-        '        {"en": "First sentence in English.", "ja": "1文目の自然な日本語訳。"},',
-        '        {"en": "Second sentence in English.", "ja": "2文目の自然な日本語訳。"}',
-        '      ],',
-        '      "keyExpressions": [',
-        '        {',
-        '          "phrase": "take on a new role",',
-        '          "type": "idiom",',
-        '          "pos": "句動詞",',
-        '          "meaning": "新しい役割を引き受ける",',
-        '          "context": "本文の該当箇所の短い引用",',
-        '          "usage": "この文脈でのニュアンスや使い方の解説（日本語）",',
-        '          "examples": [',
-        '            {"en": "Example 1.", "ja": "例文1の訳"},',
-        '            {"en": "Example 2.", "ja": "例文2の訳"}',
-        '          ]',
-        '        }',
-        '      ]',
-        '    },',
-        '    {"title": "' + today + ' Rethinking Modern Urban Parks", "tag": "初見チャレンジ", "text": "英語本文...", "translation": "自然な日本語訳...", "sentences": [{"en": "First sentence.", "ja": "1文目の訳。"}], "keyExpressions": []}',
+        '  "listeningScripts": ['
+      ].concat(listeningSampleLines, [
         '  ],',
         '  "compositionPack": {',
         '    "title": "' + today + ' 傾向反映パック",',
@@ -4841,13 +4810,24 @@
         lessonSummaries || '（この期間のレッスン履歴はありません。一般的な中級ビジネス英語からレベルアップする内容にしてください）',
         '',
         '【単語帳の未定着単語（' + unmasteredVocab.length + '語）】',
-        vocabList || '（なし）',
-        '',
-        '【参考：学習者の使用済み語彙・定着済み単語（一部・優先解説の選定参考）】',
-        knownSample || '（まだ登録なし）'
-      ].join('\n');
+        vocabList || '（なし）'
+      ]);
 
-      return { prompt: prompt, range: range, lessonCount: lessons.length, vocabCount: unmasteredVocab.length };
+      if (includeExpressions) {
+        promptParts.push(
+          '',
+          '【参考：学習者の使用済み語彙・定着済み単語（一部・優先解説の選定参考）】',
+          knownSample || '（まだ登録なし）'
+        );
+      }
+
+      return {
+        prompt: promptParts.join('\n'),
+        range: range,
+        lessonCount: lessons.length,
+        vocabCount: unmasteredVocab.length,
+        includeExpressions: includeExpressions
+      };
     }
 
     function updateMaterialPromptPreview() {
@@ -4881,9 +4861,17 @@
       if (Array.isArray(obj.listeningScripts)) {
         obj.listeningScripts.forEach(function (s) {
           if (!s) return;
-          const sentences = normalizeScriptSentences(s.sentences);
-          const textVal = (s.text || '').trim() || sentences.map(function (p) { return p.en; }).join(' ');
-          const transVal = (s.translation || '').trim() || sentences.map(function (p) { return p.ja; }).filter(Boolean).join('\n');
+          const rawText = String(s.text || '').trim();
+          const rawTrans = String(s.translation || '').trim();
+          const rawSents = normalizeScriptSentences(s.sentences);
+          const rawTextWc = countWords(rawText);
+          const sentsWc = countWords(rawSents.map(function (p) { return p.en; }).join(' '));
+          const useSents = rawSents.length > 0 && (rawTextWc <= 15 || sentsWc >= rawTextWc * 0.65);
+          const sentences = useSents ? rawSents : [];
+          const textVal = rawText || sentences.map(function (p) { return p.en; }).join(' ');
+          const transVal = (sentences.length > 0 && sentences.some(function (p) { return !!p.ja; }))
+            ? sentences.map(function (p) { return p.ja; }).filter(Boolean).join('\n')
+            : rawTrans;
           if (textVal) {
             const keyExpressions = normalizeKeyExpressions(s.keyExpressions || s.expressions || []);
             keyExpressions.forEach(function (exp) {
@@ -4957,16 +4945,40 @@
         return;
       }
       const usedModel = getEffectiveMaterialModel();
+      const info = buildMaterialPromptData();
       btn.disabled = true;
       const oldText = btn.textContent;
       btn.textContent = '生成中...';
+      box.className = 'bg-indigo-50 border border-indigo-200 rounded-2xl p-4 text-xs text-indigo-800 font-semibold leading-relaxed';
+      box.textContent = '教材を生成しています（一時的な混雑時は自動で再試行します）...';
       try {
-        const info = buildMaterialPromptData();
-        const obj = await callGeminiTextJson(info.prompt, usedModel);
+        const obj = await callGeminiTextJson(info.prompt, usedModel, {
+          responseSchema: buildMaterialResponseSchema(info.includeExpressions),
+          maxRetries: 2,
+          timeoutMs: 65000,
+          onProgress: function (msg) {
+            box.className = 'bg-indigo-50 border border-indigo-200 rounded-2xl p-4 text-xs text-indigo-800 font-semibold leading-relaxed';
+            box.textContent = msg;
+          },
+          validate: function (parsed) {
+            const scriptsOk = parsed && Array.isArray(parsed.listeningScripts) && parsed.listeningScripts.length > 0 &&
+              parsed.listeningScripts.every(function (s) {
+                return s && ((Array.isArray(s.sentences) && s.sentences.length > 0) || (typeof s.text === 'string' && s.text.trim()));
+              });
+            const compOk = parsed && parsed.compositionPack && Array.isArray(parsed.compositionPack.items) && parsed.compositionPack.items.length > 0;
+            if (!scriptsOk || !compOk) {
+              const err = new Error('生成結果の一部が欠けていました');
+              err.code = 'INVALID_OUTPUT';
+              err.retryable = true;
+              throw err;
+            }
+          }
+        });
         const res = applyImportedMaterials(obj);
         box.className = 'bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-xs text-emerald-900 space-y-1';
         box.innerHTML = '<div class="font-extrabold">生成＆一括登録が完了しました！</div>' +
           '<div>リスニング ' + res.addedScripts + '本' + (res.addedPackTitle ? ' ／ 瞬間英作文「' + escapeHtml(res.addedPackTitle) + '」' : '') + '</div>' +
+          (!info.includeExpressions ? '<div class="text-[11px] text-emerald-700">※熟語・単語解説は必要なスクリプトだけ後から生成できます。</div>' : '') +
           (obj.analysis ? '<div class="pt-1 border-t border-emerald-200 mt-1.5 leading-relaxed">' + escapeHtml(obj.analysis) + '</div>' : '');
         showToast('教材を自動生成＆一括登録しました！');
       } catch (e) {
@@ -4975,8 +4987,9 @@
           box.className = 'bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900 space-y-2.5 leading-relaxed';
           box.innerHTML = '<div>' + escapeHtml(msg) + '</div><div class="flex flex-wrap gap-2"><button type="button" onclick="copyMaterialPrompt(); switchMaterialTab(\'import\');" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold">Web版プロンプトをコピーして一括登録タブへ</button><button type="button" onclick="openSettingsModal()" class="px-3.5 py-2 rounded-xl bg-white border border-amber-300 text-amber-900 font-bold">使用回数・モデルを確認</button></div>';
         } else {
-          box.className = 'bg-rose-50 border border-rose-200 rounded-2xl p-4 text-xs text-rose-800 leading-relaxed';
-          box.textContent = msg;
+          box.className = 'bg-rose-50 border border-rose-200 rounded-2xl p-4 text-xs text-rose-800 leading-relaxed space-y-2';
+          box.innerHTML = '<div>' + escapeHtml(msg) + '</div>' +
+            '<div class="flex flex-wrap gap-2"><button type="button" onclick="copyMaterialPrompt(); switchMaterialTab(\'import\');" class="px-3 py-1.5 rounded-lg bg-white border border-rose-200 text-rose-700 font-bold">Web版プロンプトを使って登録</button></div>';
         }
         showToast(msg, 'error');
       } finally {
@@ -5090,44 +5103,62 @@
 
     function splitIntoSentences(text) {
       const paragraphs = String(text || '').split(/\r?\n+/).map(function (p) { return p.trim(); }).filter(Boolean);
-      const abbrRe = /(?:^|\s)(?:Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|vs|etc|e\.g|i\.e|U\.S|U\.K|a\.m|p\.m)\.$/i;
       const result = [];
-      paragraphs.forEach(function (para) {
-        const parts = para.match(/[^.!?]+[.!?]+["'”’)\]]*(?:\s|$)|[^.!?]+$/g);
-        if (!parts) return;
-        parts.forEach(function (s) {
-          const trimmed = s.trim();
-          if (!trimmed) return;
-          if (result.length > 0 && abbrRe.test(result[result.length - 1])) {
-            result[result.length - 1] += ' ' + trimmed;
-          } else {
-            result.push(trimmed);
-          }
-        });
-      });
-      return result;
-    }
-
-    function splitJapaneseSentences(text) {
-      const paragraphs = String(text || '').split(/\r?\n+/).map(function (p) { return p.trim(); }).filter(Boolean);
-      const result = [];
+      const alwaysAbbr = /(?:^|[\s(\["'“‘])(?:Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|vs|No|Inc|Ltd|Co|e\.g|i\.e)\.$/i;
+      const ambigAbbr = /(?:^|[\s(\["'“‘])(?:a\.m|p\.m|U\.S|U\.K|etc)\.$/i;
+      const sentenceStarters = /^(The|This|That|These|Those|We|I|You|They|He|She|It|However|Also|So|But|And|In|On|At|For|When|If|Since|Because|Although|After|Before|Today|Now|Actually|Recently|Please|Let|First|Second|Finally|Anyway|Next|Then)\b/;
       paragraphs.forEach(function (para) {
         let buf = '';
-        let quoteDepth = 0;
         for (let i = 0; i < para.length; i++) {
           const ch = para[i];
           buf += ch;
-          if (ch === '「' || ch === '『' || ch === '（' || ch === '(') {
-            quoteDepth++;
-          } else if ((ch === '」' || ch === '』' || ch === '）' || ch === ')') && quoteDepth > 0) {
-            quoteDepth--;
-          } else if (quoteDepth === 0 && (ch === '。' || ch === '！' || ch === '？' || ch === '!' || ch === '?')) {
-            while (i + 1 < para.length && /[。！？!?」』”）)\]]/.test(para[i + 1])) {
+          if (ch === '.' || ch === '!' || ch === '?') {
+            // Skip decimal numbers like 3.5 or 12.50
+            if (ch === '.' && i > 0 && /\d/.test(para[i - 1]) && i + 1 < para.length && /\d/.test(para[i + 1])) {
+              continue;
+            }
+            // Handle ellipsis (...)
+            if (ch === '.' && (para[i + 1] === '.' || (i > 0 && para[i - 1] === '.'))) {
+              if (para[i + 1] === '.') continue;
+              let look = i + 1;
+              while (look < para.length && /["'”’)\]]/.test(para[look])) look++;
+              if (look < para.length && !/\s/.test(para[look])) continue;
+              let nextWordIdx = look;
+              while (nextWordIdx < para.length && /\s/.test(para[nextWordIdx])) nextWordIdx++;
+              const nextCh = para[nextWordIdx] || '';
+              if (!nextCh || !/[A-Z"'“‘]/.test(nextCh)) continue;
+            }
+            // Skip internal dots of abbreviations like e.g., i.e., a.m., U.S.
+            if (ch === '.' && i + 1 < para.length && /[A-Za-z0-9,]/.test(para[i + 1])) {
+              continue;
+            }
+            let closeIdx = i + 1;
+            while (closeIdx < para.length && /["'”’)\]]/.test(para[closeIdx])) {
+              closeIdx++;
+            }
+            if (closeIdx < para.length && !/\s/.test(para[closeIdx])) {
+              continue;
+            }
+            const trimmedBuf = buf.trim();
+            if (ch === '.' && alwaysAbbr.test(trimmedBuf)) {
+              continue;
+            }
+            if (ch === '.' && ambigAbbr.test(trimmedBuf)) {
+              let nextIdx = closeIdx;
+              while (nextIdx < para.length && /\s/.test(para[nextIdx])) nextIdx++;
+              const nextCh = para[nextIdx] || '';
+              if (nextCh && /[a-z0-9]/.test(nextCh)) continue;
+              if (/(?:U\.S|U\.K|etc)\.$/i.test(trimmedBuf) && nextCh) {
+                const m = para.slice(nextIdx).match(/^([A-Za-z]+)/);
+                if (m && !sentenceStarters.test(m[1])) continue;
+              }
+            }
+            while (i + 1 < closeIdx) {
               i++;
               buf += para[i];
             }
-            const trimmed = buf.trim();
-            if (trimmed) result.push(trimmed);
+            const sentence = buf.trim();
+            if (sentence) result.push(sentence);
             buf = '';
           }
         }
@@ -5139,13 +5170,17 @@
     function getAlignedScriptSentences(script) {
       if (!script) return { mode: 'none', pairs: [], enSentences: [], hasJa: false, jaCount: 0 };
       const savedPairs = normalizeScriptSentences(script.sentences);
-      if (savedPairs.length > 0) {
-        const hasAnyJa = savedPairs.some(function (p) { return !!p.ja; });
+      const rawTextWc = countWords(script.text);
+      const savedWc = countWords(savedPairs.map(function (p) { return p.en; }).join(' '));
+      const savedHasJa = savedPairs.some(function (p) { return !!p.ja; });
+      const savedIsComplete = savedPairs.length > 0 && (rawTextWc <= 15 || savedWc >= rawTextWc * 0.65);
+      // Only trust saved pairs when they cover the script text and contain Japanese (or no fallback translation exists)
+      if (savedIsComplete && (savedHasJa || !(script.translation && script.translation.trim()))) {
         return {
-          mode: hasAnyJa ? 'inline' : 'none',
+          mode: savedHasJa ? 'inline' : 'none',
           pairs: savedPairs,
           enSentences: savedPairs.map(function (p) { return p.en; }),
-          hasJa: hasAnyJa || !!(script.translation && script.translation.trim()),
+          hasJa: savedHasJa,
           jaCount: savedPairs.filter(function (p) { return !!p.ja; }).length
         };
       }
@@ -5237,11 +5272,11 @@
       if (jaBox) jaBox.classList.toggle('hidden', !showFallbackBlock);
       if (jaFallbackNote) {
         jaFallbackNote.textContent = showFallbackBlock
-          ? '英文 ' + aligned.enSentences.length + '文 / 和訳 ' + aligned.jaCount + '文（編集で1文1行に揃えると英文直下表示になります）'
+          ? '英文 ' + aligned.enSentences.length + '文 / 和訳 ' + aligned.jaCount + '文 と文数が一致しないため、上部にまとめて表示しています。「✨ 英文の下に1文ずつ整列」を押すと、1回だけAIで整列して保存されます。'
           : '';
       }
-
-      const expBtn = document.getElementById('btn-toggle-expressions');
+      const alignBtn = document.getElementById('btn-align-ja');
+      if (alignBtn) alignBtn.classList.toggle('hidden', !showFallbackBlock);
       const expCountBadge = document.getElementById('btn-expressions-count');
       const expArr = Array.isArray(s.keyExpressions) ? s.keyExpressions : [];
       if (expCountBadge) {
@@ -5276,7 +5311,7 @@
         return '<div class="sentence-block px-2.5 py-1.5 transition cursor-pointer' + (isActive ? ' active-sentence' : '') + '" data-sent-idx="' + idx + '" data-sent-text="' + escapeHtml(pair.en) + '">' +
           '<div class="sentence-en">' + renderSentenceTokensHtml(pair.en, savedSet) + '</div>' +
           (showInlineJa && pair.ja
-            ? '<div class="sentence-ja mt-1.5 pl-2.5 border-l-2 border-amber-300 text-xs sm:text-sm leading-relaxed text-amber-950/90 bg-amber-50/60 rounded-r-lg py-1 pr-2.5 select-text">' + escapeHtml(pair.ja) + '</div>'
+            ? '<div class="sentence-ja mt-1.5 pl-2.5 border-l-2 border-amber-400 text-xs sm:text-sm leading-relaxed text-amber-900 bg-amber-50 rounded-r-lg py-1 pr-2.5 select-text">' + escapeHtml(pair.ja) + '</div>'
             : '') +
         '</div>';
       }).join('');
@@ -5288,359 +5323,71 @@
       }
     }
 
-    function openListeningExpressionsPanel() {
-      listeningPanelMode = 'expressions';
-      closeDictPopover();
-      renderActiveListeningScript();
-      const panel = document.getElementById('listening-expressions-panel');
-      if (panel && panel.scrollIntoView) {
-        panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
-    }
-
-    function closeListeningExpressionsPanel() {
-      listeningPanelMode = 'reader';
-      renderActiveListeningScript();
-    }
-
-    function toggleListeningExpressionsPanel() {
-      if (listeningPanelMode === 'expressions') closeListeningExpressionsPanel();
-      else openListeningExpressionsPanel();
-    }
-
-    function setExpFilter(filter) {
-      expFilter = filter || 'all';
-      const s = state.scripts.find(function (x) { return x.id === activeScriptId; });
-      if (s) renderListeningExpressionsPanel(s);
-    }
-
-    function renderListeningExpressionsPanel(script) {
-      const expArr = Array.isArray(script.keyExpressions) ? script.keyExpressions : [];
-      const savedBadge = document.getElementById('exp-saved-badge');
-      const genBtn = document.getElementById('exp-generate-btn');
-      const filterRow = document.getElementById('exp-filter-row');
-      const body = document.getElementById('exp-list-body');
-      const statusBox = document.getElementById('exp-status-box');
-      if (!body) return;
-
-      if (statusBox && !statusBox.dataset.keep) statusBox.classList.add('hidden');
-      if (savedBadge) savedBadge.classList.toggle('hidden', expArr.length === 0);
-      if (genBtn) genBtn.textContent = expArr.length > 0 ? '↻ 解説を再生成' : '✨ AIで解説を生成';
-      if (filterRow) filterRow.classList.toggle('hidden', expArr.length === 0);
-
-      document.querySelectorAll('.exp-filter-btn').forEach(function (btn) {
-        const active = btn.getAttribute('data-exp-filter') === expFilter;
-        btn.className = active
-          ? 'exp-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white transition whitespace-nowrap'
-          : 'exp-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition whitespace-nowrap';
-      });
-
-      const knownInfo = collectUserKnownWords();
-
-      if (expArr.length === 0) {
-        const hasKey = !!(state.settings.apiKey || '').trim();
-        body.innerHTML = '<div class="rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-6 sm:p-8 text-center space-y-3">' +
-          '<div class="text-sm font-extrabold text-slate-800">まだこのスクリプトの熟語・単語解説はありません</div>' +
-          '<p class="text-xs text-slate-500 leading-relaxed max-w-md mx-auto">' +
-            'AIが本文から <strong>熟語・句動詞・コロケーション</strong> や、あなたの使用済み語彙（現在 ' + knownInfo.list.length + '語登録）にまだない <strong>重要単語・自然な表現</strong> を抽出し、文脈解説と例文2つをまとめて作成します。<br>' +
-            '一度生成するとスクリプト＆辞書キャッシュに保存され、2回目以降は待ち時間＆API消費ゼロで開けます。' +
-          '</p>' +
-          (hasKey
-            ? '<button type="button" onclick="generateScriptExpressions()" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">✨ このスクリプトの単語・熟語解説を生成</button>'
-            : '<div class="inline-flex flex-col sm:flex-row items-center gap-2 bg-amber-50 border border-amber-200 text-amber-900 rounded-xl px-4 py-3 text-xs">' +
-                '<span>解説を生成するには「設定」で Gemini APIキー の登録が必要です。</span>' +
-                '<button type="button" onclick="openSettingsModal()" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold whitespace-nowrap">設定画面を開く</button>' +
-              '</div>') +
-        '</div>';
-        return;
-      }
-
-      const savedSet = {};
-      state.vocab.forEach(function (v) { savedSet[v.word.toLowerCase()] = true; });
-
-      const indexed = expArr.map(function (item, origIdx) { return { item: item, origIdx: origIdx }; });
-      const filtered = expFilter === 'all' ? indexed : indexed.filter(function (row) { return row.item.type === expFilter; });
-
-      if (filtered.length === 0) {
-        body.innerHTML = '<div class="text-xs text-slate-400 text-center py-6">該当するカテゴリの項目はありません（「すべて」を選ぶと全件表示されます）</div>';
-        return;
-      }
-
-      const typeMeta = {
-        idiom: { label: '熟語・句動詞', cls: 'bg-violet-50 text-violet-700 border-violet-200' },
-        word: { label: '重要単語', cls: 'bg-sky-50 text-sky-700 border-sky-200' },
-        expression: { label: '表現・ニュアンス', cls: 'bg-amber-50 text-amber-800 border-amber-200' }
-      };
-
-      body.innerHTML = filtered.map(function (row) {
-        const exp = row.item;
-        const origIdx = row.origIdx;
-        const tm = typeMeta[exp.type] || typeMeta.expression;
-        const isSaved = !!savedSet[exp.phrase.toLowerCase()];
-        const isSingleWord = !/\s/.test(exp.phrase.trim());
-        const isUnseen = knownInfo.hasLessonPosData && isSingleWord && !knownInfo.set[exp.phrase.trim().toLowerCase()];
-        const examples = normalizeExamplesList(exp.examples);
-
-        return '<div class="rounded-2xl border border-slate-200/80 bg-slate-50/40 p-4 space-y-3">' +
-          '<div class="flex flex-wrap items-start justify-between gap-2">' +
-            '<div class="min-w-0 space-y-1">' +
-              '<div class="flex items-center gap-2 flex-wrap">' +
-                '<span class="text-base font-extrabold text-slate-900">' + escapeHtml(exp.phrase) + '</span>' +
-                '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ' + tm.cls + '">' + tm.label + '</span>' +
-                (exp.pos ? '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600">' + escapeHtml(exp.pos) + '</span>' : '') +
-                (isUnseen ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200">新出おすすめ</span>' : '') +
-              '</div>' +
-              '<div class="text-sm font-bold text-indigo-700">' + escapeHtml(exp.meaning || '意味取得なし') + '</div>' +
-            '</div>' +
-            '<div class="flex items-center gap-1.5 shrink-0">' +
-              '<button type="button" data-exp-speak="' + origIdx + '" class="min-h-[34px] px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-bold text-slate-700 whitespace-nowrap">🔊 発音</button>' +
-              '<button type="button" data-exp-save="' + origIdx + '" ' + (isSaved ? 'disabled' : '') + ' class="min-h-[34px] px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition ' + (isSaved ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-default' : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs') + '">' + (isSaved ? '保存済み ✓' : '＋ 単語帳に保存') + '</button>' +
-            '</div>' +
-          '</div>' +
-          ((exp.context || exp.usage)
-            ? '<div class="rounded-xl bg-white border border-slate-200/70 p-3 space-y-1.5 text-xs">' +
-                (exp.context ? '<div class="text-slate-500 italic">本文：&ldquo;' + escapeHtml(exp.context) + '&rdquo;</div>' : '') +
-                (exp.usage ? '<div class="text-slate-700 leading-relaxed"><strong class="text-slate-800">解説：</strong>' + escapeHtml(exp.usage) + '</div>' : '') +
-              '</div>'
-            : '') +
-          (examples.length > 0
-            ? '<div class="space-y-1.5">' +
-                '<div class="text-[11px] font-bold text-slate-500">例文（' + examples.length + '件）</div>' +
-                examples.map(function (ex, exIdx) {
-                  return '<div class="rounded-xl bg-white border border-slate-100 px-3 py-2 flex items-start justify-between gap-2 text-xs">' +
-                    '<div class="min-w-0 space-y-0.5">' +
-                      '<div class="text-slate-800 font-medium leading-snug">' + escapeHtml(ex.en) + '</div>' +
-                      (ex.ja ? '<div class="text-slate-500 leading-snug">' + escapeHtml(ex.ja) + '</div>' : '') +
-                    '</div>' +
-                    '<button type="button" data-exp-speak-ex="' + origIdx + '" data-ex-idx="' + exIdx + '" class="shrink-0 px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px]" title="例文を発音">🔊</button>' +
-                  '</div>';
-                }).join('') +
-              '</div>'
-            : '') +
-        '</div>';
-      }).join('');
-    }
-
-    document.getElementById('listening-expressions-panel').addEventListener('click', function (e) {
-      const s = state.scripts.find(function (x) { return x.id === activeScriptId; });
-      if (!s || !Array.isArray(s.keyExpressions)) return;
-
-      const speakBtn = e.target.closest('button[data-exp-speak]');
-      if (speakBtn) {
-        const exp = s.keyExpressions[Number(speakBtn.getAttribute('data-exp-speak'))];
-        if (exp && exp.phrase) speakWebSpeech(exp.phrase, 0.92);
-        return;
-      }
-      const speakExBtn = e.target.closest('button[data-exp-speak-ex]');
-      if (speakExBtn) {
-        const exp = s.keyExpressions[Number(speakExBtn.getAttribute('data-exp-speak-ex'))];
-        const exIdx = Number(speakExBtn.getAttribute('data-ex-idx'));
-        if (exp && Array.isArray(exp.examples) && exp.examples[exIdx]) {
-          speakWebSpeech(exp.examples[exIdx].en, 0.95);
-        }
-        return;
-      }
-      const saveBtn = e.target.closest('button[data-exp-save]');
-      if (saveBtn && !saveBtn.disabled) {
-        const exp = s.keyExpressions[Number(saveBtn.getAttribute('data-exp-save'))];
-        if (!exp) return;
-        const exists = state.vocab.some(function (v) { return v.word.toLowerCase() === exp.phrase.toLowerCase(); });
-        if (exists) return;
-        const examples = normalizeExamplesList(exp.examples);
-        state.vocab.unshift({
-          id: uid('vb'),
-          word: exp.phrase,
-          pos: exp.pos || (exp.type === 'idiom' ? '熟語' : '表現'),
-          meaning: exp.meaning || '',
-          note: exp.usage || '',
-          example: examples[0] ? examples[0].en : '',
-          examples: examples,
-          mastered: false,
-          createdAt: new Date().toISOString()
-        });
-        saveState();
-        updateHeaderBadges();
-        renderActiveListeningScript();
-        showToast('「' + exp.phrase + '」を例文付きで単語帳に保存しました');
-      }
-    });
-
-    async function generateScriptExpressions() {
+    async function alignScriptSentencesWithAI() {
       const s = state.scripts.find(function (x) { return x.id === activeScriptId; });
       if (!s) return;
-      const btn = document.getElementById('exp-generate-btn');
-      const statusBox = document.getElementById('exp-status-box');
+      const alignBtn = document.getElementById('btn-align-ja');
+      const noteEl = document.getElementById('listening-ja-fallback-note');
       if (!(state.settings.apiKey || '').trim()) {
-        statusBox.dataset.keep = '1';
-        statusBox.className = 'text-xs rounded-xl p-3 border bg-amber-50 border-amber-200 text-amber-900 flex flex-wrap items-center justify-between gap-2';
-        statusBox.innerHTML = '<span>Gemini APIキーが未登録です。「設定」から登録してください。</span><button type="button" onclick="openSettingsModal()" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white font-bold whitespace-nowrap">設定を開く</button>';
-        showToast('設定画面から Gemini APIキー を登録してください', 'error');
+        showToast('AI整列には「設定」でAPIキー登録が必要です（「編集で揃える」からも手動で1文1行に揃えられます）', 'warn');
         return;
       }
-
-      const knownInfo = collectUserKnownWords();
-      const knownListStr = knownInfo.list.slice(0, 180).join(', ');
-      const unmasteredStr = state.vocab.filter(function (v) { return !v.mastered; }).slice(0, 50).map(function (v) { return v.word; }).join(', ');
+      const enSentences = splitIntoSentences(s.text);
+      const rawJa = String(s.translation || '').trim();
+      if (enSentences.length === 0 || !rawJa) return;
 
       const prompt = [
-        'あなたはビジネス英語コーチです。以下のリスニング英文から、日本人の中級ビジネス英語学習者（CEFR B1）にとって重要な「熟語・句動詞・コロケーション・表現」と「学習者の使用済み語彙にまだなさそうな重要単語」を合計6〜10個抽出し、日本語で分かりやすく解説したJSONのみを返してください。',
+        '以下の英文リストの各英文（en）に対して、参考の日本語訳（元の文脈や表現をできるだけ維持）を1文ずつ正確に対応付けたJSON配列を返してください。',
+        '・sentences の要素数は英文リストと必ず同じ（' + enSentences.length + '件）にし、順番も変えないこと。',
+        '・en は一切書き換えずそのまま返すこと。',
         '',
-        '【出力JSON形式（JSONのみ出力）】',
-        '{',
-        '  "keyExpressions": [',
-        '    {',
-        '      "phrase": "英語の熟語または単語",',
-        '      "type": "idiom",',
-        '      "pos": "句動詞 / 熟語 / 名詞 / 動詞 / 形容詞 / 副詞 / 表現",',
-        '      "meaning": "文脈に合う簡潔な日本語訳",',
-        '      "context": "本文の該当箇所",',
-        '      "usage": "文脈解説・ニュアンス・語法ポイント",',
-        '      "examples": [',
-        '        {"en": "Natural example sentence 1.", "ja": "自然な日本語訳1"},',
-        '        {"en": "Natural example sentence 2.", "ja": "自然な日本語訳2"}',
-        '      ]',
-        '    }',
-        '  ]',
-        '}',
+        '【英文リスト（全' + enSentences.length + '文）】',
+        JSON.stringify(enSentences),
         '',
-        '【学習者の既知語彙（一部）】',
-        knownListStr || '（未登録）',
-        '',
-        '【学習者の未定着単語（あれば優先的に拾う）】',
-        unmasteredStr || '（なし）',
-        '',
-        '【対象リスニング本文】',
-        s.text
+        '【参考の日本語訳】',
+        rawJa
       ].join('\n');
 
-      btn.disabled = true;
-      const oldText = btn.textContent;
-      btn.textContent = '生成中...';
-      statusBox.dataset.keep = '1';
-      statusBox.className = 'text-xs rounded-xl p-3 border bg-indigo-50 border-indigo-100 text-indigo-800 font-semibold';
-      statusBox.textContent = 'あなたの語彙データと比較しながら、熟語・重要表現・例文2つを生成しています...';
+      if (alignBtn) {
+        alignBtn.disabled = true;
+        alignBtn.textContent = '整列中...';
+      }
+      if (noteEl) noteEl.textContent = '英文のすぐ下に表示できるよう、1文ずつ対応付けしています...';
 
       try {
-        const obj = await callGeminiTextJson(prompt);
-        const items = normalizeKeyExpressions(obj.keyExpressions || obj.expressions || []);
-        if (items.length === 0) throw new Error('解説項目を抽出できませんでした。もう一度お試しください。');
-        s.keyExpressions = items;
-        s.expressionsGeneratedAt = new Date().toISOString();
-        items.forEach(function (exp) {
-          saveToDictCache(exp.phrase, { pos: exp.pos, meaning: exp.meaning, examples: exp.examples });
+        const obj = await callGeminiTextJson(prompt, null, {
+          responseSchema: ALIGN_SENTENCES_SCHEMA,
+          maxRetries: 2,
+          timeoutMs: 45000,
+          onProgress: function (msg) {
+            if (noteEl) noteEl.textContent = msg;
+          },
+          validate: function (parsed) {
+            const arr = parsed && Array.isArray(parsed.sentences) ? parsed.sentences : [];
+            if (arr.length === 0 || !arr.some(function (p) { return p && String(p.ja || '').trim(); })) {
+              const err = new Error('整列結果が空でした');
+              err.code = 'INVALID_OUTPUT';
+              err.retryable = true;
+              throw err;
+            }
+          }
         });
+        const aiSents = normalizeScriptSentences(obj.sentences);
+        const finalPairs = aiSents.length === enSentences.length
+          ? enSentences.map(function (en, idx) { return { en: en, ja: aiSents[idx].ja || '' }; })
+          : aiSents;
+        s.sentences = finalPairs;
+        s.translation = finalPairs.map(function (p) { return p.ja; }).filter(Boolean).join('\n');
         saveState();
-        expFilter = 'all';
-        statusBox.dataset.keep = '';
-        statusBox.classList.add('hidden');
         renderActiveListeningScript();
-        showToast('単語・熟語解説を ' + items.length + '件 保存しました！');
+        showToast('日本語訳を英文の下に1文ずつ整列しました（次回以降は通信ゼロ）');
       } catch (e) {
-        statusBox.dataset.keep = '1';
-        statusBox.className = 'text-xs rounded-xl p-3 border bg-rose-50 border-rose-200 text-rose-800 font-semibold';
-        statusBox.textContent = e.message || '解説の生成に失敗しました';
-        showToast(e.message || '解説の生成に失敗しました', 'error');
+        if (noteEl) noteEl.textContent = '整列に失敗しました：' + (e.message || 'エラー');
+        showToast(e.message || '1文ごとの整列に失敗しました', 'error');
       } finally {
-        btn.disabled = false;
-        btn.textContent = oldText;
-      }
-    }
-
-    function updateSpeedLabel(val) {
-      const num = Number(val) || 1.0;
-      const lbl = document.getElementById('listening-speed-label');
-      if (lbl) lbl.textContent = num.toFixed(1) + 'x';
-      if (currentAudioObj) currentAudioObj.playbackRate = num;
-    }
-
-    function toggleScriptBlur(checked) {
-      const reader = document.getElementById('listening-reader');
-      if (reader) {
-        reader.classList.remove('blur-text');
-        reader.classList.toggle('blur-english', !!checked);
-      }
-    }
-
-    function toggleListeningTranslation() {
-      showTranslation = !showTranslation;
-      renderActiveListeningScript();
-    }
-
-    function isListeningAudioModeEffective() {
-      if (listeningPlayer.mode === 'audio') return true;
-      if (listeningPlayer.mode === 'webspeech') return false;
-      return listeningPlayer.hasCachedAudio || useGeminiTtsEnabled();
-    }
-
-    function highlightActiveListeningSentence(idx) {
-      document.querySelectorAll('#listening-reader .sentence-block').forEach(function (el) {
-        const elIdx = Number(el.getAttribute('data-sent-idx'));
-        el.classList.toggle('active-sentence', idx >= 0 && elIdx === idx);
-      });
-    }
-
-    function updateListeningPlayerUI() {
-      const playIcon = document.getElementById('icon-play-btn');
-      const playLbl = document.getElementById('label-play-btn');
-      const skipBackLbl = document.getElementById('label-skip-back');
-      const skipFwdLbl = document.getElementById('label-skip-forward');
-      const restartBtn = document.getElementById('btn-restart-listening');
-      const curEl = document.getElementById('listening-time-current');
-      const totEl = document.getElementById('listening-time-total');
-      const seekBar = document.getElementById('listening-seek-bar');
-      const hintEl = document.getElementById('listening-progress-hint');
-
-      const isPlaying = listeningPlayer.status === 'playing';
-      const isPaused = listeningPlayer.status === 'paused';
-      const audioMode = isListeningAudioModeEffective();
-
-      if (playIcon) {
-        playIcon.innerHTML = isPlaying
-          ? '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>'
-          : '<path d="M8 5v14l11-7z"/>';
-      }
-      if (playLbl) {
-        playLbl.textContent = isPlaying ? '一時停止' : (isPaused ? '続きから再生' : '再生');
-      }
-      if (skipBackLbl) skipBackLbl.textContent = audioMode ? '-5秒' : '前の文';
-      if (skipFwdLbl) skipFwdLbl.textContent = audioMode ? '+5秒' : '次の文';
-
-      const canRestart = isPlaying || isPaused || listeningPlayer.audioCurrentTime > 0 || listeningPlayer.wsIndex > 0;
-      if (restartBtn) restartBtn.disabled = !canRestart;
-
-      if (audioMode) {
-        const dur = listeningPlayer.audioDuration || 0;
-        const cur = listeningPlayer.audioCurrentTime || 0;
-        if (curEl) curEl.textContent = formatMMSS(cur);
-        if (totEl) totEl.textContent = dur > 0 ? formatMMSS(dur) : '--:--';
-        if (seekBar) {
-          seekBar.min = '0';
-          seekBar.step = '0.1';
-          seekBar.max = String(dur > 0 ? dur : 100);
-          seekBar.value = String(dur > 0 ? Math.min(cur, dur) : 0);
-          seekBar.disabled = !(dur > 0);
-        }
-        if (hintEl) {
-          hintEl.textContent = isPaused
-            ? '一時停止中：続きから再生できます（-5秒 / +5秒・バー操作対応）'
-            : '一時停止するとその位置から続きを再生できます（-5秒 / +5秒・バー操作対応）';
-        }
-      } else {
-        const total = listeningPlayer.sentences ? listeningPlayer.sentences.length : 0;
-        const idx = total > 0 ? Math.min(listeningPlayer.wsIndex, total - 1) : 0;
-        if (curEl) curEl.textContent = total > 0 ? (idx + 1) + ' / ' + total + '文' : '0 / 0文';
-        if (totEl) totEl.textContent = '標準音声';
-        if (seekBar) {
-          seekBar.min = '0';
-          seekBar.step = '1';
-          seekBar.max = String(Math.max(0, total - 1));
-          seekBar.value = String(idx);
-          seekBar.disabled = total <= 1;
-        }
-        if (hintEl) {
-          hintEl.textContent = isPaused
-            ? '一時停止中：「続きから再生」で止めた文の先頭から再開します（前の文／次の文で移動可）'
-            : '標準音声モード：一時停止→止めた文の先頭から再開／「前の文」「次の文」で移動できます';
+        if (alignBtn) {
+          alignBtn.disabled = false;
+          alignBtn.textContent = '✨ 英文の下に1文ずつ整列';
         }
       }
     }

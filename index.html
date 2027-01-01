@@ -696,10 +696,20 @@
         </div>
         <div id="al-panel-json" class="hidden space-y-3">
           <div class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-[11px] text-slate-700 leading-relaxed">
-            <strong>自動補正対応：</strong><code>uniqueWords</code>・<code>totalWords</code>・<code>posWords</code>（<code>nouns</code>/<code>verbs</code>/<code>adjectives</code>/<code>adverbs</code>）を自動で反映します。コードブロック付きの出力をそのまま貼ってOKです。
+            <strong>自動補正対応：</strong><code>uniqueWords</code>・<code>totalWords</code>・<code>posWords</code>（<code>nouns</code>/<code>verbs</code>/<code>adjectives</code>/<code>adverbs</code>）を自動で反映します。コードブロック付きの出力をそのままコピーした状態でOKです。
           </div>
-          <textarea id="al-json-input" rows="11" placeholder='{"date":"2026-12-29","title":"オンライン英会話","durationMin":25,"score":72,"cefr":"B1","wpm":110,"talkRatio":45,"totalWords":895,"uniqueWords":167,"posWords":{"nouns":["boss"],"verbs":["discuss"],"adjectives":["busy"],"adverbs":["actually"]}}' class="w-full p-3 rounded-xl border border-slate-200 text-xs font-mono"></textarea>
-          <div class="flex justify-end"><button type="button" onclick="importLogFromJson()" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">JSONから取り込む</button></div>
+          <div class="bg-indigo-50/60 border-2 border-dashed border-indigo-200 rounded-2xl p-6 text-center space-y-3">
+            <button type="button" onclick="pasteAndImportLogFromClipboard()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-sm font-extrabold shadow-sm shadow-indigo-200 transition">
+              <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+              <span>クリップボードから貼り付けて登録</span>
+            </button>
+            <p class="text-[11px] font-semibold text-slate-500">Web版Geminiでコピー後にタップするだけ（キーボード不要・PC/iPadは Ctrl/⌘+V でも登録可）</p>
+          </div>
+          <div id="al-json-status" class="hidden text-xs font-semibold rounded-xl p-3 border leading-relaxed"></div>
+          <div id="al-json-fallback" class="hidden space-y-2 pt-1">
+            <textarea id="al-json-input" rows="6" placeholder="ここにJSONを貼り付けてください" class="w-full p-3 rounded-xl border border-slate-200 text-xs font-mono"></textarea>
+            <div class="flex justify-end"><button type="button" onclick="importLogFromJson()" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">JSONから取り込む</button></div>
+          </div>
         </div>
         <div id="al-panel-text" class="hidden space-y-3">
           <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
@@ -802,10 +812,19 @@
           </div>
         </div>
         <div id="ms-panel-import" class="hidden space-y-3">
-          <p class="text-xs text-slate-600 leading-relaxed">Web版Geminiが出力したJSONを貼り付けると、リスニング2本（学習連動＋初見チャレンジ）と瞬間英作文パックを同時登録します。</p>
-          <textarea id="ms-import-json" rows="12" placeholder='{"analysis":"...","listeningScripts":[{"title":"2026-12-29 Weekly Update","tag":"学習連動","sentences":[{"en":"...","ja":"..."}]},{"title":"2026-12-29 Modern Urban Parks","tag":"初見チャレンジ","sentences":[{"en":"...","ja":"..."}]}],"compositionPack":{"title":"...","items":[{"ja":"...","en":"...","note":"..."}]}}' class="w-full p-3 rounded-xl border border-slate-200 text-xs font-mono"></textarea>
+          <p class="text-xs text-slate-600 leading-relaxed">Web版Geminiが出力したJSONをコピーした状態でボタンを押すと、リスニング2本（学習連動＋初見チャレンジ）と瞬間英作文パックを同時登録します。</p>
+          <div class="bg-indigo-50/60 border-2 border-dashed border-indigo-200 rounded-2xl p-6 text-center space-y-3">
+            <button type="button" onclick="pasteAndImportMaterialsFromClipboard()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-sm font-extrabold shadow-sm shadow-indigo-200 transition">
+              <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+              <span>クリップボードから貼り付けて一括登録</span>
+            </button>
+            <p class="text-[11px] font-semibold text-slate-500">Web版Geminiでコピー後にタップするだけ（キーボード不要・PC/iPadは Ctrl/⌘+V でも登録可）</p>
+          </div>
           <div id="ms-import-result" class="hidden text-xs font-semibold bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl p-3 leading-relaxed"></div>
-          <div class="flex justify-end"><button type="button" onclick="importMaterialsFromJson()" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">リスニング＆瞬間英作文を一括登録</button></div>
+          <div id="ms-import-fallback" class="hidden space-y-2 pt-1">
+            <textarea id="ms-import-json" rows="6" placeholder="ここにJSONを貼り付けてください" class="w-full p-3 rounded-xl border border-slate-200 text-xs font-mono"></textarea>
+            <div class="flex justify-end"><button type="button" onclick="importMaterialsFromJson()" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">リスニング＆瞬間英作文を一括登録</button></div>
+          </div>
         </div>
       </div>
     </div>
@@ -1981,21 +2000,72 @@
     function setAddLogPromptInputType(t) { alPromptInputType = t === 'text' ? 'text' : 'audio'; syncAddLogSpeakerUI(); }
     function openAddLogModal(tab) {
       document.getElementById('al-date').value = todayKey(); document.getElementById('al-duration').value = '25';
-      clearAddLogVocabForm(); document.getElementById('al-ai-status').classList.add('hidden'); syncAddLogSpeakerUI(); switchAddLogTab(tab || 'prompt'); openModal('modal-add-log');
+      clearAddLogVocabForm(); document.getElementById('al-ai-status').classList.add('hidden');
+      const js = document.getElementById('al-json-status'); if (js) js.classList.add('hidden');
+      const jf = document.getElementById('al-json-fallback'); if (jf) jf.classList.add('hidden');
+      const ji = document.getElementById('al-json-input'); if (ji) ji.value = '';
+      syncAddLogSpeakerUI(); switchAddLogTab(tab || 'prompt'); openModal('modal-add-log');
     }
     function switchAddLogTab(tab) {
       ['prompt', 'json', 'text'].forEach(function (t) { document.getElementById('al-panel-' + t).classList.toggle('hidden', t !== tab); });
       document.querySelectorAll('.al-tab').forEach(function (b) { b.className = 'al-tab px-3.5 py-2 rounded-t-xl text-xs font-bold border-b-2 whitespace-nowrap ' + (b.getAttribute('data-al-tab') === tab ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-500'); });
     }
     function copyScoringPrompt() { copyText(buildScoringPromptText(alPromptInputType, state.settings.transcriptSpeakerMode), '採点プロンプトをコピーしました'); }
-    function importLogFromJson() {
-      const raw = document.getElementById('al-json-input').value.trim(); if (!raw) return showToast('JSONを貼り付けてください', 'warn');
+    function setJsonImportMessage(elId, msg, kind) {
+      const el = document.getElementById(elId); if (!el) return;
+      const cls = kind === 'error'
+        ? 'bg-rose-50 border-rose-200 text-rose-700'
+        : kind === 'warn'
+        ? 'bg-amber-50 border-amber-200 text-amber-900'
+        : 'bg-emerald-50 border-emerald-200 text-emerald-800';
+      el.className = 'text-xs font-semibold rounded-xl p-3 border leading-relaxed ' + cls;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+    function revealJsonFallback(fallbackId, inputId, statusId, msg) {
+      setJsonImportMessage(statusId, msg, 'warn');
+      const fb = document.getElementById(fallbackId);
+      if (fb) fb.classList.remove('hidden');
+      const inp = document.getElementById(inputId);
+      if (inp) inp.focus();
+    }
+    async function pasteAndImportLogFromClipboard() {
+      // Call navigator.clipboard.readText() immediately to preserve the user gesture (important for iOS Safari)
+      if (!navigator.clipboard || typeof navigator.clipboard.readText !== 'function') {
+        revealJsonFallback('al-json-fallback', 'al-json-input', 'al-json-status', 'この環境では自動貼り付けが利用できません。表示された欄に貼り付けてください。');
+        return;
+      }
+      try {
+        const text = await navigator.clipboard.readText();
+        if (!text || !text.trim()) {
+          setJsonImportMessage('al-json-status', 'クリップボードが空です。Web版GeminiでJSONをコピーしてからもう一度タップしてください。', 'warn');
+          showToast('クリップボードが空です', 'warn');
+          return;
+        }
+        importLogFromJson(text);
+      } catch (e) {
+        revealJsonFallback('al-json-fallback', 'al-json-input', 'al-json-status', '自動貼り付けが許可されなかったため、手動貼り付け欄を表示しました（長押し→ペースト／Ctrl+V）。');
+      }
+    }
+    function importLogFromJson(rawOverride) {
+      const inp = document.getElementById('al-json-input');
+      const raw = (typeof rawOverride === 'string' ? rawOverride : (inp ? inp.value : '')).trim();
+      if (!raw) {
+        setJsonImportMessage('al-json-status', 'JSONが空です。コピーしてから貼り付けボタンを押してください。', 'warn');
+        return showToast('JSONを貼り付けてください', 'warn');
+      }
       try {
         const obj = parseJsonLoose(raw), v = normalizeLessonVocabFields(obj), dur = Math.max(0, Number(obj.durationMin) || 0), dt = obj.date || todayKey();
         const lesson = { id: uid('lsn'), date: dt, title: obj.title || 'オンライン英会話', durationMin: dur, source: 'audio-json', speakerDetected: obj.speakerDetected || '', score: toNullableNum(obj.score), cefr: obj.cefr || 'B1', wpm: toNullableNum(obj.wpm), talkRatio: toNullableNum(obj.talkRatio), fillerRate: toNullableNum(obj.fillerRate), errorRate: toNullableNum(obj.errorRate), selfCorrection: toNullableNum(obj.selfCorrection), mlu: toNullableNum(obj.mlu), ttr: toNullableNum(obj.ttr), totalWords: v.totalWords, uniqueWords: v.uniqueWords, posWords: v.posWords, goodPoints: Array.isArray(obj.goodPoints) ? obj.goodPoints : [], improvements: Array.isArray(obj.improvements) ? obj.improvements : [], pronunciationIssues: Array.isArray(obj.pronunciationIssues) ? obj.pronunciationIssues : [], corrections: Array.isArray(obj.corrections) ? obj.corrections : [], note: obj.note || '', createdAt: new Date().toISOString() };
         state.lessons.push(lesson); if (dur > 0) addStudySeconds(dt, 'conversation', dur * 60); else saveState();
-        document.getElementById('al-json-input').value = ''; closeModal('modal-add-log'); renderHome(); showToast('レッスンログを取り込みました'); openLessonDetailModal(lesson.id);
-      } catch (e) { showToast('JSONの形式が正しくありません。{...} 全体がコピーされているか確認してください', 'error'); }
+        if (inp) inp.value = '';
+        const js = document.getElementById('al-json-status'); if (js) js.classList.add('hidden');
+        const jf = document.getElementById('al-json-fallback'); if (jf) jf.classList.add('hidden');
+        closeModal('modal-add-log'); renderHome(); showToast('レッスンログを取り込みました'); openLessonDetailModal(lesson.id);
+      } catch (e) {
+        setJsonImportMessage('al-json-status', 'JSONの形式が正しくありません。{ から } まで途切れずコピーされているか確認してください。', 'error');
+        showToast('JSONの形式が正しくありません。{...} 全体がコピーされているか確認してください', 'error');
+      }
     }
     function saveManualLog() {
       const date = document.getElementById('al-date').value || todayKey(), dur = Math.max(0, Number(document.getElementById('al-duration').value) || 0);
@@ -2037,6 +2107,8 @@
       const t = todayKey(), s = document.getElementById('ms-start-date'), e = document.getElementById('ms-end-date');
       if (s && !s.value) s.value = addDaysKey(t, -6); if (e && !e.value) e.value = t;
       document.getElementById('ms-analysis-box').classList.add('hidden'); document.getElementById('ms-import-result').classList.add('hidden');
+      const mf = document.getElementById('ms-import-fallback'); if (mf) mf.classList.add('hidden');
+      const mi = document.getElementById('ms-import-json'); if (mi) mi.value = '';
       updateMaterialActiveModelLabel(); setMaterialPreset(materialPreset || 'this_week'); switchMaterialTab(tab || 'prompt'); openModal('modal-material-studio');
     }
     function switchMaterialTab(tab) {
@@ -2129,50 +2201,31 @@
         summaries || '（この期間のレッスン履歴はありません。中級ビジネス英語からレベルアップする内容にしてください）',
         '',
         '【未定着単語（' + unmastered.length + '語）】',
-        vList || '（なし）'
-      ].join('\n');
-      return { prompt: prompt, range: range, lessonCount: lessons.length, vocabCount: unmastered.length, includeExpressions: incExp };
-    }
-    function updateMaterialPromptPreview() { const i = buildMaterialPromptData(); document.getElementById('ms-summary-badge').textContent = 'レッスン' + i.lessonCount + '件・未定着単語' + i.vocabCount + '語'; document.getElementById('ms-prompt-preview').value = i.prompt; }
-    function copyMaterialPrompt() { copyText(buildMaterialPromptData().prompt, '教材作成プロンプトをコピーしました'); }
-    function downloadMaterialPrompt() {
-      const i = buildMaterialPromptData(), url = URL.createObjectURL(new Blob([i.prompt], { type: 'text/plain;charset=utf-8' })), a = document.createElement('a');
-      a.href = url; a.download = 'myenglab-prompt-' + i.range.start + '_to_' + i.range.end + '.txt'; document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 1000); showToast('.txtファイルを保存しました');
-    }
-    function normalizeScriptSentences(raw) {
-      if (!Array.isArray(raw)) return [];
-      return raw.map(function (it) { if (!it || typeof it !== 'object') return null; const en = String(it.en || it.english || '').trim(); return en ? { en: en, ja: String(it.ja || it.jp || it.translation || '').trim() } : null; }).filter(Boolean);
-    }
-    function applyImportedMaterials(obj) {
-      let sc = 0, pt = null; const t = todayKey(), tags = [];
-      if (Array.isArray(obj.listeningScripts)) {
-        obj.listeningScripts.forEach(function (s, idx) {
-          if (!s) return;
-          const rawText = String(s.text || '').trim(), rawTrans = String(s.translation || '').trim(), rawSents = normalizeScriptSentences(s.sentences);
-          const useSents = rawSents.length > 0 && (countWords(rawText) <= 15 || countWords(rawSents.map(function (p) { return p.en; }).join(' ')) >= countWords(rawText) * 0.65);
-          const sents = useSents ? rawSents : [];
-          const textVal = rawText || sents.map(function (p) { return p.en; }).join(' ');
-          const transVal = (sents.length && sents.some(function (p) { return !!p.ja; })) ? sents.map(function (p) { return p.ja; }).filter(Boolean).join('\n') : rawTrans;
-          if (!textVal) return;
-          const tag = s.tag ? String(s.tag).trim() : (idx === 1 ? '初見チャレンジ' : '学習連動');
-          const exps = normalizeKeyExpressions(s.keyExpressions || s.expressions || []);
-          exps.forEach(function (ex) { saveToDictCache(ex.phrase, ex); });
-          state.scripts.unshift({ id: uid('scr'), title: ensureDatePrefixTitle(s.title || 'Listening Practice', s.date || t), tag: tag, text: textVal, translation: transVal, sentences: sents, keyExpressions: exps, expressionsGeneratedAt: exps.length ? new Date().toISOString() : null, createdAt: new Date().toISOString() });
-          tags.push(tag); sc++;
-        });
+    async function pasteAndImportMaterialsFromClipboard() {
+      // Call navigator.clipboard.readText() immediately to preserve the user gesture (important for iOS Safari)
+      if (!navigator.clipboard || typeof navigator.clipboard.readText !== 'function') {
+        revealJsonFallback('ms-import-fallback', 'ms-import-json', 'ms-import-result', 'この環境では自動貼り付けが利用できません。表示された欄に貼り付けてください。');
+        return;
       }
-      if (obj.compositionPack && Array.isArray(obj.compositionPack.items) && obj.compositionPack.items.length) {
-        const items = obj.compositionPack.items.filter(function (it) { return it && it.ja && it.en; }).map(function (it) { return { id: uid('ci'), ja: String(it.ja).trim(), en: String(it.en).trim(), note: String(it.note || '').trim(), mastered: false }; });
-        if (items.length) { pt = ensureDatePrefixTitle(obj.compositionPack.title || '週パック', t); state.compPacks.unshift({ id: uid('pk'), title: pt, items: items, rounds: 0, createdAt: new Date().toISOString() }); }
+      try {
+        const text = await navigator.clipboard.readText();
+        if (!text || !text.trim()) {
+          setJsonImportMessage('ms-import-result', 'クリップボードが空です。Web版GeminiでJSONをコピーしてからもう一度タップしてください。', 'warn');
+          showToast('クリップボードが空です', 'warn');
+          return;
+        }
+        importMaterialsFromJson(text);
+      } catch (e) {
+        revealJsonFallback('ms-import-fallback', 'ms-import-json', 'ms-import-result', '自動貼り付けが許可されなかったため、手動貼り付け欄を表示しました（長押し→ペースト／Ctrl+V）。');
       }
-      saveState(); renderHome();
-      if (currentTab === 'listening') renderListeningView();
-      if (currentTab === 'composition') renderCompositionView();
-      return { addedScripts: sc, tags: tags, addedPackTitle: pt };
     }
-    function importMaterialsFromJson() {
-      const raw = document.getElementById('ms-import-json').value.trim(); if (!raw) return showToast('JSONを貼り付けてください', 'warn');
+    function importMaterialsFromJson(rawOverride) {
+      const inp = document.getElementById('ms-import-json');
+      const raw = (typeof rawOverride === 'string' ? rawOverride : (inp ? inp.value : '')).trim();
+      if (!raw) {
+        setJsonImportMessage('ms-import-result', 'JSONが空です。コピーしてから貼り付けボタンを押してください。', 'warn');
+        return showToast('JSONを貼り付けてください', 'warn');
+      }
       try {
         const obj = parseJsonLoose(raw), r = applyImportedMaterials(obj), box = document.getElementById('ms-import-result');
         box.classList.remove('hidden');
@@ -2180,10 +2233,29 @@
         box.innerHTML = '登録完了：リスニング <strong>' + r.addedScripts + '本</strong>' + (r.tags.length ? '（' + escapeHtml(r.tags.join('・')) + '）' : '') + (r.addedPackTitle ? ' ＋ 瞬間英作文パック「<strong>' + escapeHtml(r.addedPackTitle) + '</strong>」' : '') +
           (r.addedScripts === 1 ? '<div class="mt-1">※リスニングが1本のみ含まれていました（初見チャレンジが抜けていた場合はもう一度生成するか手動追加してください）。</div>' : '') +
           (obj.analysis ? '<div class="mt-1.5 font-normal">傾向メモ：' + escapeHtml(obj.analysis) + '</div>' : '');
-        document.getElementById('ms-import-json').value = '';
+        if (inp) inp.value = '';
+        const mf = document.getElementById('ms-import-fallback'); if (mf) mf.classList.add('hidden');
         showToast(r.addedScripts >= 2 ? '教材2種＋瞬間英作文を一括登録しました！' : '教材を登録しました', r.addedScripts === 1 ? 'warn' : 'ok');
-      } catch (e) { showToast('JSON解析に失敗しました。{ から } まで途切れずコピーされているか確認してください', 'error'); }
+      } catch (e) {
+        setJsonImportMessage('ms-import-result', 'JSON解析に失敗しました。{ から } まで途切れずコピーされているか確認してください。', 'error');
+        showToast('JSON解析に失敗しました。{ から } まで途切れずコピーされているか確認してください', 'error');
+      }
     }
+    // Allow instant Ctrl+V / Cmd+V paste when either JSON registration tab is open
+    document.addEventListener('paste', function (e) {
+      const tag = e.target && e.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable)) return;
+      const text = e.clipboardData ? e.clipboardData.getData('text') : '';
+      if (!text || !text.trim()) return;
+      const logModal = document.getElementById('modal-add-log'), logJsonPanel = document.getElementById('al-panel-json');
+      if (logModal && !logModal.classList.contains('hidden') && logJsonPanel && !logJsonPanel.classList.contains('hidden')) {
+        e.preventDefault(); importLogFromJson(text); return;
+      }
+      const msModal = document.getElementById('modal-material-studio'), msImportPanel = document.getElementById('ms-panel-import');
+      if (msModal && !msModal.classList.contains('hidden') && msImportPanel && !msImportPanel.classList.contains('hidden')) {
+        e.preventDefault(); importMaterialsFromJson(text);
+      }
+    });
     async function generateMaterialsWithAI() {
       const btn = document.getElementById('ms-ai-btn'), box = document.getElementById('ms-analysis-box');
       if (!(state.settings.apiKey || '').trim()) { box.className = 'bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900 leading-relaxed'; box.textContent = 'APIキーが未登録です。設定から登録するか、下のプロンプトをWeb版Geminiへ貼り付けてご利用ください。'; box.classList.remove('hidden'); return; }
@@ -2279,11 +2351,29 @@
         list.innerHTML = state.scripts.length ? state.scripts.map(function (s) {
           const dk = getScriptAddedDateKey(s), expC = (s.keyExpressions || []).length;
           const tc = s.tag === '初見チャレンジ' ? 'bg-violet-50 text-violet-700 border-violet-100' : (s.tag === 'ビジネス' ? 'bg-sky-50 text-sky-700 border-sky-100' : 'bg-indigo-50 text-indigo-700 border-indigo-100');
-          return '<button type="button" data-open-script="' + escapeHtml(s.id) + '" class="bg-white rounded-2xl border border-slate-200/80 hover:border-indigo-300 hover:shadow-md p-5 text-left transition-all flex flex-col justify-between gap-3 shadow-sm"><div class="space-y-2"><div class="flex items-center gap-2 flex-wrap"><span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ' + tc + '">' + escapeHtml(s.tag || '学習連動') + '</span>' + (dk ? '<span class="text-[11px] font-semibold text-slate-400">' + dk + '</span>' : '') + (expC ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">解説 ' + expC + '件</span>' : '') + '</div><div class="font-extrabold text-slate-900 text-sm sm:text-base leading-snug">' + escapeHtml(s.title) + '</div><div class="text-xs text-slate-500 line-clamp-2">' + escapeHtml((s.text || '').slice(0, 140)) + '</div></div><div class="flex justify-between text-[11px] font-semibold text-slate-400 pt-2 border-t border-slate-100"><span>' + countWords(s.text) + ' words</span><span class="text-indigo-600 font-bold">開く →</span></div></button>';
+          return '<div class="bg-white rounded-2xl border border-slate-200/80 hover:border-indigo-300 hover:shadow-md p-5 transition-all flex flex-col justify-between gap-3 shadow-sm">' +
+            '<button type="button" data-open-script="' + escapeHtml(s.id) + '" class="w-full text-left space-y-2 flex-1">' +
+              '<div class="flex items-center gap-2 flex-wrap"><span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ' + tc + '">' + escapeHtml(s.tag || '学習連動') + '</span>' + (dk ? '<span class="text-[11px] font-semibold text-slate-400">' + escapeHtml(dk) + '</span>' : '') + (expC ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">解説 ' + expC + '件</span>' : '') + '</div>' +
+              '<div class="font-extrabold text-slate-900 text-sm sm:text-base leading-snug">' + escapeHtml(s.title) + '</div>' +
+              '<div class="text-xs text-slate-500 line-clamp-2">' + escapeHtml((s.text || '').slice(0, 140)) + '</div>' +
+            '</button>' +
+            '<div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100">' +
+              '<span class="text-[11px] font-semibold text-slate-400">' + countWords(s.text) + ' words</span>' +
+              '<div class="flex items-center gap-2 shrink-0">' +
+                '<button type="button" data-del-script="' + escapeHtml(s.id) + '" class="px-3 py-1.5 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 text-xs font-bold transition whitespace-nowrap">削除</button>' +
+                '<button type="button" data-open-script="' + escapeHtml(s.id) + '" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition whitespace-nowrap">開く →</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
         }).join('') : '<div class="md:col-span-2 bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">まだスクリプトはありません。<br>右上の「スクリプトを追加」または「教材プロンプト・一括登録」から作成できます。</div>';
       }
     }
-    document.getElementById('listening-script-list').addEventListener('click', function (e) { const b = e.target.closest('button[data-open-script]'); if (b) openScript(b.getAttribute('data-open-script')); });
+    document.getElementById('listening-script-list').addEventListener('click', function (e) {
+      const del = e.target.closest('button[data-del-script]');
+      if (del) { e.stopPropagation(); deleteListeningScriptById(del.getAttribute('data-del-script')); return; }
+      const b = e.target.closest('[data-open-script]');
+      if (b) openScript(b.getAttribute('data-open-script'));
+    });
     async function openScript(id) {
       const s = state.scripts.find(function (x) { return x.id === id; }); if (!s) return;
       stopListeningAudio(); activeScriptId = s.id; state.lastOpenedScriptId = s.id; saveState();
@@ -2477,19 +2567,19 @@
     function saveListeningScript() {
       const title = document.getElementById('sc-title').value.trim(), tag = document.getElementById('sc-tag').value || '学習連動', text = document.getElementById('sc-text').value.trim(), ja = document.getElementById('sc-ja').value.trim();
       if (!text) return showToast('英語本文を入力してください', 'warn');
-      if (editingScriptId) {
-        const s = state.scripts.find(function (x) { return x.id === editingScriptId; });
-        if (s) { if (s.text !== text) { s.sentences = []; deleteCachedAudio('script_' + s.id); if (listeningPlayer.scriptId === s.id) listeningPlayer.hasCachedAudio = false; } s.title = title || s.title; s.tag = tag; s.text = text; s.translation = ja; }
-      } else state.scripts.unshift({ id: uid('scr'), title: ensureDatePrefixTitle(title, todayKey()), tag: tag, text: text, translation: ja, sentences: [], keyExpressions: [], createdAt: new Date().toISOString() });
-      saveState(); closeModal('modal-script'); renderListeningView(); renderHome(); showToast('保存しました');
-    }
-    function deleteActiveScript() {
-      if (!activeScriptId) return;
-      openConfirmModal('このスクリプトを削除しますか？', function () {
-        stopListeningAudio(); deleteCachedAudio('script_' + activeScriptId);
-        state.scripts = state.scripts.filter(function (s) { return s.id !== activeScriptId; }); activeScriptId = null;
+    function deleteListeningScriptById(id) {
+      const target = state.scripts.find(function (s) { return s.id === id; });
+      if (!target) return;
+      openConfirmModal('「' + (target.title || 'スクリプト') + '」を削除しますか？', function () {
+        if (activeScriptId === id) { stopListeningAudio(); activeScriptId = null; }
+        deleteCachedAudio('script_' + id);
+        state.scripts = state.scripts.filter(function (s) { return s.id !== id; });
+        if (state.lastOpenedScriptId === id) state.lastOpenedScriptId = null;
         saveState(); renderListeningView(); renderHome(); showToast('スクリプトを削除しました');
       });
+    }
+    function deleteActiveScript() {
+      if (activeScriptId) deleteListeningScriptById(activeScriptId);
     }
 
     // ---------------------------------------------------------

@@ -42,7 +42,6 @@
     @media (hover: none) and (pointer: coarse) {
       input:not([type="checkbox"]):not([type="range"]), select, textarea { font-size: 16px !important; }
     }
-    /* Blur only English text body so play buttons and Japanese translations stay crisp */
     #listening-reader.blur-english .sentence-en-text { filter: blur(6px); user-select: none; transition: filter 0.25s ease; }
     .word-token { cursor: pointer; border-radius: 0.3rem; padding: 1px 2px; transition: background-color 0.15s ease, color 0.15s ease; }
     .word-token:hover, .word-token:active { background-color: #eef2ff; color: #3730a3; }
@@ -96,10 +95,13 @@
 
     <!-- VIEW 1: HOME -->
     <section id="view-home" class="space-y-6 animate-fade-in">
+      <!-- Auto Data Recovery / Safe-Mode Banner -->
+      <div id="home-recovery-banner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-4 shadow-sm space-y-2.5"></div>
+
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">学習ダッシュボード</h1>
-          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">毎日の英会話・リスニング・瞬間英作文を一元管理 <span class="text-[10px] font-bold text-indigo-500 ml-1">v2026-12-29.2</span></p>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">毎日の英会話・リスニング・瞬間英作文を一元管理 <span class="text-[10px] font-bold text-indigo-500 ml-1">v2026-12-29.4</span></p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" onclick="openMaterialStudioModal('prompt')" class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 text-slate-700 text-xs sm:text-sm font-semibold shadow-sm whitespace-nowrap">
@@ -487,7 +489,7 @@
   <!-- MODAL: CUSTOM CONFIRM -->
   <div id="modal-confirm" class="hidden fixed inset-0 z-[80] bg-slate-900/50 flex items-center justify-center p-4" onclick="if(event.target===this) closeConfirmModal()">
     <div class="bg-white rounded-2xl w-full max-w-sm shadow-2xl border border-slate-200 p-5 space-y-4">
-      <div id="confirm-message" class="text-sm font-bold text-slate-800 leading-relaxed"></div>
+      <div id="confirm-message" class="text-sm font-bold text-slate-800 leading-relaxed whitespace-pre-wrap"></div>
       <div class="flex justify-end gap-2">
         <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">キャンセル</button>
         <button type="button" id="confirm-ok-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">実行する</button>
@@ -889,11 +891,11 @@
     </div>
   </div>
 
-  <!-- MODAL 9: SETTINGS -->
+  <!-- MODAL 9: SETTINGS & DATA DIAGNOSTICS -->
   <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-slate-900/45 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('modal-settings')">
     <div class="bg-white rounded-3xl w-full max-w-xl max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-        <div><h3 class="text-lg font-extrabold">設定・データバックアップ</h3><p class="text-xs text-slate-500 mt-0.5">APIキー・無料枠節約・話者ヒント・iCloud Drive対応バックアップ</p></div>
+        <div><h3 class="text-lg font-extrabold">設定・データバックアップ</h3><p class="text-xs text-slate-500 mt-0.5">APIキー・無料枠節約・話者ヒント・iCloud Drive対応バックアップ・データ診断</p></div>
         <button type="button" onclick="closeModal('modal-settings')" class="text-slate-400 text-lg px-1">✕</button>
       </div>
       <div class="p-6 overflow-y-auto space-y-5 text-xs">
@@ -948,13 +950,25 @@
           </div>
         </div>
         <hr class="border-slate-100" />
+        <!-- Storage Diagnostics & Emergency Recovery Panel -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-extrabold text-slate-900">ストレージ診断・退避データ救出</h4>
+              <p class="text-[11px] text-slate-500 mt-0.5">この端末の保存領域に残っているキー・退避データ・音声キャッシュを確認します</p>
+            </div>
+            <button type="button" onclick="renderStorageDiagnostics()" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">再診断</button>
+          </div>
+          <div id="diag-panel-body" class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5 text-[11px] text-slate-700">読み込み中...</div>
+        </div>
+        <hr class="border-slate-100" />
         <div class="space-y-2">
           <div class="flex items-center justify-between"><h4 class="text-sm font-extrabold">iPhone / iPad 全画面アプリ化</h4><span id="pwa-mode-badge" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">確認中</span></div>
           <p id="pwa-mode-desc" class="text-[11px] text-slate-600 leading-relaxed">Safariの共有ボタンから「ホーム画面に追加」すると全画面起動できます。</p>
         </div>
         <hr class="border-slate-100" />
         <div class="flex items-center justify-between"><span class="text-slate-500">学習データをすべて消去して初期化</span><button type="button" onclick="resetAllData()" class="px-3 py-1.5 rounded-xl border border-rose-200 text-rose-600 font-bold">全データ初期化</button></div>
-        <div class="text-[10px] text-slate-400 text-right font-semibold">アプリ版：v2026-12-29.2</div>
+        <div class="text-[10px] text-slate-400 text-right font-semibold">アプリ版：v2026-12-29.4</div>
       </div>
     </div>
   </div>
@@ -964,15 +978,17 @@
   <!-- ===================== SCRIPT ===================== -->
   <script>
     // ---------------------------------------------------------
-    // 1. Constants, Dict & Storage (compatibility keys strictly kept)
+    // 1. Constants, Dict & Safe Storage (compatibility keys strictly kept)
     // ---------------------------------------------------------
     const STORAGE_KEY = 'echoflow_studio_v2';
+    const CORRUPT_BACKUP_KEY = STORAGE_KEY + '_corrupt_backup';
+    const PREV_SNAPSHOT_KEY = STORAGE_KEY + '_prev_snapshot';
     const AUDIO_DB_NAME = 'EchoFlowAudioCache';
     const AUDIO_STORE_NAME = 'audioBlobs';
     const DEFAULT_TEXT_MODEL = 'gemini-3.5-flash-lite';
     const SUPPORTED_TEXT_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash'];
     const TTS_MODEL = 'gemini-3.8-flash-lite-tts';
-    const APP_VERSION = 'v2026-12-29.2';
+    const APP_VERSION = 'v2026-12-29.4';
     const DETAIL_PAGE_SIZE = 7;
     const DICT_CACHE_MAX = 300;
 
@@ -997,6 +1013,7 @@
       colleague: { pos: '名詞', meaning: '同僚', examples: [{ en: 'I caught up with my colleague before the meeting.', ja: '会議の前に同僚と近況を話しました。' }, { en: 'My colleagues are very supportive.', ja: '同僚たちはとても協力的です。' }] }
     };
 
+    function safeStr(v, fb) { return (v === null || v === undefined) ? (fb !== undefined ? fb : '') : String(v); }
     function formatDateKey(dt) { return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0'); }
     function todayKey() { return formatDateKey(new Date()); }
     function getQuotaDayKey() {
@@ -1004,14 +1021,13 @@
       catch (e) { return formatDateKey(new Date(Date.now() - 8 * 3600 * 1000)); }
     }
     function parseGemini429Detail(detail) {
-      const s = String(detail || '');
+      const s = safeStr(detail);
       return { isDaily: /PerDay|per\s*day|daily|RPD/i.test(s), isMinute: /PerMinute|per\s*minute|RPM/i.test(s) };
     }
     function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
-    // Robust single JSON parser: strips markdown fences anywhere, comments, trailing commas, smart quotes
     function parseJsonLoose(raw) {
-      let s = String(raw || '').trim();
+      let s = safeStr(raw).replace(/^\uFEFF/, '').trim();
       const fenceRe = new RegExp('\\x60\\x60\\x60(?:json)?\\s*([\\s\\S]*?)\\s*\\x60\\x60\\x60', 'i');
       const fm = s.match(fenceRe);
       if (fm && fm[1]) s = fm[1].trim();
@@ -1026,34 +1042,105 @@
       }
     }
 
-    function escapeHtml(str) { return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+    function escapeHtml(str) { return safeStr(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
     function uid(p) { return p + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7); }
     function toNullableNum(v) { if (v === null || v === undefined || v === '') return null; const n = Number(v); return isFinite(n) ? n : null; }
-    function countWords(t) { const m = String(t || '').trim().match(/[A-Za-z0-9'-]+/g); return m ? m.length : 0; }
-    function parseDateKey(str) { const p = String(str || '').split('-').map(Number); return (p.length !== 3 || p.some(isNaN)) ? new Date() : new Date(p[0], p[1] - 1, p[2]); }
+    function countWords(t) { const m = safeStr(t).trim().match(/[A-Za-z0-9'-]+/g); return m ? m.length : 0; }
+    function parseDateKey(str) { const p = safeStr(str).split('-').map(Number); return (p.length !== 3 || p.some(isNaN)) ? new Date() : new Date(p[0], p[1] - 1, p[2]); }
     function addDaysKey(dk, d) { const dt = parseDateKey(dk); dt.setDate(dt.getDate() + d); return formatDateKey(dt); }
     function getMondayKey(dk) { const dt = parseDateKey(dk); const day = dt.getDay(); dt.setDate(dt.getDate() + (day === 0 ? -6 : 1 - day)); return formatDateKey(dt); }
     function shortMd(dk) { const dt = parseDateKey(dk); return (dt.getMonth() + 1) + '/' + dt.getDate(); }
     function dayOfWeekJa(dk) { return ['日', '月', '火', '水', '木', '金', '土'][parseDateKey(dk).getDay()] || ''; }
     function formatDateWithDay(dk) { if (!dk) return '--'; const dt = parseDateKey(dk); return dt.getFullYear() + '/' + String(dt.getMonth() + 1).padStart(2, '0') + '/' + String(dt.getDate()).padStart(2, '0') + ' (' + dayOfWeekJa(dk) + ')'; }
     function formatMMSS(sec) { const s = Math.max(0, Math.floor(sec || 0)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
-    function formatMinutes(sec) { const m = Math.round((sec || 0) / 60); if (m < 60) return m + '分'; const h = Math.floor(m / 60), r = m % 60; return r === 0 ? h + '時間' : h + '時間' + r + '分'; }
-    function formatMinutesPrecise(sec) { const s = Math.max(0, Math.round(sec || 0)); if (s === 0) return '0分'; return s < 60 ? s + '秒' : formatMinutes(s); }
-    function formatBarShortDuration(sec) { const s = Math.max(0, Math.round(sec || 0)); if (s <= 0) return ''; if (s < 60) return '<1m'; const m = Math.round(s / 60); return m < 60 ? m + 'm' : (Math.round((m / 60) * 10) / 10) + 'h'; }
+    function formatMinutes(sec) { const m = Math.round((Number(sec) || 0) / 60); if (m < 60) return m + '分'; const h = Math.floor(m / 60), r = m % 60; return r === 0 ? h + '時間' : h + '時間' + r + '分'; }
+    function formatMinutesPrecise(sec) { const s = Math.max(0, Math.round(Number(sec) || 0)); if (s === 0) return '0分'; return s < 60 ? s + '秒' : formatMinutes(s); }
+    function formatBarShortDuration(sec) { const s = Math.max(0, Math.round(Number(sec) || 0)); if (s <= 0) return ''; if (s < 60) return '<1m'; const m = Math.round(s / 60); return m < 60 ? m + 'm' : (Math.round((m / 60) * 10) / 10) + 'h'; }
     function formatTimestamp(iso) { if (!iso) return '未実施'; const d = new Date(iso); return isNaN(d.getTime()) ? '未実施' : formatDateKey(d) + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
-    function ensureDatePrefixTitle(title, dk) { const d = (dk && /^\d{4}-\d{2}-\d{2}$/.test(String(dk))) ? String(dk) : todayKey(); const t = String(title || '').trim(); if (!t) return d + ' Listening Practice'; return /^\d{4}[-/]\d{1,2}[-/]\d{1,2}(?:\s|$|[_-])/.test(t) ? t : d + ' ' + t; }
+    function ensureDatePrefixTitle(title, dk) { const d = (dk && /^\d{4}-\d{2}-\d{2}$/.test(safeStr(dk))) ? safeStr(dk) : todayKey(); const t = safeStr(title).trim(); if (!t) return d + ' Listening Practice'; return /^\d{4}[-/]\d{1,2}[-/]\d{1,2}(?:\s|$|[_-])/.test(t) ? t : d + ' ' + t; }
     function getScriptAddedDateKey(s) {
       if (!s) return '';
-      const m = s.title && String(s.title).match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      const m = s.title && safeStr(s.title).match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
       if (m) return m[1] + '-' + String(m[2]).padStart(2, '0') + '-' + String(m[3]).padStart(2, '0');
       if (s.createdAt) { const d = new Date(s.createdAt); if (!isNaN(d.getTime())) return formatDateKey(d); }
       return '';
     }
-    function stripRawTranscriptFromNote(note) { return note ? String(note).replace(/\n*\s*【元テキスト】[\s\S]*$/, '').trim() : ''; }
-    function extractRawTranscriptFromNote(note) { const m = String(note || '').match(/【元テキスト】\n?([\s\S]*)$/); return m ? m[1].trim() : ''; }
+    function stripRawTranscriptFromNote(note) { return note ? safeStr(note).replace(/\n*\s*【元テキスト】[\s\S]*$/, '').trim() : ''; }
+    function extractRawTranscriptFromNote(note) { const m = safeStr(note).match(/【元テキスト】\n?([\s\S]*)$/); return m ? m[1].trim() : ''; }
     function normalizeTextModel(m) { return SUPPORTED_TEXT_MODELS.includes(m) ? m : DEFAULT_TEXT_MODEL; }
     function normalizeMaterialModel(m) { return SUPPORTED_TEXT_MODELS.includes(m) ? m : ''; }
     function normalizeSpeakerMode(m) { return m === 'self_only' ? 'self_only' : 'both'; }
+
+    // ---------------------------------------------------------
+    // 2. Normalizers, Metric Formatters, Dict Cache & Safe Load/Save
+    // ---------------------------------------------------------
+    function parseWordListInput(raw) {
+      const seen = {}, out = [];
+      safeStr(raw).split(/[,、\n\r;；]+/).forEach(function (t) { const s = t.trim(); if (!s) return; const l = s.toLowerCase(); if (!seen[l]) { seen[l] = true; out.push(s); } });
+      return out.sort(function (a, b) { return a.toLowerCase().localeCompare(b.toLowerCase()); });
+    }
+    function normalizeExamplesList(rawEx, legacy) {
+      const out = [];
+      if (Array.isArray(rawEx)) rawEx.forEach(function (it) {
+        if (out.length >= 2) return;
+        if (typeof it === 'string' && it.trim()) out.push({ en: it.trim(), ja: '' });
+        else if (it && typeof it === 'object' && (it.en || it.english || it.sentence)) out.push({ en: safeStr(it.en || it.english || it.sentence).trim(), ja: safeStr(it.ja || it.jp || it.translation).trim() });
+      });
+      if (!out.length && legacy && safeStr(legacy).trim()) out.push({ en: safeStr(legacy).trim(), ja: '' });
+      return out;
+    }
+    function normalizeScriptSentences(rawSents) {
+      if (!Array.isArray(rawSents)) return [];
+      return rawSents.map(function (it) {
+        if (!it || typeof it !== 'object') return null;
+        const en = safeStr(it.en || it.english).trim(), ja = safeStr(it.ja || it.jp || it.translation).trim();
+        return en ? { en: en, ja: ja } : null;
+      }).filter(Boolean);
+    }
+    function getVocabExamples(v) { return v ? normalizeExamplesList(v.examples, v.example) : []; }
+    function isVocabIncomplete(v) { if (!v) return true; const m = safeStr(v.meaning).trim(); return !m || /失敗|エラー|未接続/.test(m) || getVocabExamples(v).length < 2; }
+    function normalizePosWords(rawPos) {
+      if (!rawPos || typeof rawPos !== 'object') return null;
+      const alias = { nouns: ['nouns', 'noun', '名詞'], verbs: ['verbs', 'verb', '動詞'], adjectives: ['adjectives', 'adjective', '形容詞'], adverbs: ['adverbs', 'adverb', '副詞'] };
+      const res = { nouns: [], verbs: [], adjectives: [], adverbs: [] };
+      let any = false;
+      Object.keys(alias).forEach(function (k) {
+        let arr = null;
+        alias[k].forEach(function (ak) { if (!arr && Array.isArray(rawPos[ak])) arr = rawPos[ak]; else if (!arr && typeof rawPos[ak] === 'string' && rawPos[ak].trim()) arr = parseWordListInput(rawPos[ak]); });
+        if (!arr) return;
+        res[k] = parseWordListInput(arr.map(function (w) { return safeStr(w); }).join(','));
+        if (res[k].length) any = true;
+      });
+      return any ? res : null;
+    }
+    function countUniqueFromPosWords(pos) {
+      if (!pos) return null; const s = {};
+      ['nouns', 'verbs', 'adjectives', 'adverbs'].forEach(function (k) { (pos[k] || []).forEach(function (w) { s[safeStr(w).toLowerCase()] = true; }); });
+      const n = Object.keys(s).length; return n > 0 ? n : null;
+    }
+    function normalizeLessonVocabFields(obj) {
+      if (!obj || typeof obj !== 'object') return { totalWords: null, uniqueWords: null, posWords: null };
+      const rawTotal = obj.totalWords != null ? obj.totalWords : (obj.total_words != null ? obj.total_words : (obj.vocabulary && obj.vocabulary.totalWords));
+      const rawUniq = obj.uniqueWords != null ? obj.uniqueWords : (obj.unique_words != null ? obj.unique_words : (obj.vocabulary && obj.vocabulary.uniqueWords));
+      const posWords = normalizePosWords(obj.posWords || obj.pos_words || obj.vocabByPos || (obj.vocabulary && obj.vocabulary.posWords) || obj['品詞別単語'] || null);
+      let uniqueWords = toNullableNum(rawUniq);
+      if (uniqueWords === null && posWords) uniqueWords = countUniqueFromPosWords(posWords);
+      return { totalWords: toNullableNum(rawTotal), uniqueWords: uniqueWords, posWords: posWords };
+    }
+    function normalizeKeyExpressions(arr) {
+      if (!Array.isArray(arr)) return [];
+      const seen = {}, out = [];
+      arr.forEach(function (it) {
+        if (!it || typeof it !== 'object') return;
+        const phrase = safeStr(it.phrase || it.expression || it.word).trim();
+        if (!phrase || seen[phrase.toLowerCase()]) return;
+        seen[phrase.toLowerCase()] = true;
+        const rt = safeStr(it.type).toLowerCase();
+        const type = /idiom|phrasal|熟語|句動詞|コロケーション/.test(rt) ? 'idiom' : (/word|vocab|単語/.test(rt) ? 'word' : 'expression');
+        out.push({ phrase: phrase, type: type, pos: safeStr(it.pos || (type === 'idiom' ? '熟語' : type === 'word' ? '単語' : '表現')).trim(), meaning: safeStr(it.meaning).trim(), context: safeStr(it.context).trim(), usage: safeStr(it.usage || it.explanation || it.note).trim(), examples: normalizeExamplesList(it.examples, it.example) });
+      });
+      return out;
+    }
 
     function defaultState() {
       return {
@@ -1065,17 +1152,78 @@
       };
     }
 
-    function mergeWithDefault(obj) {
+    function unwrapBackupData(parsed) {
+      if (!parsed || typeof parsed !== 'object') return null;
+      if (parsed.data && typeof parsed.data === 'object' && !Array.isArray(parsed.data)) {
+        const d = parsed.data;
+        if (Array.isArray(d.lessons) || Array.isArray(d.scripts) || Array.isArray(d.compPacks) || Array.isArray(d.vocab) || (d.studyTimeSecByDay && typeof d.studyTimeSecByDay === 'object')) {
+          return d;
+        }
+      }
+      return parsed;
+    }
+
+    function mergeWithDefault(rawObj) {
       const b = defaultState();
+      const obj = unwrapBackupData(rawObj);
       if (!obj || typeof obj !== 'object') return b;
-      b.lessons = Array.isArray(obj.lessons) ? obj.lessons : [];
-      b.scripts = Array.isArray(obj.scripts) ? obj.scripts : [];
-      b.lastOpenedScriptId = obj.lastOpenedScriptId || null;
-      b.compPacks = Array.isArray(obj.compPacks) ? obj.compPacks : [];
-      b.vocab = Array.isArray(obj.vocab) ? obj.vocab : [];
-      b.studyTimeSecByDay = (obj.studyTimeSecByDay && typeof obj.studyTimeSecByDay === 'object') ? obj.studyTimeSecByDay : {};
-      b.manualTimeLogs = Array.isArray(obj.manualTimeLogs) ? obj.manualTimeLogs : [];
-      b.dictCache = (obj.dictCache && typeof obj.dictCache === 'object') ? obj.dictCache : {};
+      b.lessons = (Array.isArray(obj.lessons) ? obj.lessons : []).map(function (l) {
+        if (!l || typeof l !== 'object') return null;
+        const v = normalizeLessonVocabFields(l), rd = safeStr(l.date).trim();
+        return {
+          id: safeStr(l.id) || uid('lsn'), date: /^\d{4}-\d{2}-\d{2}$/.test(rd) ? rd : todayKey(),
+          title: safeStr(l.title, '学習記録'), durationMin: Math.max(0, Number(l.durationMin) || 0),
+          source: safeStr(l.source, 'manual'), speakerDetected: safeStr(l.speakerDetected),
+          score: toNullableNum(l.score), cefr: safeStr(l.cefr), wpm: toNullableNum(l.wpm), talkRatio: toNullableNum(l.talkRatio),
+          fillerRate: toNullableNum(l.fillerRate), errorRate: toNullableNum(l.errorRate), selfCorrection: toNullableNum(l.selfCorrection),
+          mlu: toNullableNum(l.mlu), ttr: toNullableNum(l.ttr), totalWords: v.totalWords, uniqueWords: v.uniqueWords, posWords: v.posWords,
+          goodPoints: Array.isArray(l.goodPoints) ? l.goodPoints.map(function (x) { return safeStr(x); }).filter(Boolean) : [],
+          improvements: Array.isArray(l.improvements) ? l.improvements.map(function (x) { return safeStr(x); }).filter(Boolean) : [],
+          pronunciationIssues: Array.isArray(l.pronunciationIssues) ? l.pronunciationIssues.map(function (x) { return safeStr(x); }).filter(Boolean) : [],
+          corrections: Array.isArray(l.corrections) ? l.corrections.filter(function (c) { return c && typeof c === 'object'; }).map(function (c) { return { before: safeStr(c.before), after: safeStr(c.after), reason: safeStr(c.reason) }; }) : [],
+          note: safeStr(l.note), createdAt: safeStr(l.createdAt)
+        };
+      }).filter(Boolean);
+      b.scripts = (Array.isArray(obj.scripts) ? obj.scripts : []).map(function (s) {
+        if (!s || typeof s !== 'object') return null;
+        return {
+          id: safeStr(s.id) || uid('scr'), title: safeStr(s.title, 'Listening Practice'), tag: safeStr(s.tag, '学習連動'),
+          text: safeStr(s.text), translation: safeStr(s.translation), sentences: normalizeScriptSentences(s.sentences),
+          keyExpressions: normalizeKeyExpressions(s.keyExpressions), expressionsGeneratedAt: s.expressionsGeneratedAt ? safeStr(s.expressionsGeneratedAt) : null,
+          createdAt: safeStr(s.createdAt)
+        };
+      }).filter(function (s) { return s && (s.text || s.sentences.length); });
+      b.lastOpenedScriptId = obj.lastOpenedScriptId ? safeStr(obj.lastOpenedScriptId) : null;
+      b.compPacks = (Array.isArray(obj.compPacks) ? obj.compPacks : []).map(function (p) {
+        if (!p || typeof p !== 'object') return null;
+        const items = (Array.isArray(p.items) ? p.items : []).map(function (it) {
+          if (!it || typeof it !== 'object') return null;
+          const ja = safeStr(it.ja).trim(), en = safeStr(it.en).trim();
+          return (ja || en) ? { id: safeStr(it.id) || uid('ci'), ja: ja, en: en, note: safeStr(it.note), mastered: !!it.mastered } : null;
+        }).filter(Boolean);
+        return { id: safeStr(p.id) || uid('pk'), title: safeStr(p.title, '週パック'), items: items, rounds: Math.max(0, Number(p.rounds) || 0), createdAt: safeStr(p.createdAt) };
+      }).filter(Boolean);
+      b.vocab = (Array.isArray(obj.vocab) ? obj.vocab : []).map(function (v) {
+        if (!v || typeof v !== 'object') return null;
+        const w = safeStr(v.word).trim(); if (!w) return null;
+        return { id: safeStr(v.id) || uid('vb'), word: w, pos: safeStr(v.pos, '語句'), meaning: safeStr(v.meaning), note: safeStr(v.note), examples: normalizeExamplesList(v.examples, v.example), mastered: !!v.mastered, createdAt: safeStr(v.createdAt) };
+      }).filter(Boolean);
+      if (obj.studyTimeSecByDay && typeof obj.studyTimeSecByDay === 'object') {
+        Object.keys(obj.studyTimeSecByDay).forEach(function (dk) {
+          const r = obj.studyTimeSecByDay[dk];
+          if (r && typeof r === 'object') {
+            b.studyTimeSecByDay[dk] = {
+              conversation: Math.max(0, Number(r.conversation) || 0), listening: Math.max(0, Number(r.listening) || 0),
+              composition: Math.max(0, Number(r.composition) || 0), review: Math.max(0, Number(r.review) || 0), other: Math.max(0, Number(r.other) || 0)
+            };
+          }
+        });
+      }
+      b.manualTimeLogs = (Array.isArray(obj.manualTimeLogs) ? obj.manualTimeLogs : []).map(function (m) {
+        if (!m || typeof m !== 'object') return null;
+        return { id: safeStr(m.id) || uid('mt'), date: /^\d{4}-\d{2}-\d{2}$/.test(safeStr(m.date)) ? safeStr(m.date) : todayKey(), minutes: Math.max(0, Number(m.minutes) || 0), category: safeStr(m.category, 'review'), note: safeStr(m.note), createdAt: safeStr(m.createdAt) };
+      }).filter(Boolean);
+      b.dictCache = (obj.dictCache && typeof obj.dictCache === 'object' && !Array.isArray(obj.dictCache)) ? obj.dictCache : {};
       if (obj.apiUsage && obj.apiUsage.dateKey === getQuotaDayKey()) b.apiUsage = { dateKey: obj.apiUsage.dateKey, count: Number(obj.apiUsage.count) || 0, byModel: (obj.apiUsage.byModel && typeof obj.apiUsage.byModel === 'object') ? obj.apiUsage.byModel : {} };
       b.settings = Object.assign(b.settings, obj.settings && typeof obj.settings === 'object' ? obj.settings : {});
       b.settings.textModel = normalizeTextModel(b.settings.textModel);
@@ -1083,30 +1231,112 @@
       b.settings.ttsEngine = b.settings.ttsEngine === 'webspeech' ? 'webspeech' : 'gemini';
       b.settings.autoModelFallback = b.settings.autoModelFallback !== false;
       b.settings.transcriptSpeakerMode = normalizeSpeakerMode(b.settings.transcriptSpeakerMode);
-      b.lastBackupAt = obj.lastBackupAt || null;
+      b.lastBackupAt = obj.lastBackupAt ? safeStr(obj.lastBackupAt) : null;
       return b;
     }
 
+    function getStateCounts(st) {
+      if (!st || typeof st !== 'object') return { lessons: 0, scripts: 0, compPacks: 0, vocab: 0, manualTimeLogs: 0, totalSec: 0 };
+      let totalSec = 0;
+      if (st.studyTimeSecByDay && typeof st.studyTimeSecByDay === 'object') {
+        Object.keys(st.studyTimeSecByDay).forEach(function (dk) {
+          const r = st.studyTimeSecByDay[dk];
+          if (r && typeof r === 'object') STUDY_CATS.forEach(function (c) { totalSec += Math.max(0, Number(r[c.key]) || 0); });
+        });
+      }
+      return {
+        lessons: Array.isArray(st.lessons) ? st.lessons.length : 0,
+        scripts: Array.isArray(st.scripts) ? st.scripts.length : 0,
+        compPacks: Array.isArray(st.compPacks) ? st.compPacks.length : 0,
+        vocab: Array.isArray(st.vocab) ? st.vocab.length : 0,
+        manualTimeLogs: Array.isArray(st.manualTimeLogs) ? st.manualTimeLogs.length : 0,
+        totalSec: totalSec
+      };
+    }
+
+    function isStateEmpty(st) {
+      const c = getStateCounts(st);
+      return c.lessons === 0 && c.scripts === 0 && c.compPacks === 0 && c.vocab === 0 && c.manualTimeLogs === 0 && c.totalSec === 0;
+    }
+
+    function safeTryParseStorageObj(key, raw) {
+      if (!raw || typeof raw !== 'string') return null;
+      try {
+        const parsed = parseJsonLoose(raw);
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+        if (key === 'echoflow_study_time_by_day') {
+          const conv = defaultState();
+          Object.keys(parsed).forEach(function (dk) {
+            const d = parsed[dk];
+            if (d && typeof d === 'object') conv.studyTimeSecByDay[dk] = { conversation: Math.round((Number(d.conversation) || 0) * 60), listening: Math.round((Number(d.listening) || 0) * 60), composition: Math.round((Number(d.composition) || 0) * 60), review: Math.round((Number(d.review) || 0) * 60), other: Math.round((Number(d.other) || 0) * 60) };
+          });
+          return conv;
+        }
+        const unwrapped = unwrapBackupData(parsed);
+        if (!unwrapped || typeof unwrapped !== 'object') return null;
+        const looksLikeState = Array.isArray(unwrapped.lessons) || Array.isArray(unwrapped.scripts) || Array.isArray(unwrapped.compPacks) || Array.isArray(unwrapped.vocab) || (unwrapped.studyTimeSecByDay && typeof unwrapped.studyTimeSecByDay === 'object');
+        return looksLikeState ? mergeWithDefault(unwrapped) : null;
+      } catch (e) { return null; }
+    }
+
+    function listAllLocalStorageKeys() {
+      const keys = [];
+      try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k !== null) keys.push(k); } } catch (e) {}
+      return keys;
+    }
+
+    function scanRecoveryCandidates() {
+      const out = [];
+      listAllLocalStorageKeys().forEach(function (k) {
+        if (k === STORAGE_KEY) return;
+        let raw = '';
+        try { raw = localStorage.getItem(k) || ''; } catch (e) { return; }
+        const st = safeTryParseStorageObj(k, raw);
+        if (st && !isStateEmpty(st)) {
+          out.push({ key: k, bytes: raw.length, counts: getStateCounts(st), parsed: st });
+        }
+      });
+      return out.sort(function (a, b) {
+        const sa = a.counts.lessons * 5 + a.counts.scripts * 4 + a.counts.compPacks * 3 + a.counts.vocab;
+        const sb = b.counts.lessons * 5 + b.counts.scripts * 4 + b.counts.compPacks * 3 + b.counts.vocab;
+        return sb - sa;
+      });
+    }
+
     let loadCorruptionDetected = false;
+    let storageSafeMode = false;
+    let storageUnavailable = false;
+    let recoveryBannerDismissed = false;
+
     function loadState() {
       const base = defaultState();
       try {
+        const testKey = '__myenglab_ls_test__';
+        localStorage.setItem(testKey, '1'); localStorage.removeItem(testKey);
+      } catch (e) {
+        storageUnavailable = true;
+        return base;
+      }
+      try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
-          try { return mergeWithDefault(JSON.parse(raw)); }
-          catch (parseErr) {
-            loadCorruptionDetected = true;
-            try { localStorage.setItem(STORAGE_KEY + '_corrupt_backup', raw); } catch (e) {}
-            return base;
+          const recovered = safeTryParseStorageObj(STORAGE_KEY, raw);
+          if (recovered) {
+            // Ensure previous snapshot exists if we have real data
+            if (!isStateEmpty(recovered) && !localStorage.getItem(PREV_SNAPSHOT_KEY)) {
+              try { const snap = Object.assign({}, recovered, { dictCache: {} }); localStorage.setItem(PREV_SNAPSHOT_KEY, JSON.stringify(snap)); } catch (e) {}
+            }
+            return recovered;
           }
+          loadCorruptionDetected = true;
+          storageSafeMode = true;
+          try { if (!localStorage.getItem(CORRUPT_BACKUP_KEY)) localStorage.setItem(CORRUPT_BACKUP_KEY, raw); } catch (e) {}
+          return base;
         }
-        const legacy = localStorage.getItem('echoflow_study_time_by_day');
-        if (legacy) {
-          const parsed = JSON.parse(legacy);
-          Object.keys(parsed || {}).forEach(function (dk) {
-            const d = parsed[dk];
-            if (d && typeof d === 'object') base.studyTimeSecByDay[dk] = { conversation: Math.round((Number(d.conversation) || 0) * 60), listening: Math.round((Number(d.listening) || 0) * 60), composition: Math.round((Number(d.composition) || 0) * 60), review: Math.round((Number(d.review) || 0) * 60), other: Math.round((Number(d.other) || 0) * 60) };
-          });
+        const legacyRaw = localStorage.getItem('echoflow_study_time_by_day');
+        if (legacyRaw) {
+          const leg = safeTryParseStorageObj('echoflow_study_time_by_day', legacyRaw);
+          if (leg) return leg;
         }
       } catch (e) { console.warn('loadState error', e); }
       return base;
@@ -1130,10 +1360,72 @@
     let timerIntervalId = null, timerActiveCategory = null, timerLastTickMs = 0;
 
     function getEffectiveMaterialModel() { return normalizeMaterialModel(state.settings.materialModel) || normalizeTextModel(state.settings.textModel); }
-    function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-      catch (e) { try { state.dictCache = {}; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e2) { showToast('保存容量の上限に達した可能性があります', 'error'); } }
+    function saveState(opts) {
+      const o = opts || {};
+      if (storageUnavailable) return;
+      if (storageSafeMode && !o.allowSafeModeWrite) return;
+      try {
+        const existingRaw = localStorage.getItem(STORAGE_KEY);
+        if (existingRaw && !o.allowEmptyOverwrite) {
+          const existingParsed = safeTryParseStorageObj(STORAGE_KEY, existingRaw);
+          if (existingParsed && !isStateEmpty(existingParsed)) {
+            if (isStateEmpty(state)) {
+              try { localStorage.setItem(PREV_SNAPSHOT_KEY, existingRaw); } catch (e) {}
+              showToast('空データでの自動上書きをブロックし、既存データを保護しました', 'warn');
+              return;
+            }
+            const ec = getStateCounts(existingParsed), nc = getStateCounts(state);
+            const eTotal = ec.lessons + ec.scripts + ec.compPacks + ec.vocab;
+            const nTotal = nc.lessons + nc.scripts + nc.compPacks + nc.vocab;
+            if (nTotal < eTotal) {
+              try { const snap = Object.assign({}, existingParsed, { dictCache: {} }); localStorage.setItem(PREV_SNAPSHOT_KEY, JSON.stringify(snap)); } catch (e) {}
+            }
+          }
+        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        try { state.dictCache = {}; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+        catch (e2) { showToast('保存容量の上限に達した可能性があります', 'error'); }
+      }
     }
+    function disableSafeModeAndSave() {
+      openConfirmModal('退避データを確認せずにセーフモードを解除して、現在の状態で上書き保存しますか？（元の生データは _corrupt_backup に残ります）', function () {
+        storageSafeMode = false; loadCorruptionDetected = false; saveState({ allowSafeModeWrite: true, allowEmptyOverwrite: false });
+        renderRecoveryBanner(); renderStorageDiagnostics(); showToast('セーフモードを解除しました');
+      });
+    }
+    function dismissRecoveryBanner() { recoveryBannerDismissed = true; renderRecoveryBanner(); }
+    function renderRecoveryBanner() {
+      const box = document.getElementById('home-recovery-banner'); if (!box) return;
+      if (storageUnavailable) {
+        box.classList.remove('hidden');
+        box.innerHTML = '<div class="text-xs font-extrabold text-rose-800">⚠️ このブラウザ環境ではデータ保存（localStorage）が無効です</div><div class="text-[11px] text-rose-700 leading-relaxed">Safariのプライベートブラウズやファイル閲覧アプリのプレビューでは保存データが見えないことがあります。通常タブのSafariまたはGitHub Pages URLから開いてください。</div>';
+        return;
+      }
+      if (recoveryBannerDismissed && !storageSafeMode) { box.classList.add('hidden'); return; }
+      const cands = isStateEmpty(state) || storageSafeMode ? scanRecoveryCandidates() : [];
+      if (!storageSafeMode && !cands.length) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      let html = '<div class="flex items-start justify-between gap-2"><div class="text-xs font-extrabold text-amber-900">' +
+        (storageSafeMode ? '🛡️ データ保護セーフモード起動中（自動上書きを停止しています）' : '💡 この端末の別キー・退避データに復元可能な学習データが見つかりました') +
+        '</div>' + (!storageSafeMode ? '<button type="button" onclick="dismissRecoveryBanner()" class="text-amber-700 text-xs font-bold px-1">✕</button>' : '') + '</div>';
+      if (storageSafeMode) {
+        html += '<div class="text-[11px] text-amber-800 leading-relaxed">保存キー <code>' + STORAGE_KEY + '</code> の読み込みに失敗したため、生データを <code>' + CORRUPT_BACKUP_KEY + '</code> に保護しました。以下の操作で救出できます。</div>';
+      }
+      if (cands.length) {
+        html += '<div class="space-y-1.5">' + cands.slice(0, 3).map(function (c) {
+          return '<div class="bg-white border border-amber-200 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">' +
+            '<div class="min-w-0"><strong class="text-slate-900 font-mono break-all">' + escapeHtml(c.key) + '</strong><div class="text-slate-600">レッスン ' + c.counts.lessons + '件 ／ スクリプト ' + c.counts.scripts + '本 ／ パック ' + c.counts.compPacks + '件 ／ 単語帳 ' + c.counts.vocab + '語</div></div>' +
+            '<button type="button" onclick="restoreFromStorageKey(\'' + escapeHtml(c.key) + '\')" class="shrink-0 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold">このデータで復元</button></div>';
+        }).join('') + '</div>';
+      }
+      html += '<div class="flex flex-wrap gap-2 pt-0.5">' +
+        '<button type="button" onclick="openSettingsModal(); renderStorageDiagnostics();" class="px-3 py-1.5 rounded-xl bg-white border border-amber-300 text-amber-900 text-xs font-bold">設定 → データ診断を開く</button>' +
+        (storageSafeMode ? '<button type="button" onclick="exportRawStorageKey(\'' + STORAGE_KEY + '\')" class="px-3 py-1.5 rounded-xl bg-white border border-amber-300 text-amber-900 text-xs font-bold">生データを救出保存</button><button type="button" onclick="disableSafeModeAndSave()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold">セーフモード解除</button>' : '') +
+        '</div>';
+      box.innerHTML = html;
+    }
+
     function showToast(msg, type) {
       const wrap = document.getElementById('toast-container'); if (!wrap) return;
       const el = document.createElement('div');
@@ -1144,9 +1436,7 @@
     function openConfirmModal(message, onOk) {
       document.getElementById('confirm-message').textContent = message;
       pendingConfirmAction = typeof onOk === 'function' ? onOk : null;
-      document.getElementById('confirm-ok-btn').onclick = function () {
-        const fn = pendingConfirmAction; closeConfirmModal(); if (fn) fn();
-      };
+      document.getElementById('confirm-ok-btn').onclick = function () { const fn = pendingConfirmAction; closeConfirmModal(); if (fn) fn(); };
       openModal('modal-confirm');
     }
     function closeConfirmModal() { pendingConfirmAction = null; closeModal('modal-confirm'); }
@@ -1162,54 +1452,6 @@
       ta.remove();
     }
 
-    // ---------------------------------------------------------
-    // 2. Normalizers, Metric Formatters, Dict Cache & API Usage
-    // ---------------------------------------------------------
-    function parseWordListInput(raw) {
-      const seen = {}, out = [];
-      String(raw || '').split(/[,、\n\r;；]+/).forEach(function (t) { const s = t.trim(); if (!s) return; const l = s.toLowerCase(); if (!seen[l]) { seen[l] = true; out.push(s); } });
-      return out.sort(function (a, b) { return a.toLowerCase().localeCompare(b.toLowerCase()); });
-    }
-    function normalizeExamplesList(rawEx, legacy) {
-      const out = [];
-      if (Array.isArray(rawEx)) rawEx.forEach(function (it) {
-        if (out.length >= 2) return;
-        if (typeof it === 'string' && it.trim()) out.push({ en: it.trim(), ja: '' });
-        else if (it && typeof it === 'object' && (it.en || it.english || it.sentence)) out.push({ en: String(it.en || it.english || it.sentence).trim(), ja: String(it.ja || it.jp || it.translation || '').trim() });
-      });
-      if (!out.length && legacy && String(legacy).trim()) out.push({ en: String(legacy).trim(), ja: '' });
-      return out;
-    }
-    function getVocabExamples(v) { return v ? normalizeExamplesList(v.examples, v.example) : []; }
-    function isVocabIncomplete(v) { if (!v) return true; const m = String(v.meaning || '').trim(); return !m || /失敗|エラー|未接続/.test(m) || getVocabExamples(v).length < 2; }
-    function normalizePosWords(rawPos) {
-      if (!rawPos || typeof rawPos !== 'object') return null;
-      const alias = { nouns: ['nouns', 'noun', '名詞'], verbs: ['verbs', 'verb', '動詞'], adjectives: ['adjectives', 'adjective', '形容詞'], adverbs: ['adverbs', 'adverb', '副詞'] };
-      const res = { nouns: [], verbs: [], adjectives: [], adverbs: [] };
-      let any = false;
-      Object.keys(alias).forEach(function (k) {
-        let arr = null;
-        alias[k].forEach(function (ak) { if (!arr && Array.isArray(rawPos[ak])) arr = rawPos[ak]; else if (!arr && typeof rawPos[ak] === 'string' && rawPos[ak].trim()) arr = parseWordListInput(rawPos[ak]); });
-        if (!arr) return;
-        res[k] = parseWordListInput(arr.join(','));
-        if (res[k].length) any = true;
-      });
-      return any ? res : null;
-    }
-    function countUniqueFromPosWords(pos) {
-      if (!pos) return null; const s = {};
-      ['nouns', 'verbs', 'adjectives', 'adverbs'].forEach(function (k) { (pos[k] || []).forEach(function (w) { s[w.toLowerCase()] = true; }); });
-      const n = Object.keys(s).length; return n > 0 ? n : null;
-    }
-    function normalizeLessonVocabFields(obj) {
-      if (!obj || typeof obj !== 'object') return { totalWords: null, uniqueWords: null, posWords: null };
-      const rawTotal = obj.totalWords != null ? obj.totalWords : (obj.total_words != null ? obj.total_words : (obj.vocabulary && obj.vocabulary.totalWords));
-      const rawUniq = obj.uniqueWords != null ? obj.uniqueWords : (obj.unique_words != null ? obj.unique_words : (obj.vocabulary && obj.vocabulary.uniqueWords));
-      const posWords = normalizePosWords(obj.posWords || obj.pos_words || obj.vocabByPos || (obj.vocabulary && obj.vocabulary.posWords) || obj['品詞別単語'] || null);
-      let uniqueWords = toNullableNum(rawUniq);
-      if (uniqueWords === null && posWords) uniqueWords = countUniqueFromPosWords(posWords);
-      return { totalWords: toNullableNum(rawTotal), uniqueWords: uniqueWords, posWords: posWords };
-    }
     function readManualVocabForm(p) {
       const val = function (id) { const el = document.getElementById(p + '-' + id); return el ? el.value.trim() : ''; };
       const posWords = normalizePosWords({ nouns: parseWordListInput(val('pos-nouns')), verbs: parseWordListInput(val('pos-verbs')), adjectives: parseWordListInput(val('pos-adjectives')), adverbs: parseWordListInput(val('pos-adverbs')) });
@@ -1219,24 +1461,10 @@
     }
     function clearAddLogVocabForm() { ['al-unique-words', 'al-total-words', 'al-wpm', 'al-talk-ratio', 'al-score', 'al-cefr', 'al-pos-nouns', 'al-pos-verbs', 'al-pos-adjectives', 'al-pos-adverbs'].forEach(function (id) { const el = document.getElementById(id); if (el) el.value = ''; }); }
     function getLessonUniqueWordCount(l) { return l ? (toNullableNum(l.uniqueWords) !== null ? toNullableNum(l.uniqueWords) : countUniqueFromPosWords(normalizePosWords(l.posWords))) : null; }
-    function normalizeKeyExpressions(arr) {
-      if (!Array.isArray(arr)) return [];
-      const seen = {}, out = [];
-      arr.forEach(function (it) {
-        if (!it || typeof it !== 'object') return;
-        const phrase = String(it.phrase || it.expression || it.word || '').trim();
-        if (!phrase || seen[phrase.toLowerCase()]) return;
-        seen[phrase.toLowerCase()] = true;
-        const rt = String(it.type || '').toLowerCase();
-        const type = /idiom|phrasal|熟語|句動詞|コロケーション/.test(rt) ? 'idiom' : (/word|vocab|単語/.test(rt) ? 'word' : 'expression');
-        out.push({ phrase: phrase, type: type, pos: String(it.pos || (type === 'idiom' ? '熟語' : type === 'word' ? '単語' : '表現')).trim(), meaning: String(it.meaning || '').trim(), context: String(it.context || '').trim(), usage: String(it.usage || it.explanation || it.note || '').trim(), examples: normalizeExamplesList(it.examples, it.example) });
-      });
-      return out;
-    }
     function collectUserKnownWords() {
       const seen = {}, list = [];
-      state.lessons.forEach(function (l) { const p = normalizePosWords(l.posWords); if (!p) return; ['nouns', 'verbs', 'adjectives', 'adverbs'].forEach(function (k) { p[k].forEach(function (w) { const lw = w.toLowerCase(); if (!seen[lw]) { seen[lw] = true; list.push(lw); } }); }); });
-      state.vocab.forEach(function (v) { if (v && v.mastered && v.word) { const lw = v.word.toLowerCase(); if (!seen[lw]) { seen[lw] = true; list.push(lw); } } });
+      state.lessons.forEach(function (l) { const p = normalizePosWords(l.posWords); if (!p) return; ['nouns', 'verbs', 'adjectives', 'adverbs'].forEach(function (k) { p[k].forEach(function (w) { const lw = safeStr(w).toLowerCase(); if (lw && !seen[lw]) { seen[lw] = true; list.push(lw); } }); }); });
+      state.vocab.forEach(function (v) { if (v && v.mastered && v.word) { const lw = safeStr(v.word).toLowerCase(); if (lw && !seen[lw]) { seen[lw] = true; list.push(lw); } } });
       return { set: seen, list: list.sort() };
     }
     function formatMetricVal(val, key, unit) {
@@ -1272,12 +1500,12 @@
     function clearDictCache() { state.dictCache = {}; saveState(); renderApiUsageUI(); showToast('辞書キャッシュを消去しました'); }
     function resetApiUsageCounter() { state.apiUsage = { dateKey: getQuotaDayKey(), count: 0, byModel: {} }; saveState(); renderApiUsageUI(); showToast('呼び出し回数をリセットしました'); }
     function lookupLocalDictCache(word) {
-      const k = String(word || '').trim().toLowerCase(); if (!k) return null;
+      const k = safeStr(word).trim().toLowerCase(); if (!k) return null;
       if (BUILTIN_DICT[k]) return Object.assign({ word: word, sourceLabel: '内蔵辞書（API消費ゼロ）' }, BUILTIN_DICT[k]);
-      const vb = state.vocab.find(function (v) { return v && v.word && v.word.toLowerCase() === k && !isVocabIncomplete(v); });
+      const vb = state.vocab.find(function (v) { return v && v.word && safeStr(v.word).toLowerCase() === k && !isVocabIncomplete(v); });
       if (vb) return { word: word, pos: vb.pos || '語句', meaning: vb.meaning, examples: getVocabExamples(vb), sourceLabel: '単語帳キャッシュ（API消費ゼロ）' };
       for (let i = 0; i < state.scripts.length; i++) {
-        const hit = (state.scripts[i].keyExpressions || []).find(function (e) { return e && e.phrase && e.phrase.toLowerCase() === k && e.meaning; });
+        const hit = (state.scripts[i].keyExpressions || []).find(function (e) { return e && e.phrase && safeStr(e.phrase).toLowerCase() === k && e.meaning; });
         if (hit) return { word: word, pos: hit.pos || '表現', meaning: hit.meaning, examples: normalizeExamplesList(hit.examples), sourceLabel: '熟語解説キャッシュ（API消費ゼロ）' };
       }
       const c = state.dictCache && state.dictCache[k];
@@ -1285,7 +1513,7 @@
       return null;
     }
     function saveToDictCache(word, entry) {
-      const k = String(word || '').trim().toLowerCase(); if (!k || !entry || !entry.meaning) return;
+      const k = safeStr(word).trim().toLowerCase(); if (!k || !entry || !entry.meaning) return;
       state.dictCache[k] = { pos: entry.pos || '語句', meaning: entry.meaning, examples: normalizeExamplesList(entry.examples), updatedAt: Date.now() };
       const keys = Object.keys(state.dictCache);
       if (keys.length > DICT_CACHE_MAX) { keys.sort(function (a, b) { return (state.dictCache[a].updatedAt || 0) - (state.dictCache[b].updatedAt || 0); }); keys.slice(0, keys.length - DICT_CACHE_MAX).forEach(function (ok) { delete state.dictCache[ok]; }); }
@@ -1305,7 +1533,7 @@
     function getDayTotalSec(dk) { const r = state.studyTimeSecByDay[dk]; return r ? STUDY_CATS.reduce(function (s, c) { return s + (Number(r[c.key]) || 0); }, 0) : 0; }
     function getWeekTotalSec(mon) { let t = 0; for (let i = 0; i < 7; i++) t += getDayTotalSec(addDaysKey(mon, i)); return t; }
     function getAllTotalSec() { return Object.keys(state.studyTimeSecByDay).reduce(function (s, k) { return s + getDayTotalSec(k); }, 0); }
-    function getStreakDays() { const t = todayKey(); let c = getDayTotalSec(t) > 0 ? t : addDaysKey(t, -1), n = 0; while (getDayTotalSec(c) > 0) { n++; c = addDaysKey(c, -1); } return n; }
+    function getStreakDays() { const t = todayKey(); let c = getDayTotalSec(t) > 0 ? t : addDaysKey(t, -1), n = 0; while (n < 3650 && getDayTotalSec(c) > 0) { n++; c = addDaysKey(c, -1); } return n; }
     function clearTimerInterval() { if (timerIntervalId !== null) { clearInterval(timerIntervalId); timerIntervalId = null; } timerActiveCategory = null; }
     function flushTimerCategory(cat, silent, reset) {
       const t = sessionTimers[cat]; if (!t) return;
@@ -1367,6 +1595,23 @@
       });
       return audioDbPromise;
     }
+    async function countIndexedDbAudio() {
+      try {
+        const db = await openAudioDb();
+        return await new Promise(function (resolve) {
+          const store = db.transaction(AUDIO_STORE_NAME, 'readonly').objectStore(AUDIO_STORE_NAME);
+          const req = typeof store.getAllKeys === 'function' ? store.getAllKeys() : store.count();
+          req.onsuccess = function () {
+            if (Array.isArray(req.result)) {
+              const sc = req.result.filter(function (k) { return safeStr(k).startsWith('script_'); }).length;
+              const cp = req.result.filter(function (k) { return safeStr(k).startsWith('comp_'); }).length;
+              resolve({ ok: true, total: req.result.length, scripts: sc, comp: cp });
+            } else resolve({ ok: true, total: Number(req.result) || 0, scripts: null, comp: null });
+          };
+          req.onerror = function () { resolve({ ok: false, total: 0, scripts: 0, comp: 0 }); };
+        });
+      } catch (e) { return { ok: false, total: 0, scripts: 0, comp: 0 }; }
+    }
     async function getCachedAudio(k) { try { const db = await openAudioDb(); return await new Promise(function (r) { const req = db.transaction(AUDIO_STORE_NAME, 'readonly').objectStore(AUDIO_STORE_NAME).get(k); req.onsuccess = function () { r(req.result || null); }; req.onerror = function () { r(null); }; }); } catch (e) { return null; } }
     async function setCachedAudio(k, blob) { try { const db = await openAudioDb(); await new Promise(function (r) { const tx = db.transaction(AUDIO_STORE_NAME, 'readwrite'); tx.objectStore(AUDIO_STORE_NAME).put(blob, k); tx.oncomplete = r; tx.onerror = r; }); } catch (e) {} }
     async function deleteCachedAudio(k) { try { const db = await openAudioDb(); await new Promise(function (r) { const tx = db.transaction(AUDIO_STORE_NAME, 'readwrite'); tx.objectStore(AUDIO_STORE_NAME).delete(k); tx.oncomplete = r; tx.onerror = r; }); } catch (e) {} }
@@ -1383,12 +1628,12 @@
       const bin = atob(b64), bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
       if (/wav/i.test(mime || '') || (bytes.length >= 12 && bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46)) return new Blob([bytes], { type: 'audio/wav' });
-      const rm = String(mime || '').match(/rate=(\d+)/i);
+      const rm = safeStr(mime).match(/rate=(\d+)/i);
       return pcm16BytesToWavBlob(bytes, rm ? Number(rm[1]) : 24000);
     }
-    function useGeminiTtsEnabled() { return state.settings.ttsEngine !== 'webspeech' && !!(state.settings.apiKey || '').trim(); }
+    function useGeminiTtsEnabled() { return state.settings.ttsEngine !== 'webspeech' && !!safeStr(state.settings.apiKey).trim(); }
     async function fetchGeminiTtsBlob(text) {
-      const key = (state.settings.apiKey || '').trim(); if (!key) throw new Error('NO_API_KEY');
+      const key = safeStr(state.settings.apiKey).trim(); if (!key) throw new Error('NO_API_KEY');
       recordApiUsage(TTS_MODEL);
       const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(TTS_MODEL) + ':generateContent?key=' + encodeURIComponent(key);
       const res = await fetch(url, {
@@ -1413,7 +1658,7 @@
     function speakWebSpeech(text, rate, onDone) {
       if (!window.speechSynthesis) { if (typeof onDone === 'function') onDone(); return; }
       try { window.speechSynthesis.cancel(); } catch (e) {}
-      const u = new SpeechSynthesisUtterance(String(text || '')); u.lang = 'en-US'; u.rate = Number(rate) || 1.0;
+      const u = new SpeechSynthesisUtterance(safeStr(text)); u.lang = 'en-US'; u.rate = Number(rate) || 1.0;
       u.onend = function () { if (typeof onDone === 'function') onDone(); };
       u.onerror = function () { if (typeof onDone === 'function') onDone(); };
       window.speechSynthesis.speak(u);
@@ -1470,7 +1715,7 @@
         err.status = res.status; err.code = shortCode; err.retryable = retryable; err.detail = detail; throw err;
       }
       const data = await res.json(), cand = (data.candidates && data.candidates[0]) || null;
-      const fr = cand && cand.finishReason ? String(cand.finishReason) : '';
+      const fr = cand && cand.finishReason ? safeStr(cand.finishReason) : '';
       if (fr === 'MAX_TOKENS') { const e = new Error('出力が長すぎて途中で切れました（MAX_TOKENS）。「単語・熟語解説同時生成」をOFFにするか語数を減らしてください。'); e.code = 'MAX_TOKENS'; throw e; }
       if (fr === 'SAFETY' || fr === 'RECITATION' || fr === 'PROHIBITED_CONTENT') { const e = new Error('安全フィルターにより中断されました（' + fr + '）'); e.code = fr; throw e; }
       const parts = (cand && cand.content && Array.isArray(cand.content.parts)) ? cand.content.parts : [];
@@ -1483,7 +1728,7 @@
     }
 
     async function callGeminiTextJson(promptText, modelOverride, options) {
-      const opts = options || {}, apiKey = (state.settings.apiKey || '').trim();
+      const opts = options || {}, apiKey = safeStr(state.settings.apiKey).trim();
       if (!apiKey) { const e = new Error('Gemini APIキーが未登録です（設定から登録してください）'); e.code = 'NO_API_KEY'; throw e; }
       const primary = modelOverride ? normalizeTextModel(modelOverride) : normalizeTextModel(state.settings.textModel);
       const tryModels = [primary];
@@ -1537,7 +1782,7 @@
     function closeModal(id) { const el = document.getElementById(id); if (el) el.classList.add('hidden'); if (id === 'modal-lesson-detail') closeDictPopover(); }
     function updateHeaderBadges() {
       const vc = document.getElementById('nav-vocab-count'); if (vc) vc.textContent = String(state.vocab.length);
-      const dot = document.getElementById('header-api-dot'); if (dot) dot.className = 'w-2 h-2 rounded-full ' + ((state.settings.apiKey || '').trim() ? 'bg-emerald-500' : 'bg-slate-300');
+      const dot = document.getElementById('header-api-dot'); if (dot) dot.className = 'w-2 h-2 rounded-full ' + (safeStr(state.settings.apiKey).trim() ? 'bg-emerald-500' : 'bg-slate-300');
     }
     function setScoreMode(m) {
       scoreMode = m === 'weekly' ? 'weekly' : 'daily';
@@ -1545,12 +1790,17 @@
       document.getElementById('home-score-mode-weekly').className = 'px-2.5 py-0.5 rounded-md text-[11px] font-bold transition ' + (scoreMode === 'weekly' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500');
       renderScoreChart();
     }
+    function compareLessonsAsc(a, b) {
+      const da = safeStr(a && a.date), db = safeStr(b && b.date);
+      if (da !== db) return da.localeCompare(db);
+      return safeStr(a && a.createdAt).localeCompare(safeStr(b && b.createdAt));
+    }
     function getScoredLessonsSorted() {
-      return state.lessons.filter(function (l) { return toNullableNum(l.score) !== null; }).slice().sort(function (a, b) { return a.date !== b.date ? a.date.localeCompare(b.date) : (a.createdAt || '').localeCompare(b.createdAt || ''); }).map(function (l) { return Object.assign({}, l, { score: toNullableNum(l.score) }); });
+      return state.lessons.filter(function (l) { return l && toNullableNum(l.score) !== null; }).slice().sort(compareLessonsAsc).map(function (l) { return Object.assign({}, l, { score: toNullableNum(l.score) }); });
     }
     function getReportLessonsSorted() {
-      return state.lessons.filter(function (l) { return toNullableNum(l.score) !== null || toNullableNum(l.wpm) !== null || toNullableNum(l.talkRatio) !== null || getLessonUniqueWordCount(l) !== null; })
-        .slice().sort(function (a, b) { return a.date !== b.date ? a.date.localeCompare(b.date) : (a.createdAt || '').localeCompare(b.createdAt || ''); })
+      return state.lessons.filter(function (l) { return l && (toNullableNum(l.score) !== null || toNullableNum(l.wpm) !== null || toNullableNum(l.talkRatio) !== null || getLessonUniqueWordCount(l) !== null); })
+        .slice().sort(compareLessonsAsc)
         .map(function (l) { return Object.assign({}, l, { score: toNullableNum(l.score), wpm: toNullableNum(l.wpm), talkRatio: toNullableNum(l.talkRatio), uniqueWordsResolved: getLessonUniqueWordCount(l) }); });
     }
     function getWeeklyAggregates() {
@@ -1643,7 +1893,7 @@
       svg.innerHTML = out;
     }
     function renderHome() {
-      updateHeaderBadges(); const t = todayKey();
+      updateHeaderBadges(); renderRecoveryBanner(); const t = todayKey();
       document.getElementById('home-week-range').textContent = shortMd(addDaysKey(t, -6)) + ' - ' + shortMd(t);
       document.getElementById('home-streak').textContent = String(getStreakDays());
       renderHome7DayBarChart();
@@ -1815,7 +2065,7 @@
       const wrap = document.getElementById('dd-content'), tEl = document.getElementById('dd-modal-title'), sEl = document.getElementById('dd-modal-subtitle'); if (!wrap) return;
       if (detailSubView === 'history') {
         tEl.textContent = 'レッスン履歴一覧'; sEl.textContent = '各レッスンをタップするとAIレッスンレポートが開きます';
-        const list = state.lessons.slice().sort(function (a, b) { return a.date !== b.date ? b.date.localeCompare(a.date) : (b.createdAt || '').localeCompare(a.createdAt || ''); });
+        const list = state.lessons.slice().sort(function (a, b) { return compareLessonsAsc(b, a); });
         const sm = { 'audio-json': ['音声JSON', 'bg-indigo-50 text-indigo-700 border-indigo-100'], 'ai-text': ['テキストAI', 'bg-sky-50 text-sky-700 border-sky-100'], 'manual': ['手動メモ', 'bg-slate-100 text-slate-600 border-slate-200'] };
         wrap.innerHTML = '<div class="flex flex-wrap items-center justify-between gap-2"><button type="button" onclick="setDetailSubView(\'overview\')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">← 発話スコアの記録に戻る</button><div class="flex items-center gap-2"><span class="text-xs font-bold text-slate-500">全 ' + list.length + ' 件</span><button type="button" onclick="openAddLogModal(\'prompt\')" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">＋ ログ追加</button></div></div>' +
           (list.length ? '<div class="space-y-2.5">' + list.map(function (l) {
@@ -1852,13 +2102,13 @@
 
     function buildPosVocabSectionHtml(lesson) {
       const pos = normalizePosWords(lesson.posWords), u = getLessonUniqueWordCount(lesson), t = toNullableNum(lesson.totalWords);
-      const savedSet = {}; state.vocab.forEach(function (v) { if (v && v.word) savedSet[v.word.toLowerCase()] = true; });
+      const savedSet = {}; state.vocab.forEach(function (v) { if (v && v.word) savedSet[safeStr(v.word).toLowerCase()] = true; });
       const defs = [{ k: 'nouns', l: '名詞' }, { k: 'verbs', l: '動詞' }, { k: 'adjectives', l: '形容詞' }, { k: 'adverbs', l: '副詞' }];
       return '<div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 space-y-4"><div class="flex flex-wrap items-start justify-between gap-2"><div><h4 class="text-base font-extrabold text-slate-900">語彙力</h4><div class="flex flex-wrap gap-4 mt-1 text-xs font-semibold text-slate-600"><span>総単語数：<strong class="text-slate-900">' + (t !== null ? t.toLocaleString() : '--') + '</strong></span><span>ユニーク単語数：<strong class="text-indigo-700">' + (u !== null ? u.toLocaleString() : '--') + '</strong></span></div></div><button type="button" data-edit-metrics-id="' + escapeHtml(lesson.id) + '" class="text-[11px] font-bold text-indigo-600 hover:bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-100 whitespace-nowrap">語彙・スコア編集</button></div>' +
         (pos ? '<div class="space-y-2.5 pt-2 border-t border-slate-100"><div class="text-xs font-bold text-slate-600">品詞ごとのユニーク単語（タップで辞書・単語帳保存）</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' + defs.map(function (pd) {
           const arr = pos[pd.k] || [], exp = !!ldPosExpanded[pd.k], shown = exp ? arr : arr.slice(0, 10), rem = Math.max(0, arr.length - 10);
           return '<div class="bg-slate-50/80 rounded-2xl border border-slate-200/70 p-3.5 space-y-2"><div class="text-xs font-extrabold text-slate-800">' + pd.l + '：' + arr.length + '</div>' +
-            (arr.length ? '<div class="flex flex-wrap gap-1.5">' + shown.map(function (w) { return '<button type="button" data-dict-word="' + escapeHtml(w) + '" class="pos-word-chip px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-700 text-xs font-medium text-slate-700' + (savedSet[w.toLowerCase()] ? ' saved-word' : '') + '">' + escapeHtml(w) + '</button>'; }).join('') + '</div>' + (rem > 0 ? '<button type="button" onclick="toggleLdPosExpand(\'' + pd.k + '\')" class="text-[11px] font-bold text-indigo-600 pt-1">' + (exp ? '⌃ 折りたたむ' : '⌄ さらに' + rem + '単語を表示') + '</button>' : '') : '<div class="text-xs text-slate-400">該当なし</div>') + '</div>';
+            (arr.length ? '<div class="flex flex-wrap gap-1.5">' + shown.map(function (w) { const ws = safeStr(w); return '<button type="button" data-dict-word="' + escapeHtml(ws) + '" class="pos-word-chip px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-700 text-xs font-medium text-slate-700' + (savedSet[ws.toLowerCase()] ? ' saved-word' : '') + '">' + escapeHtml(ws) + '</button>'; }).join('') + '</div>' + (rem > 0 ? '<button type="button" onclick="toggleLdPosExpand(\'' + pd.k + '\')" class="text-[11px] font-bold text-indigo-600 pt-1">' + (exp ? '⌃ 折りたたむ' : '⌄ さらに' + rem + '単語を表示') + '</button>' : '') : '<div class="text-xs text-slate-400">該当なし</div>') + '</div>';
         }).join('') + '</div></div>' : '<div class="text-xs text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200 p-4 text-center">品詞ごとの単語リストはまだ登録されていません。<br>右上の「語彙・スコア編集」またはJSON取込から追加できます。</div>') + '</div>';
     }
     function toggleLdPosExpand(k) { ldPosExpanded[k] = !ldPosExpanded[k]; const l = state.lessons.find(function (x) { return x.id === ldCurrentLessonId; }), w = document.getElementById('ld-vocab-wrapper'); if (l && w) w.innerHTML = buildPosVocabSectionHtml(l); }
@@ -1943,7 +2193,7 @@
     // ---------------------------------------------------------
     function buildScoringPromptText(mode, sm) {
       const isText = mode === 'text', isSelf = normalizeSpeakerMode(sm != null ? sm : state.settings.transcriptSpeakerMode) === 'self_only';
-      const hint = (state.settings.speakerHint || '').trim();
+      const hint = safeStr(state.settings.speakerHint).trim();
       const speakerRules = isSelf
         ? ['【採点対象（自分の発言のみ・厳守）】', '1. 入力は学習者本人の発言のみです。全文をそのまま評価対象にしてください。', '2. talkRatio は必ず null にしてください。', '3. speakerDetected は「学習者の発言のみとして採点（話者分離なし）」と記載。']
         : ['【話者自動判別ルール（厳守）】', '1. 講師と学習者を自動分離し、学習者本人のみ評価すること。' + (hint ? '（ヒント: ' + hint + '）' : '（質問/進行側＝講師、回答/業務や趣味を話す側＝学習者）'), '2. score, cefr, wpm, fillerRate, errorRate, selfCorrection, mlu, ttr, totalWords, uniqueWords, posWords, goodPoints, improvements, pronunciationIssues, corrections.before は学習者のみから算出。', '3. talkRatio のみ会話全体に対する学習者の割合(%)で算出。speakerDetected に判別結果を簡潔な日本語1文で記載。'];
@@ -1991,7 +2241,7 @@
       document.querySelectorAll('.al-prompt-input-btn').forEach(function (b) { b.className = 'al-prompt-input-btn px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap ' + (b.getAttribute('data-prompt-input') === alPromptInputType ? 'bg-slate-900 text-white' : 'text-slate-600'); });
       document.getElementById('al-prompt-preview').value = buildScoringPromptText(alPromptInputType, sm);
       document.getElementById('al-prompt-mode-desc').innerHTML = self ? '<strong>自分の発言のみモード：</strong>全文を評価対象とし総発話率は null にします。' : '<strong>話者自動判別ON：</strong>講師発言を自動除外し、語彙力・品詞別リストも集計します。';
-      document.getElementById('al-speaker-hint-badge').textContent = self ? '話者分離なし' : ((state.settings.speakerHint || '').trim() ? 'ヒント適用中' : '自動推測モード');
+      document.getElementById('al-speaker-hint-badge').textContent = self ? '話者分離なし' : (safeStr(state.settings.speakerHint).trim() ? 'ヒント適用中' : '自動推測モード');
       document.getElementById('al-prompt-help-text').innerHTML = alPromptInputType === 'text' ? 'Web版Geminiに文字起こしと下のプロンプトを一緒に送ると、詳細なレッスンレポートJSONが返ってきます（無料枠消費ゼロ）。' : 'Web版Geminiに音声ファイルと下のプロンプトを一緒に送ると、スコア・各指標・語彙・添削がJSONで返ってきます（無料枠消費ゼロ）。';
       document.getElementById('al-text-speaker-desc').innerHTML = self ? '<strong>自分の発言のみモード：</strong>貼り付けたテキスト全体を評価します（総発話率は <code>--</code>）。手入力値があればAI結果より優先されます。' : '<strong>話者自動判別ON：</strong>講師発言が混ざっていても自動であなたのみを評価します。手入力値があればAI結果より優先されます。';
       document.getElementById('al-ai-btn').textContent = self ? '✨ AIで採点して保存' : '✨ AIで話者判別＆採点して保存';
@@ -2013,50 +2263,32 @@
     function copyScoringPrompt() { copyText(buildScoringPromptText(alPromptInputType, state.settings.transcriptSpeakerMode), '採点プロンプトをコピーしました'); }
     function setJsonImportMessage(elId, msg, kind) {
       const el = document.getElementById(elId); if (!el) return;
-      const cls = kind === 'error'
-        ? 'bg-rose-50 border-rose-200 text-rose-700'
-        : kind === 'warn'
-        ? 'bg-amber-50 border-amber-200 text-amber-900'
-        : 'bg-emerald-50 border-emerald-200 text-emerald-800';
+      const cls = kind === 'error' ? 'bg-rose-50 border-rose-200 text-rose-700' : (kind === 'warn' ? 'bg-amber-50 border-amber-200 text-amber-900' : 'bg-emerald-50 border-emerald-200 text-emerald-800');
       el.className = 'text-xs font-semibold rounded-xl p-3 border leading-relaxed ' + cls;
-      el.textContent = msg;
-      el.classList.remove('hidden');
+      el.textContent = msg; el.classList.remove('hidden');
     }
     function revealJsonFallback(fallbackId, inputId, statusId, msg) {
       setJsonImportMessage(statusId, msg, 'warn');
-      const fb = document.getElementById(fallbackId);
-      if (fb) fb.classList.remove('hidden');
-      const inp = document.getElementById(inputId);
-      if (inp) inp.focus();
+      const fb = document.getElementById(fallbackId); if (fb) fb.classList.remove('hidden');
+      const inp = document.getElementById(inputId); if (inp) inp.focus();
     }
     async function pasteAndImportLogFromClipboard() {
-      // Call navigator.clipboard.readText() immediately to preserve the user gesture (important for iOS Safari)
       if (!navigator.clipboard || typeof navigator.clipboard.readText !== 'function') {
-        revealJsonFallback('al-json-fallback', 'al-json-input', 'al-json-status', 'この環境では自動貼り付けが利用できません。表示された欄に貼り付けてください。');
-        return;
+        revealJsonFallback('al-json-fallback', 'al-json-input', 'al-json-status', 'この環境では自動貼り付けが利用できません。表示された欄に貼り付けてください。'); return;
       }
       try {
         const text = await navigator.clipboard.readText();
-        if (!text || !text.trim()) {
-          setJsonImportMessage('al-json-status', 'クリップボードが空です。Web版GeminiでJSONをコピーしてからもう一度タップしてください。', 'warn');
-          showToast('クリップボードが空です', 'warn');
-          return;
-        }
+        if (!text || !text.trim()) { setJsonImportMessage('al-json-status', 'クリップボードが空です。Web版GeminiでJSONをコピーしてからもう一度タップしてください。', 'warn'); showToast('クリップボードが空です', 'warn'); return; }
         importLogFromJson(text);
-      } catch (e) {
-        revealJsonFallback('al-json-fallback', 'al-json-input', 'al-json-status', '自動貼り付けが許可されなかったため、手動貼り付け欄を表示しました（長押し→ペースト／Ctrl+V）。');
-      }
+      } catch (e) { revealJsonFallback('al-json-fallback', 'al-json-input', 'al-json-status', '自動貼り付けが許可されなかったため、手動貼り付け欄を表示しました（長押し→ペースト／Ctrl+V）。'); }
     }
     function importLogFromJson(rawOverride) {
       const inp = document.getElementById('al-json-input');
       const raw = (typeof rawOverride === 'string' ? rawOverride : (inp ? inp.value : '')).trim();
-      if (!raw) {
-        setJsonImportMessage('al-json-status', 'JSONが空です。コピーしてから貼り付けボタンを押してください。', 'warn');
-        return showToast('JSONを貼り付けてください', 'warn');
-      }
+      if (!raw) { setJsonImportMessage('al-json-status', 'JSONが空です。コピーしてから貼り付けボタンを押してください。', 'warn'); return showToast('JSONを貼り付けてください', 'warn'); }
       try {
-        const obj = parseJsonLoose(raw), v = normalizeLessonVocabFields(obj), dur = Math.max(0, Number(obj.durationMin) || 0), dt = obj.date || todayKey();
-        const lesson = { id: uid('lsn'), date: dt, title: obj.title || 'オンライン英会話', durationMin: dur, source: 'audio-json', speakerDetected: obj.speakerDetected || '', score: toNullableNum(obj.score), cefr: obj.cefr || 'B1', wpm: toNullableNum(obj.wpm), talkRatio: toNullableNum(obj.talkRatio), fillerRate: toNullableNum(obj.fillerRate), errorRate: toNullableNum(obj.errorRate), selfCorrection: toNullableNum(obj.selfCorrection), mlu: toNullableNum(obj.mlu), ttr: toNullableNum(obj.ttr), totalWords: v.totalWords, uniqueWords: v.uniqueWords, posWords: v.posWords, goodPoints: Array.isArray(obj.goodPoints) ? obj.goodPoints : [], improvements: Array.isArray(obj.improvements) ? obj.improvements : [], pronunciationIssues: Array.isArray(obj.pronunciationIssues) ? obj.pronunciationIssues : [], corrections: Array.isArray(obj.corrections) ? obj.corrections : [], note: obj.note || '', createdAt: new Date().toISOString() };
+        const obj = parseJsonLoose(raw), v = normalizeLessonVocabFields(obj), dur = Math.max(0, Number(obj.durationMin) || 0), dt = /^\d{4}-\d{2}-\d{2}$/.test(safeStr(obj.date)) ? safeStr(obj.date) : todayKey();
+        const lesson = { id: uid('lsn'), date: dt, title: safeStr(obj.title, 'オンライン英会話'), durationMin: dur, source: 'audio-json', speakerDetected: safeStr(obj.speakerDetected), score: toNullableNum(obj.score), cefr: safeStr(obj.cefr, 'B1'), wpm: toNullableNum(obj.wpm), talkRatio: toNullableNum(obj.talkRatio), fillerRate: toNullableNum(obj.fillerRate), errorRate: toNullableNum(obj.errorRate), selfCorrection: toNullableNum(obj.selfCorrection), mlu: toNullableNum(obj.mlu), ttr: toNullableNum(obj.ttr), totalWords: v.totalWords, uniqueWords: v.uniqueWords, posWords: v.posWords, goodPoints: Array.isArray(obj.goodPoints) ? obj.goodPoints.map(safeStr) : [], improvements: Array.isArray(obj.improvements) ? obj.improvements.map(safeStr) : [], pronunciationIssues: Array.isArray(obj.pronunciationIssues) ? obj.pronunciationIssues.map(safeStr) : [], corrections: Array.isArray(obj.corrections) ? obj.corrections : [], note: safeStr(obj.note), createdAt: new Date().toISOString() };
         state.lessons.push(lesson); if (dur > 0) addStudySeconds(dt, 'conversation', dur * 60); else saveState();
         if (inp) inp.value = '';
         const js = document.getElementById('al-json-status'); if (js) js.classList.add('hidden');
@@ -2064,7 +2296,7 @@
         closeModal('modal-add-log'); renderHome(); showToast('レッスンログを取り込みました'); openLessonDetailModal(lesson.id);
       } catch (e) {
         setJsonImportMessage('al-json-status', 'JSONの形式が正しくありません。{ から } まで途切れずコピーされているか確認してください。', 'error');
-        showToast('JSONの形式が正しくありません。{...} 全体がコピーされているか確認してください', 'error');
+        showToast('JSONの形式が正しくありません', 'error');
       }
     }
     function saveManualLog() {
@@ -2082,7 +2314,7 @@
       const date = document.getElementById('al-date').value || todayKey(), dur = Math.max(0, Number(document.getElementById('al-duration').value) || 0);
       const title = document.getElementById('al-title').value.trim(), rawText = document.getElementById('al-text-input').value.trim(), manual = readManualVocabForm('al');
       if (!rawText) return showToast('採点する文字起こし・英文を入力してください', 'warn');
-      if (!(state.settings.apiKey || '').trim()) { box.className = 'text-xs font-semibold p-3 rounded-xl border bg-amber-50 border-amber-200 text-amber-900'; box.textContent = 'APIキーが未登録です。「① 採点プロンプト（Web版・無料）」なら無料枠を使わず採点できます。'; box.classList.remove('hidden'); return; }
+      if (!safeStr(state.settings.apiKey).trim()) { box.className = 'text-xs font-semibold p-3 rounded-xl border bg-amber-50 border-amber-200 text-amber-900'; box.textContent = 'APIキーが未登録です。「① 採点プロンプト（Web版・無料）」なら無料枠を使わず採点できます。'; box.classList.remove('hidden'); return; }
       const sm = normalizeSpeakerMode(state.settings.transcriptSpeakerMode), oldLabel = btn.textContent;
       btn.disabled = true; btn.textContent = 'AI採点中...';
       box.className = 'text-xs font-semibold p-3 rounded-xl border bg-indigo-50 border-indigo-200 text-indigo-800'; box.textContent = sm === 'self_only' ? 'AIで採点・語彙集計しています...' : 'AIで話者判別・採点・語彙集計しています...'; box.classList.remove('hidden');
@@ -2090,8 +2322,8 @@
         const obj = await callGeminiTextJson(buildScoringPromptText('text', sm) + '\n\n【分析対象テキスト】\n' + rawText, null, { maxRetries: 2, timeoutMs: 60000, onProgress: function (msg) { box.textContent = msg; } });
         const av = normalizeLessonVocabFields(obj), pos = manual.posWords || av.posWords;
         let uniq = manual.uniqueWords !== null ? manual.uniqueWords : av.uniqueWords; if (uniq === null && pos) uniq = countUniqueFromPosWords(pos);
-        const noteCombined = [obj.note || '', rawText ? '【元テキスト】\n' + rawText : ''].filter(Boolean).join('\n\n');
-        const lesson = { id: uid('lsn'), date: date, title: title || obj.title || 'オンライン英会話', durationMin: dur, source: 'ai-text', speakerDetected: obj.speakerDetected || (sm === 'self_only' ? '学習者の発言のみとして採点（話者分離なし）' : ''), score: manual.score !== null ? manual.score : toNullableNum(obj.score), cefr: manual.cefr || obj.cefr || 'B1', wpm: manual.wpm !== null ? manual.wpm : toNullableNum(obj.wpm), talkRatio: manual.talkRatio !== null ? manual.talkRatio : (sm === 'self_only' ? null : toNullableNum(obj.talkRatio)), fillerRate: toNullableNum(obj.fillerRate), errorRate: toNullableNum(obj.errorRate), selfCorrection: toNullableNum(obj.selfCorrection), mlu: toNullableNum(obj.mlu), ttr: toNullableNum(obj.ttr), totalWords: manual.totalWords !== null ? manual.totalWords : av.totalWords, uniqueWords: uniq, posWords: pos, goodPoints: Array.isArray(obj.goodPoints) ? obj.goodPoints : [], improvements: Array.isArray(obj.improvements) ? obj.improvements : [], pronunciationIssues: Array.isArray(obj.pronunciationIssues) ? obj.pronunciationIssues : [], corrections: Array.isArray(obj.corrections) ? obj.corrections : [], note: noteCombined, createdAt: new Date().toISOString() };
+        const noteCombined = [safeStr(obj.note), rawText ? '【元テキスト】\n' + rawText : ''].filter(Boolean).join('\n\n');
+        const lesson = { id: uid('lsn'), date: date, title: title || safeStr(obj.title, 'オンライン英会話'), durationMin: dur, source: 'ai-text', speakerDetected: safeStr(obj.speakerDetected) || (sm === 'self_only' ? '学習者の発言のみとして採点（話者分離なし）' : ''), score: manual.score !== null ? manual.score : toNullableNum(obj.score), cefr: manual.cefr || safeStr(obj.cefr, 'B1'), wpm: manual.wpm !== null ? manual.wpm : toNullableNum(obj.wpm), talkRatio: manual.talkRatio !== null ? manual.talkRatio : (sm === 'self_only' ? null : toNullableNum(obj.talkRatio)), fillerRate: toNullableNum(obj.fillerRate), errorRate: toNullableNum(obj.errorRate), selfCorrection: toNullableNum(obj.selfCorrection), mlu: toNullableNum(obj.mlu), ttr: toNullableNum(obj.ttr), totalWords: manual.totalWords !== null ? manual.totalWords : av.totalWords, uniqueWords: uniq, posWords: pos, goodPoints: Array.isArray(obj.goodPoints) ? obj.goodPoints.map(safeStr) : [], improvements: Array.isArray(obj.improvements) ? obj.improvements.map(safeStr) : [], pronunciationIssues: Array.isArray(obj.pronunciationIssues) ? obj.pronunciationIssues.map(safeStr) : [], corrections: Array.isArray(obj.corrections) ? obj.corrections : [], note: noteCombined, createdAt: new Date().toISOString() };
         state.lessons.push(lesson); if (dur > 0) addStudySeconds(date, 'conversation', dur * 60); else saveState();
         document.getElementById('al-text-input').value = ''; document.getElementById('al-title').value = ''; clearAddLogVocabForm();
         closeModal('modal-add-log'); renderHome(); showToast('AI採点＆詳細レポートを保存しました！'); openLessonDetailModal(lesson.id);
@@ -2201,31 +2433,64 @@
         summaries || '（この期間のレッスン履歴はありません。中級ビジネス英語からレベルアップする内容にしてください）',
         '',
         '【未定着単語（' + unmastered.length + '語）】',
+        vList || '（なし）'
+      ].join('\n');
+      return { prompt: prompt, range: range, lessonCount: lessons.length, vocabCount: unmastered.length, includeExpressions: incExp };
+    }
+    function updateMaterialPromptPreview() {
+      const info = buildMaterialPromptData();
+      const badge = document.getElementById('ms-summary-badge'), prev = document.getElementById('ms-prompt-preview');
+      if (badge) badge.textContent = 'レッスン' + info.lessonCount + '件・未定着単語' + info.vocabCount + '語';
+      if (prev) prev.value = info.prompt;
+    }
+    function copyMaterialPrompt() { copyText(buildMaterialPromptData().prompt, '教材作成プロンプトをコピーしました'); }
+    function downloadMaterialPrompt() {
+      const info = buildMaterialPromptData(), url = URL.createObjectURL(new Blob([info.prompt], { type: 'text/plain;charset=utf-8' })), a = document.createElement('a');
+      a.href = url; a.download = 'myenglab-prompt-' + info.range.start + '_to_' + info.range.end + '.txt'; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000); showToast('.txtファイルをダウンロードしました');
+    }
+    function applyImportedMaterials(obj) {
+      let addedScripts = 0, addedPackTitle = null;
+      const tags = [], today = todayKey();
+      if (Array.isArray(obj.listeningScripts)) {
+        obj.listeningScripts.forEach(function (s) {
+          if (!s) return;
+          const rawText = safeStr(s.text).trim(), rawTrans = safeStr(s.translation).trim(), rawSents = normalizeScriptSentences(s.sentences);
+          const rawWc = countWords(rawText), sentsWc = countWords(rawSents.map(function (p) { return p.en; }).join(' '));
+          const sentences = (rawSents.length > 0 && (rawWc <= 15 || sentsWc >= rawWc * 0.65)) ? rawSents : [];
+          const textVal = rawText || sentences.map(function (p) { return p.en; }).join(' ');
+          const transVal = (sentences.length > 0 && sentences.some(function (p) { return !!p.ja; })) ? sentences.map(function (p) { return p.ja; }).filter(Boolean).join('\n') : rawTrans;
+          if (!textVal) return;
+          const keyExpressions = normalizeKeyExpressions(s.keyExpressions || s.expressions || []);
+          keyExpressions.forEach(function (exp) { saveToDictCache(exp.phrase, exp); });
+          const tagVal = safeStr(s.tag, '学習連動');
+          state.scripts.unshift({ id: uid('scr'), title: ensureDatePrefixTitle(s.title || 'Listening Practice', s.date || today), tag: tagVal, text: textVal, translation: transVal, sentences: sentences, keyExpressions: keyExpressions, expressionsGeneratedAt: keyExpressions.length > 0 ? new Date().toISOString() : null, createdAt: new Date().toISOString() });
+          addedScripts++; if (!tags.includes(tagVal)) tags.push(tagVal);
+        });
+      }
+      if (obj.compositionPack && Array.isArray(obj.compositionPack.items) && obj.compositionPack.items.length > 0) {
+        const items = obj.compositionPack.items.filter(function (it) { return it && it.ja && it.en; }).map(function (it) { return { id: uid('ci'), ja: safeStr(it.ja).trim(), en: safeStr(it.en).trim(), note: safeStr(it.note).trim(), mastered: false }; });
+        if (items.length > 0) { addedPackTitle = ensureDatePrefixTitle(obj.compositionPack.title || '週パック', today); state.compPacks.unshift({ id: uid('pk'), title: addedPackTitle, items: items, rounds: 0, createdAt: new Date().toISOString() }); }
+      }
+      saveState(); renderHome();
+      if (currentTab === 'listening') renderListeningView();
+      if (currentTab === 'composition') renderCompositionView();
+      return { addedScripts: addedScripts, addedPackTitle: addedPackTitle, tags: tags };
+    }
     async function pasteAndImportMaterialsFromClipboard() {
-      // Call navigator.clipboard.readText() immediately to preserve the user gesture (important for iOS Safari)
       if (!navigator.clipboard || typeof navigator.clipboard.readText !== 'function') {
-        revealJsonFallback('ms-import-fallback', 'ms-import-json', 'ms-import-result', 'この環境では自動貼り付けが利用できません。表示された欄に貼り付けてください。');
-        return;
+        revealJsonFallback('ms-import-fallback', 'ms-import-json', 'ms-import-result', 'この環境では自動貼り付けが利用できません。表示された欄に貼り付けてください。'); return;
       }
       try {
         const text = await navigator.clipboard.readText();
-        if (!text || !text.trim()) {
-          setJsonImportMessage('ms-import-result', 'クリップボードが空です。Web版GeminiでJSONをコピーしてからもう一度タップしてください。', 'warn');
-          showToast('クリップボードが空です', 'warn');
-          return;
-        }
+        if (!text || !text.trim()) { setJsonImportMessage('ms-import-result', 'クリップボードが空です。Web版GeminiでJSONをコピーしてからもう一度タップしてください。', 'warn'); showToast('クリップボードが空です', 'warn'); return; }
         importMaterialsFromJson(text);
-      } catch (e) {
-        revealJsonFallback('ms-import-fallback', 'ms-import-json', 'ms-import-result', '自動貼り付けが許可されなかったため、手動貼り付け欄を表示しました（長押し→ペースト／Ctrl+V）。');
-      }
+      } catch (e) { revealJsonFallback('ms-import-fallback', 'ms-import-json', 'ms-import-result', '自動貼り付けが許可されなかったため、手動貼り付け欄を表示しました（長押し→ペースト／Ctrl+V）。'); }
     }
     function importMaterialsFromJson(rawOverride) {
       const inp = document.getElementById('ms-import-json');
       const raw = (typeof rawOverride === 'string' ? rawOverride : (inp ? inp.value : '')).trim();
-      if (!raw) {
-        setJsonImportMessage('ms-import-result', 'JSONが空です。コピーしてから貼り付けボタンを押してください。', 'warn');
-        return showToast('JSONを貼り付けてください', 'warn');
-      }
+      if (!raw) { setJsonImportMessage('ms-import-result', 'JSONが空です。コピーしてから貼り付けボタンを押してください。', 'warn'); return showToast('JSONを貼り付けてください', 'warn'); }
       try {
         const obj = parseJsonLoose(raw), r = applyImportedMaterials(obj), box = document.getElementById('ms-import-result');
         box.classList.remove('hidden');
@@ -2236,29 +2501,21 @@
         if (inp) inp.value = '';
         const mf = document.getElementById('ms-import-fallback'); if (mf) mf.classList.add('hidden');
         showToast(r.addedScripts >= 2 ? '教材2種＋瞬間英作文を一括登録しました！' : '教材を登録しました', r.addedScripts === 1 ? 'warn' : 'ok');
-      } catch (e) {
-        setJsonImportMessage('ms-import-result', 'JSON解析に失敗しました。{ から } まで途切れずコピーされているか確認してください。', 'error');
-        showToast('JSON解析に失敗しました。{ から } まで途切れずコピーされているか確認してください', 'error');
-      }
+      } catch (e) { setJsonImportMessage('ms-import-result', 'JSON解析に失敗しました。{ から } まで途切れずコピーされているか確認してください。', 'error'); showToast('JSON解析に失敗しました', 'error'); }
     }
-    // Allow instant Ctrl+V / Cmd+V paste when either JSON registration tab is open
     document.addEventListener('paste', function (e) {
       const tag = e.target && e.target.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable)) return;
       const text = e.clipboardData ? e.clipboardData.getData('text') : '';
       if (!text || !text.trim()) return;
       const logModal = document.getElementById('modal-add-log'), logJsonPanel = document.getElementById('al-panel-json');
-      if (logModal && !logModal.classList.contains('hidden') && logJsonPanel && !logJsonPanel.classList.contains('hidden')) {
-        e.preventDefault(); importLogFromJson(text); return;
-      }
+      if (logModal && !logModal.classList.contains('hidden') && logJsonPanel && !logJsonPanel.classList.contains('hidden')) { e.preventDefault(); importLogFromJson(text); return; }
       const msModal = document.getElementById('modal-material-studio'), msImportPanel = document.getElementById('ms-panel-import');
-      if (msModal && !msModal.classList.contains('hidden') && msImportPanel && !msImportPanel.classList.contains('hidden')) {
-        e.preventDefault(); importMaterialsFromJson(text);
-      }
+      if (msModal && !msModal.classList.contains('hidden') && msImportPanel && !msImportPanel.classList.contains('hidden')) { e.preventDefault(); importMaterialsFromJson(text); }
     });
     async function generateMaterialsWithAI() {
       const btn = document.getElementById('ms-ai-btn'), box = document.getElementById('ms-analysis-box');
-      if (!(state.settings.apiKey || '').trim()) { box.className = 'bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900 leading-relaxed'; box.textContent = 'APIキーが未登録です。設定から登録するか、下のプロンプトをWeb版Geminiへ貼り付けてご利用ください。'; box.classList.remove('hidden'); return; }
+      if (!safeStr(state.settings.apiKey).trim()) { box.className = 'bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900 leading-relaxed'; box.textContent = 'APIキーが未登録です。設定から登録するか、下のプロンプトをWeb版Geminiへ貼り付けてご利用ください。'; box.classList.remove('hidden'); return; }
       const info = buildMaterialPromptData(), oldLabel = btn.textContent;
       btn.disabled = true; btn.textContent = '生成中...';
       box.className = 'bg-indigo-50 border border-indigo-200 rounded-2xl p-4 text-xs text-indigo-800 font-semibold leading-relaxed'; box.textContent = '教材を生成しています（学習連動＋初見チャレンジの2本＆瞬間英作文）...'; box.classList.remove('hidden');
@@ -2289,12 +2546,12 @@
     // 10. Listening Player, Blur, Alignment & Key Expressions
     // ---------------------------------------------------------
     function splitEnglishSentences(t) {
-      const p = String(t || '').replace(/\r\n/g, '\n').trim().replace(/\b(Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|Ave|Co|Inc|Ltd|vs|etc|e\.g|i\.e|p\.m|a\.m|U\.S|U\.K)\./gi, function (m) { return m.replace(/\./g, '<<DOT>>'); });
+      const p = safeStr(t).replace(/\r\n/g, '\n').trim().replace(/\b(Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|Ave|Co|Inc|Ltd|vs|etc|e\.g|i\.e|p\.m|a\.m|U\.S|U\.K)\./gi, function (m) { return m.replace(/\./g, '<<DOT>>'); });
       const parts = p.split(/(?<=[.!?])(?:\s+|\n+)|\n{2,}/).map(function (s) { return s.replace(/<<DOT>>/g, '.').trim(); }).filter(Boolean);
-      return parts.length ? parts : (t ? [String(t).trim()] : []);
+      return parts.length ? parts : (t ? [safeStr(t).trim()] : []);
     }
     function splitJapaneseSentences(t) {
-      const s = String(t || '').replace(/\r\n/g, '\n').trim(); if (!s) return [];
+      const s = safeStr(t).replace(/\r\n/g, '\n').trim(); if (!s) return [];
       const out = []; let buf = '', depth = 0;
       for (let i = 0; i < s.length; i++) {
         const ch = s[i];
@@ -2309,7 +2566,7 @@
     }
     function getAlignedSentencesForScript(script) {
       if (!script) return { pairs: [], aligned: false };
-      const stored = normalizeScriptSentences(script.sentences), rawText = String(script.text || '').trim();
+      const stored = normalizeScriptSentences(script.sentences), rawText = safeStr(script.text).trim();
       if (stored.length > 0 && (countWords(rawText) <= 15 || countWords(stored.map(function (p) { return p.en; }).join(' ')) >= countWords(rawText) * 0.65)) {
         return { pairs: stored, aligned: stored.some(function (p) { return !!p.ja; }) };
       }
@@ -2355,7 +2612,7 @@
             '<button type="button" data-open-script="' + escapeHtml(s.id) + '" class="w-full text-left space-y-2 flex-1">' +
               '<div class="flex items-center gap-2 flex-wrap"><span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ' + tc + '">' + escapeHtml(s.tag || '学習連動') + '</span>' + (dk ? '<span class="text-[11px] font-semibold text-slate-400">' + escapeHtml(dk) + '</span>' : '') + (expC ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">解説 ' + expC + '件</span>' : '') + '</div>' +
               '<div class="font-extrabold text-slate-900 text-sm sm:text-base leading-snug">' + escapeHtml(s.title) + '</div>' +
-              '<div class="text-xs text-slate-500 line-clamp-2">' + escapeHtml((s.text || '').slice(0, 140)) + '</div>' +
+              '<div class="text-xs text-slate-500 line-clamp-2">' + escapeHtml(safeStr(s.text).slice(0, 140)) + '</div>' +
             '</button>' +
             '<div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100">' +
               '<span class="text-[11px] font-semibold text-slate-400">' + countWords(s.text) + ' words</span>' +
@@ -2383,8 +2640,8 @@
     }
     function backToListeningList() { stopListeningAudio(); finishSessionTimer('listening', false); activeScriptId = null; closeDictPopover(); renderListeningView(); renderHome(); }
     function tokenizeSentenceHtml(txt) {
-      const saved = {}; state.vocab.forEach(function (v) { if (v && v.word) saved[v.word.toLowerCase()] = true; });
-      return String(txt || '').split(/([A-Za-z][A-Za-z'-]*)/g).map(function (p) { return /^[A-Za-z][A-Za-z'-]*$/.test(p) ? '<span class="word-token' + (saved[p.toLowerCase()] ? ' saved-word' : '') + '" data-word="' + escapeHtml(p) + '">' + escapeHtml(p) + '</span>' : escapeHtml(p); }).join('');
+      const saved = {}; state.vocab.forEach(function (v) { if (v && v.word) saved[safeStr(v.word).toLowerCase()] = true; });
+      return safeStr(txt).split(/([A-Za-z][A-Za-z'-]*)/g).map(function (p) { return /^[A-Za-z][A-Za-z'-]*$/.test(p) ? '<span class="word-token' + (saved[p.toLowerCase()] ? ' saved-word' : '') + '" data-word="' + escapeHtml(p) + '">' + escapeHtml(p) + '</span>' : escapeHtml(p); }).join('');
     }
     function renderActiveListeningScript() {
       const s = state.scripts.find(function (x) { return x.id === activeScriptId; }); if (!s) return;
@@ -2494,7 +2751,7 @@
     async function generateScriptExpressions() {
       const s = state.scripts.find(function (x) { return x.id === activeScriptId; }); if (!s) return;
       const box = document.getElementById('exp-status-box'), btn = document.getElementById('exp-generate-btn');
-      if (!(state.settings.apiKey || '').trim()) { box.className = 'text-xs p-3 rounded-xl border bg-amber-50 border-amber-200 text-amber-900'; box.textContent = 'APIキーが未登録です。右上の「設定」から登録してください。'; box.classList.remove('hidden'); return; }
+      if (!safeStr(state.settings.apiKey).trim()) { box.className = 'text-xs p-3 rounded-xl border bg-amber-50 border-amber-200 text-amber-900'; box.textContent = 'APIキーが未登録です。右上の「設定」から登録してください。'; box.classList.remove('hidden'); return; }
       const known = collectUserKnownWords(), oldLbl = btn.textContent;
       btn.disabled = true; btn.textContent = '生成中...';
       box.className = 'text-xs p-3 rounded-xl border bg-indigo-50 border-indigo-200 text-indigo-800'; box.textContent = 'AIで単語・熟語解説を生成しています...'; box.classList.remove('hidden');
@@ -2518,7 +2775,7 @@
       const list = expFilter === 'all' ? all : all.filter(function (e) { return e.type === expFilter; });
       const tm = { idiom: ['熟語・句動詞', 'bg-violet-50 text-violet-700 border-violet-200'], word: ['重要単語', 'bg-sky-50 text-sky-700 border-sky-200'], expression: ['表現・ニュアンス', 'bg-amber-50 text-amber-800 border-amber-200'] };
       body.innerHTML = list.length ? list.map(function (ex) {
-        const meta = tm[ex.type] || tm.expression, saved = state.vocab.some(function (v) { return v.word.toLowerCase() === ex.phrase.toLowerCase(); }), exs = normalizeExamplesList(ex.examples);
+        const meta = tm[ex.type] || tm.expression, saved = state.vocab.some(function (v) { return safeStr(v.word).toLowerCase() === safeStr(ex.phrase).toLowerCase(); }), exs = normalizeExamplesList(ex.examples);
         return '<div class="bg-slate-50/70 rounded-2xl border border-slate-200/80 p-4 space-y-2.5"><div class="flex flex-wrap items-start justify-between gap-2"><div class="space-y-1"><div class="flex items-center gap-2 flex-wrap"><span class="text-base font-extrabold text-slate-900">' + escapeHtml(ex.phrase) + '</span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ' + meta[1] + '">' + meta[0] + '</span><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-500">' + escapeHtml(ex.pos || '') + '</span></div><div class="text-sm font-bold text-indigo-700">' + escapeHtml(ex.meaning || '') + '</div></div><div class="flex gap-1.5 shrink-0"><button type="button" data-exp-speak="' + escapeHtml(ex.phrase) + '" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-[11px] font-bold">🔊 発音</button><button type="button" data-exp-phrase="' + escapeHtml(ex.phrase) + '" ' + (saved ? 'disabled' : '') + ' class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold ' + (saved ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-indigo-600 text-white') + '">' + (saved ? '保存済み ✓' : '＋ 単語帳に保存') + '</button></div></div>' +
           (ex.context ? '<div class="text-[11px] text-slate-600 bg-white border border-slate-200/70 rounded-lg px-2.5 py-1.5"><strong>本文：</strong>' + escapeHtml(ex.context) + '</div>' : '') +
           (ex.usage ? '<div class="text-xs text-slate-700 leading-relaxed">' + escapeHtml(ex.usage) + '</div>' : '') +
@@ -2530,14 +2787,14 @@
       const sv = e.target.closest('button[data-exp-phrase]'); if (!sv) return;
       const ph = sv.getAttribute('data-exp-phrase'), s = state.scripts.find(function (x) { return x.id === activeScriptId; });
       const it = s && (s.keyExpressions || []).find(function (x) { return x.phrase === ph; }); if (!it) return;
-      if (!state.vocab.some(function (v) { return v.word.toLowerCase() === ph.toLowerCase(); })) {
+      if (!state.vocab.some(function (v) { return safeStr(v.word).toLowerCase() === ph.toLowerCase(); })) {
         state.vocab.unshift({ id: uid('vb'), word: it.phrase, pos: it.pos || '表現', meaning: it.meaning || '', note: it.usage || '', examples: normalizeExamplesList(it.examples), mastered: false, createdAt: new Date().toISOString() });
         saveState(); updateHeaderBadges(); renderActiveListeningScript(); showToast('「' + it.phrase + '」を単語帳に保存しました');
       }
     });
     async function alignScriptSentencesWithAI() {
       const s = state.scripts.find(function (x) { return x.id === activeScriptId; }); if (!s) return;
-      if (!(state.settings.apiKey || '').trim()) return showToast('設定から Gemini APIキー を登録してください', 'error');
+      if (!safeStr(state.settings.apiKey).trim()) return showToast('設定から Gemini APIキー を登録してください', 'error');
       const btn = document.getElementById('btn-align-ja'); btn.disabled = true; btn.textContent = '整列中...';
       try {
         const obj = await callGeminiTextJson('以下の英文を1文ずつ保ち、自然な日本語訳と対応させたJSON {"sentences":[{"en":"...","ja":"..."}]} のみで出力してください。\n\n【英文】\n' + splitEnglishSentences(s.text).join('\n') + '\n\n【日本語訳】\n' + (s.translation || ''), null, { responseSchema: ALIGN_SENTENCES_SCHEMA, maxRetries: 1, timeoutMs: 45000 });
@@ -2567,9 +2824,20 @@
     function saveListeningScript() {
       const title = document.getElementById('sc-title').value.trim(), tag = document.getElementById('sc-tag').value || '学習連動', text = document.getElementById('sc-text').value.trim(), ja = document.getElementById('sc-ja').value.trim();
       if (!text) return showToast('英語本文を入力してください', 'warn');
+      if (editingScriptId) {
+        const s = state.scripts.find(function (x) { return x.id === editingScriptId; }); if (!s) return;
+        const textChanged = s.text !== text, jaChanged = (s.translation || '') !== ja;
+        s.title = title || s.title; s.tag = tag; s.text = text; s.translation = ja;
+        if (textChanged || jaChanged) s.sentences = [];
+        if (textChanged) { deleteCachedAudio('script_' + s.id); if (listeningPlayer.scriptId === s.id) listeningPlayer.hasCachedAudio = false; }
+        saveState(); closeModal('modal-script'); renderListeningView(); renderHome(); showToast('スクリプトを更新しました');
+      } else {
+        state.scripts.unshift({ id: uid('scr'), title: ensureDatePrefixTitle(title || 'Listening Practice', todayKey()), tag: tag, text: text, translation: ja, sentences: [], keyExpressions: [], createdAt: new Date().toISOString() });
+        saveState(); closeModal('modal-script'); renderListeningView(); renderHome(); showToast('スクリプトを追加しました');
+      }
+    }
     function deleteListeningScriptById(id) {
-      const target = state.scripts.find(function (s) { return s.id === id; });
-      if (!target) return;
+      const target = state.scripts.find(function (s) { return s.id === id; }); if (!target) return;
       openConfirmModal('「' + (target.title || 'スクリプト') + '」を削除しますか？', function () {
         if (activeScriptId === id) { stopListeningAudio(); activeScriptId = null; }
         deleteCachedAudio('script_' + id);
@@ -2578,9 +2846,7 @@
         saveState(); renderListeningView(); renderHome(); showToast('スクリプトを削除しました');
       });
     }
-    function deleteActiveScript() {
-      if (activeScriptId) deleteListeningScriptById(activeScriptId);
-    }
+    function deleteActiveScript() { if (activeScriptId) deleteListeningScriptById(activeScriptId); }
 
     // ---------------------------------------------------------
     // 11. Instant Composition
@@ -2610,7 +2876,7 @@
     function saveCompositionPack() {
       const raw = document.getElementById('ap-input').value.trim(); if (!raw) return showToast('問題を入力してください', 'warn');
       let title = document.getElementById('ap-title').value.trim(), items = [];
-      try { const o = parseJsonLoose(raw), src = o.compositionPack || o; if (Array.isArray(src.items)) { if (!title && src.title) title = src.title; items = src.items.filter(function (it) { return it && it.ja && it.en; }).map(function (it) { return { id: uid('ci'), ja: String(it.ja).trim(), en: String(it.en).trim(), note: String(it.note || '').trim(), mastered: false }; }); } }
+      try { const o = parseJsonLoose(raw), src = o.compositionPack || o; if (Array.isArray(src.items)) { if (!title && src.title) title = src.title; items = src.items.filter(function (it) { return it && it.ja && it.en; }).map(function (it) { return { id: uid('ci'), ja: safeStr(it.ja).trim(), en: safeStr(it.en).trim(), note: safeStr(it.note).trim(), mastered: false }; }); } }
       catch (e) { items = raw.split(/\n+/).map(function (l) { const p = l.split('|').map(function (x) { return x.trim(); }); return p.length >= 2 && p[0] && p[1] ? { id: uid('ci'), ja: p[0], en: p[1], note: p[2] || '', mastered: false } : null; }).filter(Boolean); }
       if (!items.length) return showToast('有効な問題が見つかりませんでした', 'error');
       state.compPacks.unshift({ id: uid('pk'), title: ensureDatePrefixTitle(title || '週パック', todayKey()), items: items, rounds: 0, createdAt: new Date().toISOString() });
@@ -2710,12 +2976,12 @@
     function markVocabAnswer(ok) { if (!state.vocab.length) return; state.vocab[vocabFlashIdx].mastered = !!ok; vocabFlashIdx = (vocabFlashIdx + 1) % state.vocab.length; vocabFlashFlipped = false; saveState(); renderVocabFlash(); }
     async function batchEnrichIncompleteVocab() {
       if (isBatchEnrichingVocab) return; const targets = state.vocab.filter(isVocabIncomplete).slice(0, 10); if (!targets.length) return;
-      if (!(state.settings.apiKey || '').trim()) return showToast('設定から Gemini APIキー を登録してください', 'error');
+      if (!safeStr(state.settings.apiKey).trim()) return showToast('設定から Gemini APIキー を登録してください', 'error');
       const btn = document.getElementById('vocab-batch-enrich-btn'), old = btn.textContent; isBatchEnrichingVocab = true; btn.disabled = true; btn.textContent = '補完中...';
       try {
         const obj = await callGeminiTextJson('次の英単語・表現の品詞・意味(日本語)・自然な例文2つ(en/ja)を有効なJSON {"items":[{"word":"...","pos":"...","meaning":"...","examples":[{"en":"...","ja":"..."},{"en":"...","ja":"..."}]}]} のみで返してください。\n' + targets.map(function (t) { return t.word; }).join(', '), null, { maxRetries: 1, timeoutMs: 45000 });
         let n = 0;
-        (obj.items || []).forEach(function (it) { const h = it && it.word && state.vocab.find(function (v) { return v.word.toLowerCase() === String(it.word).toLowerCase(); }); if (h) { if (it.pos) h.pos = it.pos; if (it.meaning) h.meaning = it.meaning; const ex = normalizeExamplesList(it.examples); if (ex.length) h.examples = ex; saveToDictCache(h.word, h); n++; } });
+        (obj.items || []).forEach(function (it) { const h = it && it.word && state.vocab.find(function (v) { return safeStr(v.word).toLowerCase() === safeStr(it.word).toLowerCase(); }); if (h) { if (it.pos) h.pos = safeStr(it.pos); if (it.meaning) h.meaning = safeStr(it.meaning); const ex = normalizeExamplesList(it.examples); if (ex.length) h.examples = ex; saveToDictCache(h.word, h); n++; } });
         saveState(); renderVocabView(); showToast(n + '語の情報を補完しました');
       } catch (e) { showToast(e.message || '一括補完に失敗しました', 'error'); }
       finally { isBatchEnrichingVocab = false; btn.disabled = false; btn.textContent = old; }
@@ -2728,7 +2994,7 @@
       pop.style.top = (r.bottom + h + 12 > window.innerHeight ? Math.max(12, r.top - h - 8) : r.bottom + 8) + 'px';
     }
     async function openDictPopover(word, el, ctx) {
-      const clean = String(word || '').trim(); if (!clean) return;
+      const clean = safeStr(word).trim(); if (!clean) return;
       const seq = ++dictRequestSeq; dictActiveWord = clean; dictActiveAnchorEl = el; dictActiveContext = ctx || ''; dictActiveData = null;
       const pop = document.getElementById('dict-popover');
       document.getElementById('dict-word').textContent = clean; document.getElementById('dict-pos').textContent = '検索中'; document.getElementById('dict-source').textContent = '';
@@ -2736,11 +3002,11 @@
       const sb = document.getElementById('dict-save-btn'); sb.disabled = true; sb.textContent = '取得中...';
       pop.classList.remove('hidden'); positionDictPopover(el);
       const local = lookupLocalDictCache(clean); if (local) return renderDictPopoverData(local);
-      if (!(state.settings.apiKey || '').trim()) { document.getElementById('dict-pos').textContent = '未登録'; document.getElementById('dict-meaning').textContent = 'APIキーを登録すると内蔵辞書以外の単語も自動で意味・例文2つを表示します。'; document.getElementById('dict-error-actions').classList.remove('hidden'); return; }
+      if (!safeStr(state.settings.apiKey).trim()) { document.getElementById('dict-pos').textContent = '未登録'; document.getElementById('dict-meaning').textContent = 'APIキーを登録すると内蔵辞書以外の単語も自動で意味・例文2つを表示します。'; document.getElementById('dict-error-actions').classList.remove('hidden'); return; }
       try {
         const res = await callGeminiTextJson('英単語「' + clean + '」' + (ctx ? '（文脈: "' + ctx + '"）' : '') + 'の品詞・意味(日本語)・自然な例文2つ(en/ja)を有効なJSON {"pos":"...","meaning":"...","examples":[{"en":"...","ja":"..."},{"en":"...","ja":"..."}]} のみで出力してください。', null, { maxRetries: 1, timeoutMs: 25000 });
         if (seq !== dictRequestSeq) return;
-        const entry = { word: clean, pos: res.pos || '語句', meaning: res.meaning || '', examples: normalizeExamplesList(res.examples), sourceLabel: 'Gemini辞書（ローカルに自動保存）' };
+        const entry = { word: clean, pos: safeStr(res.pos, '語句'), meaning: safeStr(res.meaning), examples: normalizeExamplesList(res.examples), sourceLabel: 'Gemini辞書（ローカルに自動保存）' };
         saveToDictCache(clean, entry); renderDictPopoverData(entry);
       } catch (e) { if (seq !== dictRequestSeq) return; document.getElementById('dict-pos').textContent = 'エラー'; document.getElementById('dict-meaning').textContent = e.message || '取得に失敗しました'; document.getElementById('dict-error-actions').classList.remove('hidden'); sb.disabled = true; sb.textContent = '再取得へ'; }
     }
@@ -2748,7 +3014,7 @@
       dictActiveData = data; document.getElementById('dict-pos').textContent = data.pos || '語句'; document.getElementById('dict-source').textContent = data.sourceLabel || '';
       document.getElementById('dict-meaning').textContent = data.meaning || ''; document.getElementById('dict-error-actions').classList.add('hidden');
       document.getElementById('dict-examples').innerHTML = normalizeExamplesList(data.examples).map(function (eg) { return '<div class="bg-slate-50 border border-slate-100 rounded-xl p-2 text-[11px] leading-snug"><div class="font-semibold text-slate-800">' + escapeHtml(eg.en) + '</div>' + (eg.ja ? '<div class="text-slate-500 mt-0.5">' + escapeHtml(eg.ja) + '</div>' : '') + '</div>'; }).join('');
-      const already = state.vocab.some(function (v) { return v.word.toLowerCase() === dictActiveWord.toLowerCase(); }), sb = document.getElementById('dict-save-btn');
+      const already = state.vocab.some(function (v) { return safeStr(v.word).toLowerCase() === dictActiveWord.toLowerCase(); }), sb = document.getElementById('dict-save-btn');
       sb.disabled = already; sb.textContent = already ? '保存済み ✓' : '＋ 単語帳に保存';
       if (dictActiveAnchorEl) positionDictPopover(dictActiveAnchorEl);
     }
@@ -2756,7 +3022,7 @@
     function speakDictWord() { if (dictActiveWord) speakWebSpeech(dictActiveWord, 1.0); }
     function saveDictWordToVocab() {
       if (!dictActiveData || !dictActiveWord) return;
-      if (!state.vocab.some(function (v) { return v.word.toLowerCase() === dictActiveWord.toLowerCase(); })) {
+      if (!state.vocab.some(function (v) { return safeStr(v.word).toLowerCase() === dictActiveWord.toLowerCase(); })) {
         state.vocab.unshift({ id: uid('vb'), word: dictActiveWord, pos: dictActiveData.pos || '語句', meaning: dictActiveData.meaning || '', note: '', examples: normalizeExamplesList(dictActiveData.examples), mastered: false, createdAt: new Date().toISOString() });
         saveState(); updateHeaderBadges();
         const sb = document.getElementById('dict-save-btn'); sb.disabled = true; sb.textContent = '保存済み ✓';
@@ -2773,7 +3039,7 @@
     window.addEventListener('resize', function () { const p = document.getElementById('dict-popover'); if (p && !p.classList.contains('hidden') && dictActiveAnchorEl) positionDictPopover(dictActiveAnchorEl); });
 
     // ---------------------------------------------------------
-    // 13. Settings, Backup/Restore, PWA & Init
+    // 13. Settings, Backup/Restore, Storage Diagnostics, PWA & Init
     // ---------------------------------------------------------
     function openSettingsModal() {
       document.getElementById('set-api-key').value = state.settings.apiKey || '';
@@ -2783,10 +3049,71 @@
       document.getElementById('set-material-model').value = normalizeMaterialModel(state.settings.materialModel);
       document.getElementById('set-auto-fallback').checked = state.settings.autoModelFallback !== false;
       document.getElementById('set-speaker-hint').value = state.settings.speakerHint || '';
-      document.getElementById('set-api-status').textContent = (state.settings.apiKey || '').trim() ? 'APIキー登録済み（Gemini利用可能）' : '未設定（標準音声で動作します）';
+      document.getElementById('set-api-status').textContent = safeStr(state.settings.apiKey).trim() ? 'APIキー登録済み（Gemini利用可能）' : '未設定（標準音声で動作します）';
       document.getElementById('backup-last-at').textContent = '最終：' + formatTimestamp(state.lastBackupAt);
       document.getElementById('backup-summary').textContent = 'レッスン ' + state.lessons.length + '件 ・ スクリプト ' + state.scripts.length + '本 ・ 瞬間英作文 ' + state.compPacks.length + 'パック ・ 単語帳 ' + state.vocab.length + '語';
-      renderApiUsageUI(); updatePwaStatusUI(); openModal('modal-settings');
+      renderApiUsageUI(); updatePwaStatusUI(); renderStorageDiagnostics(); openModal('modal-settings');
+    }
+    async function renderStorageDiagnostics() {
+      const box = document.getElementById('diag-panel-body'); if (!box) return;
+      const originLabel = (location && location.origin && location.origin !== 'null') ? location.origin : (location && location.protocol ? location.protocol + '（ローカルファイル）' : '不明');
+      const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+      const keys = listAllLocalStorageKeys();
+      const idb = await countIndexedDbAudio();
+      let html = '<div class="space-y-1 pb-2 border-b border-slate-200">' +
+        '<div><strong>版：</strong>' + APP_VERSION + ' ／ <strong>起動：</strong>' + (isStandalone ? 'ホーム画面アプリ(PWA)' : 'ブラウザタブ') + '</div>' +
+        '<div class="break-all"><strong>保存領域(Origin)：</strong>' + escapeHtml(originLabel) + '</div>' +
+        '<div><strong>localStorage状態：</strong>' + (storageUnavailable ? '<span class="text-rose-600 font-bold">利用不可</span>' : (storageSafeMode ? '<span class="text-amber-700 font-bold">セーフモード保護中</span>' : '<span class="text-emerald-700 font-bold">正常</span>')) + '</div>' +
+        '<div><strong>音声キャッシュ(IndexedDB)：</strong>' + (idb.ok ? (idb.total + '件' + (idb.scripts !== null ? '（スクリプト ' + idb.scripts + ' / 英作文 ' + idb.comp + '）' : '')) : '取得不可') + '</div>' +
+        '</div>';
+      if (!keys.length) {
+        html += '<div class="text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-2.5 leading-relaxed">この保存領域の <code>localStorage</code> にデータが見つかりませんでした。' +
+          (idb.ok && idb.total > 0 ? '<br>※ただし<strong>音声キャッシュは残っています</strong>。過去のバックアップJSONがあれば上から復元できます。' : '<br>※<strong>別のURL（GitHub Pages ↔ ローカル）</strong>や<strong>Safariタブ ↔ ホーム画面アプリ</strong>の別領域を開いている可能性があります。') +
+          '</div>';
+      } else {
+        html += '<div class="space-y-1.5">' + keys.map(function (k) {
+          let raw = ''; try { raw = localStorage.getItem(k) || ''; } catch (e) {}
+          const parsed = safeTryParseStorageObj(k, raw);
+          const cntText = parsed ? (function () { const c = getStateCounts(parsed); return 'レッスン' + c.lessons + ' / スクリプト' + c.scripts + ' / パック' + c.compPacks + ' / 単語' + c.vocab + ' / ' + formatMinutes(c.totalSec); })() : '解析不可・その他データ';
+          const canRestore = !!(parsed && !isStateEmpty(parsed) && k !== STORAGE_KEY);
+          return '<div class="bg-white border border-slate-200 rounded-xl p-2.5 space-y-1.5">' +
+            '<div class="flex flex-wrap items-center justify-between gap-1"><strong class="font-mono text-slate-900 break-all">' + escapeHtml(k) + '</strong><span class="text-[10px] text-slate-400 shrink-0">' + raw.length.toLocaleString() + ' chars</span></div>' +
+            '<div class="text-slate-600">' + escapeHtml(cntText) + '</div>' +
+            '<div class="flex flex-wrap gap-1.5">' +
+              (canRestore ? '<button type="button" onclick="restoreFromStorageKey(\'' + escapeHtml(k) + '\')" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold">このキーから復元</button>' : '') +
+              '<button type="button" onclick="exportRawStorageKey(\'' + escapeHtml(k) + '\')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">生データ保存</button>' +
+            '</div></div>';
+        }).join('') + '</div>';
+      }
+      box.innerHTML = html;
+    }
+    function exportRawStorageKey(key) {
+      let raw = ''; try { raw = localStorage.getItem(key) || ''; } catch (e) {}
+      if (!raw) return showToast('データが空でした', 'warn');
+      const url = URL.createObjectURL(new Blob([raw], { type: 'text/plain;charset=utf-8' })), a = document.createElement('a');
+      a.href = url; a.download = 'myenglab-raw-' + key.replace(/[^A-Za-z0-9_-]/g, '_') + '-' + todayKey() + '.txt';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      showToast('生データをダウンロードしました');
+    }
+    function restoreFromStorageKey(key) {
+      let raw = ''; try { raw = localStorage.getItem(key) || ''; } catch (e) {}
+      const parsed = safeTryParseStorageObj(key, raw);
+      if (!parsed || isStateEmpty(parsed)) return showToast('有効な学習データが見つかりませんでした', 'error');
+      const c = getStateCounts(parsed);
+      openConfirmModal('「' + key + '」から復元しますか？\n\nレッスン：' + c.lessons + '件 ／ スクリプト：' + c.scripts + '本\nパック：' + c.compPacks + '件 ／ 単語帳：' + c.vocab + '語\n累計学習時間：' + formatMinutes(c.totalSec), function () {
+        const keepKey = state.settings.apiKey;
+        state = mergeWithDefault(parsed);
+        if (!state.settings.apiKey && keepKey) state.settings.apiKey = keepKey;
+        storageSafeMode = false; loadCorruptionDetected = false; recoveryBannerDismissed = false;
+        saveState({ allowSafeModeWrite: true, allowEmptyOverwrite: false });
+        renderHome();
+        if (currentTab === 'listening') renderListeningView();
+        if (currentTab === 'composition') renderCompositionView();
+        if (currentTab === 'vocab') renderVocabView();
+        renderStorageDiagnostics();
+        showToast('退避データから復元しました！');
+      });
     }
     function toggleApiKeyVisibility() { const i = document.getElementById('set-api-key'); if (i) i.type = i.type === 'password' ? 'text' : 'password'; }
     function saveSettings() {
@@ -2800,7 +3127,7 @@
       saveState(); updateHeaderBadges();
       document.getElementById('set-api-status').textContent = state.settings.apiKey ? 'APIキー登録済み（Gemini利用可能）' : '未設定（標準音声で動作します）';
       if (currentTab === 'listening' && activeScriptId) updateListeningPlayerUI();
-      showToast('設定を保存しました');
+      showToast(storageSafeMode ? 'セーフモード中のため保存を保留しました（データ診断を確認してください）' : '設定を保存しました', storageSafeMode ? 'warn' : 'ok');
     }
     function buildBackupPayload() {
       const inc = !!document.getElementById('backup-include-key').checked, copy = JSON.parse(JSON.stringify(state));
@@ -2824,7 +3151,7 @@
       const r = new FileReader();
       r.onload = function () {
         try {
-          const parsed = JSON.parse(String(r.result || '')), d = parsed && parsed.data ? parsed.data : parsed;
+          const parsed = parseJsonLoose(safeStr(r.result)), d = unwrapBackupData(parsed);
           if (!d || typeof d !== 'object') throw new Error('Invalid');
           pendingRestorePayload = d;
           document.getElementById('backup-restore-preview').innerHTML = 'レッスン：<strong>' + (Array.isArray(d.lessons) ? d.lessons.length : 0) + '件</strong> ／ スクリプト：<strong>' + (Array.isArray(d.scripts) ? d.scripts.length : 0) + '本</strong> ／ パック：<strong>' + (Array.isArray(d.compPacks) ? d.compPacks.length : 0) + '件</strong> ／ 単語帳：<strong>' + (Array.isArray(d.vocab) ? d.vocab.length : 0) + '語</strong>';
@@ -2837,15 +3164,20 @@
     function confirmBackupRestore() {
       if (!pendingRestorePayload) return;
       const key = state.settings.apiKey; state = mergeWithDefault(pendingRestorePayload); if (!state.settings.apiKey && key) state.settings.apiKey = key;
-      pendingRestorePayload = null; saveState(); cancelBackupRestore(); closeModal('modal-settings');
+      storageSafeMode = false; loadCorruptionDetected = false; pendingRestorePayload = null;
+      saveState({ allowSafeModeWrite: true, allowEmptyOverwrite: false }); cancelBackupRestore(); closeModal('modal-settings');
       renderHome(); if (currentTab === 'listening') renderListeningView(); if (currentTab === 'composition') renderCompositionView(); if (currentTab === 'vocab') renderVocabView();
       showToast('バックアップから復元しました！');
     }
     function resetAllData() {
       openConfirmModal('本当にすべての学習データを初期化しますか？この操作は元に戻せません。', function () {
-        const key = state.settings.apiKey; state = defaultState(); state.settings.apiKey = key; activeScriptId = null; compSession = null; saveState(); closeModal('modal-settings');
+        const key = state.settings.apiKey;
+        try { const existingRaw = localStorage.getItem(STORAGE_KEY); if (existingRaw) localStorage.setItem(PREV_SNAPSHOT_KEY, existingRaw); } catch (e) {}
+        state = defaultState(); state.settings.apiKey = key; activeScriptId = null; compSession = null;
+        storageSafeMode = false; loadCorruptionDetected = false;
+        saveState({ allowSafeModeWrite: true, allowEmptyOverwrite: true }); closeModal('modal-settings');
         renderHome(); if (currentTab === 'listening') renderListeningView(); if (currentTab === 'composition') renderCompositionView(); if (currentTab === 'vocab') renderVocabView();
-        showToast('全データを初期化しました');
+        showToast('全データを初期化しました（直前データは _prev_snapshot に一時退避済み）');
       });
     }
     function updatePwaStatusUI() {
@@ -2858,7 +3190,7 @@
     window.addEventListener('error', function (e) { showToast('エラー: ' + (e.message || '不明なエラー'), 'error'); });
     function initApp() {
       updateHeaderBadges(); renderHome(); updatePwaStatusUI();
-      if (loadCorruptionDetected) showToast('保存データの読み込みエラーを検知し、生データを _corrupt_backup に退避しました', 'warn');
+      if (loadCorruptionDetected) showToast('読み込みエラーを検知し、セーフモード（自動上書き停止）で起動しました', 'warn');
     }
     initApp();
   </script>
